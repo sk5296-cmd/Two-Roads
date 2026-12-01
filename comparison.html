@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Where it Breaks - Two Roads to Freedom</title>
     <style>
-        /* Premium Modern Dark Theme - Global */
         body {
             background: radial-gradient(circle at top right, #1f1c2c, #000000);
             color: #e2e8f0;
@@ -16,7 +15,6 @@
             overflow-x: hidden;
         }
 
-        /* Navigation Bar */
         nav {
             display: flex;
             justify-content: center;
@@ -29,7 +27,7 @@
             top: 0;
             z-index: 100;
             box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-            border-bottom: 2px solid #10b981; /* Emerald green accent */
+            border-bottom: 2px solid #10b981;
         }
 
         nav a {
@@ -91,7 +89,6 @@
             line-height: 1.8;
         }
 
-        /* Final Chapter Cards */
         .card-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -127,4 +124,119 @@
             border-color: #3b82f6;
         }
 
-        .
+        .israel-card .card-image {
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/1/14/Tissot_Moses_and_the_Ten_Commandments.jpg');
+            border-color: #f59e0b;
+        }
+
+        .card-content {
+            padding: 3rem;
+        }
+
+        .card-content h2 {
+            font-size: 2.2rem;
+            color: #fff;
+            margin: 0 0 1rem 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .us-card h2 { color: #60a5fa; }
+        .israel-card h2 { color: #fbbf24; }
+
+        .card-content h3 {
+            font-size: 1.4rem;
+            color: #e2e8f0;
+            margin: 0 0 1.5rem 0;
+            font-style: italic;
+        }
+
+        .card-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-conclusion {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+            border-left: 4px solid;
+        }
+
+        .us-card .card-conclusion { border-color: #3b82f6; }
+        .israel-card .card-conclusion { border-color: #f59e0b; }
+
+        .card-conclusion p {
+            margin: 0;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        @media (max-width: 968px) {
+            .card-container {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            .card-image {
+                height: 250px;
+            }
+            .card-content {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html" class="active">Where it Breaks</a>
+        <a href="game.html">The Game</a>
+        <a href="sources.html">Sources</a>
+    </nav>
+
+    <main>
+        <h1>The Fundamental Divide</h1>
+        <p class="intro-text">While both nations were born from a desperate struggle for freedom, their foundations could not be more different. One was a triumph of human reason and political philosophy; the other was a divine rescue that demanded absolute spiritual devotion.</p>
+        
+        <div class="card-container">
+            
+            <div class="ending-card us-card">
+                <div class="card-image"></div>
+                <div class="card-content">
+                    <h2>Human Politics</h2>
+                    <h3>Ends at a Constitution</h3>
+                    <p>The American Revolution was driven by Enlightenment ideals, human reason, and the belief in natural rights. The ultimate goal was self-governance. The journey concluded not with a divine revelation, but in a sweltering room in Philadelphia.</p>
+                    <p>There, men argued, compromised, and drafted the U.S. Constitution. It is a masterpiece of political engineering, a legal framework designed by fallible humans to balance power, prevent tyranny, and secure earthly liberties.</p>
+                    
+                    <div class="card-conclusion">
+                        <p>A secular republic built by human hands, bound together by a brilliant, but man-made, legal contract.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ending-card israel-card">
+                <div class="card-image"></div>
+                <div class="card-content">
+                    <h2>Divine Miracle</h2>
+                    <h3>Ends at a Covenant</h3>
+                    <p>The Exodus was not a political rebellion; it was a miraculous rescue orchestrated by God. The Israelites did not hold a convention to write their own laws. Instead, their journey culminated at the foot of Mount Sinai.</p>
+                    <p>There, they received the Torah and entered into a Brit (Covenant). This wasn't just a political agreement for physical freedom—it was a spiritual obligation. They were chosen to be a "kingdom of priests and a holy nation," bound directly to the Creator.</p>
+                    
+                    <div class="card-conclusion">
+                        <p>A spiritual nation forged through divine intervention, bound together by an eternal, holy covenant.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
