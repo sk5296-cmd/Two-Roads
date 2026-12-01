@@ -112,37 +112,27 @@
             box-shadow: 0 30px 60px rgba(0,0,0,0.8);
         }
 
-        /* UNBREAKABLE CSS GRAPHICS */
         .card-image {
             width: 100%;
-            height: 280px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            height: 350px;
+            background-size: cover;
+            background-position: center;
             position: relative;
             border-bottom: 3px solid;
+            filter: grayscale(10%) contrast(110%);
         }
 
         .us-card .card-image {
-            background: radial-gradient(circle, rgba(30,58,138,0.8), rgba(15,23,42,1));
+            /* The original working Constitution painting */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/9/9d/Scene_at_the_Signing_of_the_Constitution_of_the_United_States.jpg');
             border-color: #3b82f6;
         }
 
-        .us-card .card-image::after {
-            content: "📜";
-            font-size: 7rem;
-            filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.8));
-        }
-
         .israel-card .card-image {
-            background: radial-gradient(circle, rgba(146,64,14,0.8), rgba(69,26,3,1));
+            /* Rembrandt's Moses with the Ten Commandments */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/e/e4/Rembrandt_-_Moses_with_the_Ten_Commandments_-_Google_Art_Project.jpg');
             border-color: #f59e0b;
-        }
-
-        .israel-card .card-image::after {
-            content: "⛰️";
-            font-size: 7rem;
-            filter: drop-shadow(0 0 30px rgba(245, 158, 11, 0.8));
+            background-position: top center;
         }
 
         .card-content {
@@ -197,7 +187,7 @@
                 gap: 3rem;
             }
             .card-image {
-                height: 200px;
+                height: 250px;
             }
             .card-content {
                 padding: 2rem;
