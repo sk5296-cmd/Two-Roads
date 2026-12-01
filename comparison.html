@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Where it Breaks - Two Roads to Freedom</title>
     <style>
+        /* Premium Modern Dark Theme - Global */
         body {
             background: radial-gradient(circle at top right, #1f1c2c, #000000);
             color: #e2e8f0;
@@ -15,6 +16,7 @@
             overflow-x: hidden;
         }
 
+        /* Navigation Bar */
         nav {
             display: flex;
             justify-content: center;
@@ -89,6 +91,7 @@
             line-height: 1.8;
         }
 
+        /* Final Chapter Cards */
         .card-container {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -109,26 +112,37 @@
             box-shadow: 0 30px 60px rgba(0,0,0,0.8);
         }
 
+        /* UNBREAKABLE CSS GRAPHICS */
         .card-image {
             width: 100%;
-            height: 350px;
-            background-size: cover;
-            background-position: center;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             position: relative;
             border-bottom: 3px solid;
-            filter: grayscale(10%) contrast(110%);
         }
 
         .us-card .card-image {
-            /* Reliable Unsplash image of the US Constitution */
-            background-image: url('https://images.unsplash.com/photo-1582736173292-1262d5ea5582?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background: radial-gradient(circle, rgba(30,58,138,0.8), rgba(15,23,42,1));
             border-color: #3b82f6;
         }
 
+        .us-card .card-image::after {
+            content: "📜";
+            font-size: 7rem;
+            filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.8));
+        }
+
         .israel-card .card-image {
-            /* Reliable Unsplash image of an ancient Torah scroll */
-            background-image: url('https://images.unsplash.com/photo-1601614212726-21803d368eeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background: radial-gradient(circle, rgba(146,64,14,0.8), rgba(69,26,3,1));
             border-color: #f59e0b;
+        }
+
+        .israel-card .card-image::after {
+            content: "⛰️";
+            font-size: 7rem;
+            filter: drop-shadow(0 0 30px rgba(245, 158, 11, 0.8));
         }
 
         .card-content {
@@ -183,7 +197,7 @@
                 gap: 3rem;
             }
             .card-image {
-                height: 250px;
+                height: 200px;
             }
             .card-content {
                 padding: 2rem;
