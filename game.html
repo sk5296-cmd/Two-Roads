@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Path - Two Roads to Freedom</title>
+    <title>Run to Freedom - The Game</title>
     <style>
+        /* Premium Modern Dark Theme */
         body {
             background: radial-gradient(circle at top right, #1f1c2c, #000000);
             color: #e2e8f0;
@@ -29,7 +30,7 @@
             top: 0;
             z-index: 100;
             box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-            border-bottom: 2px solid #a855f7; /* Purple accent for adventure */
+            border-bottom: 2px solid #ef4444; /* Red accent for action */
         }
 
         nav a {
@@ -47,22 +48,18 @@
         }
 
         nav a:hover, nav a.active {
-            background: #a855f7;
+            background: #ef4444;
             color: #fff;
-            border-color: #a855f7;
+            border-color: #ef4444;
             transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.4);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
         }
 
         main {
-            flex-grow: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 2rem 1rem;
-            max-width: 1000px;
-            margin: 0 auto;
-            width: 100%;
         }
 
         h1 {
@@ -76,108 +73,86 @@
             text-shadow: 0 4px 15px rgba(0,0,0,0.9);
         }
 
-        #story-text {
-            font-size: 1.5rem;
-            color: #cbd5e1;
+        .controls-info {
+            color: #94a3b8;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
             text-align: center;
-            margin-bottom: 3rem;
-            line-height: 1.6;
-            min-height: 100px;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 2rem;
-            border-radius: 15px;
-            border-left: 4px solid #a855f7;
+            background: rgba(0,0,0,0.5);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
         }
 
-        /* The Visual Choices Container */
-        #choices-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            width: 100%;
-        }
-
-        .choice-card {
+        /* Game Canvas Container */
+        #game-container {
             position: relative;
-            height: 350px;
-            border-radius: 20px;
+            width: 800px;
+            height: 400px;
+            border: 4px solid #ef4444;
+            border-radius: 10px;
             overflow: hidden;
-            cursor: pointer;
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.4s ease;
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 20px rgba(239,68,68,0.4);
+            background: linear-gradient(to bottom, #0f172a, #1e1b4b);
         }
 
-        .choice-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            border-color: #a855f7;
-            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.4);
+        canvas {
+            display: block;
         }
 
-        /* Dark gradient overlay so the text is readable */
-        .card-overlay {
+        /* Overlay UI */
+        #ui-overlay {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
             top: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%);
+            left: 0;
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            padding: 2rem;
-            transition: background 0.3s ease;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.8);
+            z-index: 10;
         }
 
-        .choice-card:hover .card-overlay {
-            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.2) 100%);
-        }
-
-        .choice-title {
+        #ui-overlay h2 {
+            font-size: 3rem;
             color: #fff;
-            font-size: 1.8rem;
-            font-weight: 800;
-            margin: 0 0 0.5rem 0;
+            margin-bottom: 1rem;
             text-transform: uppercase;
+            letter-spacing: 3px;
         }
 
-        .choice-desc {
+        #ui-overlay p {
+            font-size: 1.5rem;
             color: #cbd5e1;
-            font-size: 1.1rem;
-            margin: 0;
+            margin-bottom: 2rem;
         }
 
-        #restart-btn {
-            display: none;
-            margin-top: 2rem;
-            background: #a855f7;
+        .start-btn {
+            background: #ef4444;
             color: #fff;
             border: none;
             padding: 1rem 3rem;
-            font-size: 1.2rem;
+            font-size: 1.5rem;
             font-weight: bold;
             border-radius: 30px;
             cursor: pointer;
             text-transform: uppercase;
-            transition: transform 0.2s;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(239,68,68,0.5);
         }
 
-        #restart-btn:hover {
+        .start-btn:hover {
             transform: scale(1.05);
+            background: #dc2626;
         }
 
-        /* Mobile Adjustments */
-        @media (max-width: 768px) {
-            #choices-container {
-                grid-template-columns: 1fr;
-            }
-            .choice-card {
-                height: 250px;
-            }
-            h1 {
-                font-size: 2rem;
+        @media (max-width: 850px) {
+            #game-container {
+                width: 100%;
+                max-width: 600px;
+                height: 300px;
             }
         }
     </style>
@@ -195,106 +170,264 @@
     </nav>
 
     <main>
-        <h1>Forging a Nation</h1>
-        <div id="story-text">Loading adventure...</div>
-
-        <div id="choices-container">
-            <!-- Choice cards injected by JavaScript -->
+        <h1>Run to Freedom</h1>
+        <div class="controls-info">
+            <strong>CONTROLS:</strong> [Left / Right Arrows] to Move • [Spacebar] to Jump<br>
+            Collect the Scrolls 📜 and reach the Golden Zone!
         </div>
 
-        <button id="restart-btn" onclick="startGame()">Play Again</button>
+        <div id="game-container">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <div id="ui-overlay">
+                <h2 id="ui-title">Ready to Lead?</h2>
+                <p id="ui-subtitle">Dodge the waters, collect the law.</p>
+                <button class="start-btn" onclick="startGame()">Start Game</button>
+            </div>
+        </div>
     </main>
 
     <script>
-        // Image Library (Using the safe ones we established + reliable Wikipedia ones)
-        const IMG_SEA = "https://israelicenterofjudaica.com/wp-content/uploads/2024/05/YCPE03-3.jpg";
-        const IMG_CONSTITUTION = "https://upload.wikimedia.org/wikipedia/commons/9/9d/Scene_at_the_Signing_of_the_Constitution_of_the_United_States.jpg";
-        const IMG_WASHINGTON_CROSSING = "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg";
-        const IMG_MOSES = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Guido_Reni_-_Moses_with_the_Tables_of_the_Law_-_WGA19301.jpg/800px-Guido_Reni_-_Moses_with_the_Tables_of_the_Law_-_WGA19301.jpg";
-        const IMG_WINTER = "https://upload.wikimedia.org/wikipedia/commons/4/4b/Washington_and_Lafayette_at_Valley_Forge.jpg";
-        const IMG_PHARAOH = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Pharaoh_Pursuing_the_Israelites_%281900%29_by_Frederick_Arthur_Bridgman.jpg/800px-The_Pharaoh_Pursuing_the_Israelites_%281900%29_by_Frederick_Arthur_Bridgman.jpg";
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const uiOverlay = document.getElementById("ui-overlay");
+        const uiTitle = document.getElementById("ui-title");
+        const uiSubtitle = document.getElementById("ui-subtitle");
+        const startBtn = document.querySelector(".start-btn");
 
-        const storyNodes = {
-            start: {
-                text: "A great crisis is upon you. Your people are trapped, and an empire stands in the way of freedom. Whose path will you choose to lead them?",
-                choices: [
-                    { title: "The Divine Rescue", desc: "Rely on faith, miracles, and the Almighty.", image: IMG_SEA, next: "moshe_start" },
-                    { title: "The Human Rebellion", desc: "Rely on tactics, strategy, and human reason.", image: IMG_CONSTITUTION, next: "wash_start" }
-                ]
-            },
-            
-            // MOSHE PATH
-            moshe_start: {
-                text: "You have led your people out of slavery, but now you are trapped. The raging sea is in front of you, and the elite Egyptian chariots are charging from behind. The people are panicking.",
-                choices: [
-                    { title: "Raise Your Staff", desc: "Trust the divine instruction and stretch your hand over the sea.", image: IMG_MOSES, next: "moshe_win" },
-                    { title: "Surrender", desc: "Try to negotiate with Pharaoh to spare their lives.", image: IMG_PHARAOH, next: "moshe_lose" }
-                ]
-            },
-            moshe_win: {
-                text: "The sea splits! You walk through on dry land. When the Egyptians pursue, the waters crash down upon them. You have achieved physical freedom, and the journey to Sinai begins.",
-                choices: [] // Empty means it's an ending
-            },
-            moshe_lose: {
-                text: "You attempt to negotiate, but Pharaoh's heart is hardened. Your people are dragged back in chains to build monuments for a false god. The Covenant is lost.",
-                choices: []
-            },
+        // Game State Variables
+        let gameActive = false;
+        let cameraX = 0;
+        let score = 0;
 
-            // WASHINGTON PATH
-            wash_start: {
-                text: "It is December 1776. The rebellion is collapsing. Your army is freezing, starving, and enlistments expire in days. The Hessian army is camped right across the icy river.",
-                choices: [
-                    { title: "Midnight Ambush", desc: "Risk everything on a highly dangerous, freezing night crossing.", image: IMG_WASHINGTON_CROSSING, next: "wash_win" },
-                    { title: "Wait for Spring", desc: "Retreat, bunker down, and wait for better weather to fight.", image: IMG_WINTER, next: "wash_lose" }
-                ]
-            },
-            wash_win: {
-                text: "Victory! You cross the ice-choked river in the dead of night and completely surprise the enemy at Trenton. Morale skyrockets, and the American Revolution is saved from the brink of death!",
-                choices: []
-            },
-            wash_lose: {
-                text: "By spring, the harsh winter and lack of pay have destroyed morale. Your army melts away as men go home. The British crush the remaining rebellion. The dream of a Republic dies.",
-                choices: []
-            }
+        // Input Tracking
+        const keys = {
+            ArrowRight: false,
+            ArrowLeft: false,
+            Space: false
         };
 
-        const storyTextEl = document.getElementById("story-text");
-        const choicesContainer = document.getElementById("choices-container");
-        const restartBtn = document.getElementById("restart-btn");
+        window.addEventListener("keydown", (e) => {
+            if(e.code === "ArrowRight") keys.ArrowRight = true;
+            if(e.code === "ArrowLeft") keys.ArrowLeft = true;
+            if(e.code === "Space") {
+                keys.Space = true;
+                e.preventDefault(); // Stop page scrolling when jumping
+            }
+        });
 
-        function renderNode(nodeId) {
-            const node = storyNodes[nodeId];
-            storyTextEl.innerHTML = node.text;
-            choicesContainer.innerHTML = ""; // Clear old choices
+        window.addEventListener("keyup", (e) => {
+            if(e.code === "ArrowRight") keys.ArrowRight = false;
+            if(e.code === "ArrowLeft") keys.ArrowLeft = false;
+            if(e.code === "Space") keys.Space = false;
+        });
 
-            if (node.choices.length === 0) {
-                // It's an ending
-                restartBtn.style.display = "block";
-            } else {
-                restartBtn.style.display = "none";
-                node.choices.forEach(choice => {
-                    const card = document.createElement("div");
-                    card.className = "choice-card";
-                    card.style.backgroundImage = `url('${choice.image}')`;
-                    card.onclick = () => renderNode(choice.next);
+        // The Player Object
+        const player = {
+            x: 50,
+            y: 200,
+            width: 30,
+            height: 40,
+            dx: 0,
+            dy: 0,
+            speed: 5,
+            jumpForce: -12,
+            gravity: 0.6,
+            grounded: false
+        };
+
+        // Level Design (Platforms)
+        let platforms = [];
+        let scrolls = [];
+        const goal = { x: 3200, y: 100, width: 200, height: 300 };
+
+        function buildLevel() {
+            // Reset stuff
+            player.x = 50;
+            player.y = 200;
+            player.dx = 0;
+            player.dy = 0;
+            cameraX = 0;
+            score = 0;
+
+            platforms = [
+                { x: 0, y: 350, w: 400, h: 50 },
+                { x: 500, y: 300, w: 200, h: 100 },
+                { x: 800, y: 250, w: 150, h: 150 },
+                { x: 1050, y: 350, w: 300, h: 50 },
+                { x: 1450, y: 280, w: 100, h: 120 },
+                { x: 1650, y: 200, w: 100, h: 200 },
+                { x: 1900, y: 300, w: 400, h: 100 },
+                { x: 2400, y: 250, w: 150, h: 150 },
+                { x: 2650, y: 150, w: 100, h: 250 },
+                { x: 2900, y: 350, w: 500, h: 50 } // Final stretch to goal
+            ];
+
+            scrolls = [
+                { x: 550, y: 250, active: true },
+                { x: 850, y: 200, active: true },
+                { x: 1150, y: 300, active: true },
+                { x: 1680, y: 150, active: true },
+                { x: 2100, y: 250, active: true },
+                { x: 2450, y: 200, active: true }
+            ];
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            // Horizontal Movement
+            if (keys.ArrowRight) player.dx = player.speed;
+            else if (keys.ArrowLeft) player.dx = -player.speed;
+            else player.dx = 0;
+
+            player.x += player.dx;
+
+            // Prevent going backwards past start
+            if (player.x < 0) player.x = 0; 
+
+            // Camera Follows Player
+            cameraX = player.x - 200;
+            if (cameraX < 0) cameraX = 0;
+
+            // Gravity & Jumping
+            player.dy += player.gravity;
+            player.y += player.dy;
+
+            // Collision Detection with Platforms
+            player.grounded = false;
+            for (let p of platforms) {
+                // Check if player is colliding with platform
+                if (player.x < p.x + p.w &&
+                    player.x + player.width > p.x &&
+                    player.y < p.y + p.h &&
+                    player.y + player.height > p.y) {
                     
-                    card.innerHTML = `
-                        <div class="card-overlay">
-                            <h2 class="choice-title">${choice.title}</h2>
-                            <p class="choice-desc">${choice.desc}</p>
-                        </div>
-                    `;
-                    choicesContainer.appendChild(card);
-                });
+                    // Hit from top (Landing)
+                    if (player.dy > 0 && player.y + player.height - player.dy <= p.y + 10) {
+                        player.grounded = true;
+                        player.dy = 0;
+                        player.y = p.y - player.height;
+                    } 
+                    // Hit from bottom (Hitting head)
+                    else if (player.dy < 0 && player.y - player.dy >= p.y + p.h - 10) {
+                        player.dy = 0;
+                        player.y = p.y + p.h;
+                    }
+                    // Hit from side (Running into wall)
+                    else {
+                        if (player.dx > 0) player.x = p.x - player.width;
+                        else if (player.dx < 0) player.x = p.x + p.w;
+                    }
+                }
+            }
+
+            // Jump Action (only if grounded)
+            if (keys.Space && player.grounded) {
+                player.dy = player.jumpForce;
+                player.grounded = false;
+            }
+
+            // Check Collectibles (Scrolls)
+            for (let s of scrolls) {
+                if (s.active && 
+                    player.x < s.x + 30 && player.x + player.width > s.x &&
+                    player.y < s.y + 30 && player.y + player.height > s.y) {
+                    s.active = false; // Collected!
+                    score += 100;
+                }
+            }
+
+            // Check Win Condition (Reached Goal)
+            if (player.x + player.width > goal.x) {
+                endGame(true);
+            }
+
+            // Check Lose Condition (Fell in water)
+            if (player.y > canvas.height) {
+                endGame(false);
+            }
+        }
+
+        function draw() {
+            // Clear Screen
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!gameActive) return;
+
+            ctx.save();
+            // Move camera
+            ctx.translate(-cameraX, 0);
+
+            // Draw Platforms (Earth/Stone color)
+            ctx.fillStyle = "#475569";
+            for (let p of platforms) {
+                ctx.fillRect(p.x, p.y, p.w, p.h);
+                // Draw a grass/snow top edge
+                ctx.fillStyle = "#94a3b8";
+                ctx.fillRect(p.x, p.y, p.w, 10);
+                ctx.fillStyle = "#475569";
+            }
+
+            // Draw Water Hazard at the bottom
+            ctx.fillStyle = "rgba(59, 130, 246, 0.6)";
+            ctx.fillRect(cameraX, 380, canvas.width, 20);
+
+            // Draw Goal Area
+            ctx.fillStyle = "rgba(251, 191, 36, 0.4)";
+            ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "20px Arial";
+            ctx.fillText("FREEDOM", goal.x + 50, goal.y + 150);
+
+            // Draw Collectibles
+            ctx.font = "24px Arial";
+            for (let s of scrolls) {
+                if (s.active) {
+                    ctx.fillText("📜", s.x, s.y + 24);
+                }
+            }
+
+            // Draw Player (Using a classic square, but colored based on heroes)
+            ctx.fillStyle = "#ef4444"; // Red coat / Hero color
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            ctx.restore();
+
+            // Draw Score UI fixed to screen
+            ctx.fillStyle = "#fff";
+            ctx.font = "24px Arial";
+            ctx.fillText("Score: " + score, 20, 40);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            if (gameActive) {
+                requestAnimationFrame(gameLoop);
             }
         }
 
         function startGame() {
-            renderNode("start");
+            buildLevel();
+            gameActive = true;
+            uiOverlay.style.display = "none";
+            gameLoop();
         }
 
-        // Initialize the game
-        window.onload = startGame;
+        function endGame(won) {
+            gameActive = false;
+            uiOverlay.style.display = "flex";
+            if (won) {
+                uiTitle.innerText = "VICTORY!";
+                uiSubtitle.innerText = `You secured freedom! Score: ${score}`;
+                startBtn.innerText = "Play Again";
+            } else {
+                uiTitle.innerText = "GAME OVER";
+                uiSubtitle.innerText = "You fell into the abyss. The revolution is lost.";
+                startBtn.innerText = "Try Again";
+            }
+        }
     </script>
 
 </body>
