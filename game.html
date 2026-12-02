@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Path - Two Roads to Freedom</title>
+    <style>
+        body {
+            background: radial-gradient(circle at top right, #1f1c2c, #000000);
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem 1rem;
+            flex-wrap: wrap;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            border-bottom: 2px solid #a855f7; /* Purple accent for adventure */
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            background: #a855f7;
+            color: #fff;
+            border-color: #a855f7;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 900;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+        }
+
+        #story-text {
+            font-size: 1.5rem;
+            color: #cbd5e1;
+            text-align: center;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+            min-height: 100px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 4px solid #a855f7;
+        }
+
+        /* The Visual Choices Container */
+        #choices-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .choice-card {
+            position: relative;
+            height: 350px;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s ease;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .choice-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #a855f7;
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Dark gradient overlay so the text is readable */
+        .card-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.1) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem;
+            transition: background 0.3s ease;
+        }
+
+        .choice-card:hover .card-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.2) 100%);
+        }
+
+        .choice-title {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            text-transform: uppercase;
+        }
+
+        .choice-desc {
+            color: #cbd5e1;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        #restart-btn {
+            display: none;
+            margin-top: 2rem;
+            background: #a855f7;
+            color: #fff;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.2s;
+        }
+
+        #restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            #choices-container {
+                grid-template-columns: 1fr;
+            }
+            .choice-card {
+                height: 250px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html" class="active">The Game</a>
+        <a href="sources.html">Sources</a>
+    </nav>
+
+    <main>
+        <h1>Forging a Nation</h1>
+        <div id="story-text">Loading adventure...</div>
+
+        <div id="choices-container">
+            <!-- Choice cards injected by JavaScript -->
+        </div>
+
+        <button id="restart-btn" onclick="startGame()">Play Again</button>
+    </main>
+
+    <script>
+        // Image Library (Using the safe ones we established + reliable Wikipedia ones)
+        const IMG_SEA = "https://israelicenterofjudaica.com/wp-content/uploads/2024/05/YCPE03-3.jpg";
+        const IMG_CONSTITUTION = "https://upload.wikimedia.org/wikipedia/commons/9/9d/Scene_at_the_Signing_of_the_Constitution_of_the_United_States.jpg";
+        const IMG_WASHINGTON_CROSSING = "https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg";
+        const IMG_MOSES = "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Guido_Reni_-_Moses_with_the_Tables_of_the_Law_-_WGA19301.jpg/800px-Guido_Reni_-_Moses_with_the_Tables_of_the_Law_-_WGA19301.jpg";
+        const IMG_WINTER = "https://upload.wikimedia.org/wikipedia/commons/4/4b/Washington_and_Lafayette_at_Valley_Forge.jpg";
+        const IMG_PHARAOH = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/The_Pharaoh_Pursuing_the_Israelites_%281900%29_by_Frederick_Arthur_Bridgman.jpg/800px-The_Pharaoh_Pursuing_the_Israelites_%281900%29_by_Frederick_Arthur_Bridgman.jpg";
+
+        const storyNodes = {
+            start: {
+                text: "A great crisis is upon you. Your people are trapped, and an empire stands in the way of freedom. Whose path will you choose to lead them?",
+                choices: [
+                    { title: "The Divine Rescue", desc: "Rely on faith, miracles, and the Almighty.", image: IMG_SEA, next: "moshe_start" },
+                    { title: "The Human Rebellion", desc: "Rely on tactics, strategy, and human reason.", image: IMG_CONSTITUTION, next: "wash_start" }
+                ]
+            },
+            
+            // MOSHE PATH
+            moshe_start: {
+                text: "You have led your people out of slavery, but now you are trapped. The raging sea is in front of you, and the elite Egyptian chariots are charging from behind. The people are panicking.",
+                choices: [
+                    { title: "Raise Your Staff", desc: "Trust the divine instruction and stretch your hand over the sea.", image: IMG_MOSES, next: "moshe_win" },
+                    { title: "Surrender", desc: "Try to negotiate with Pharaoh to spare their lives.", image: IMG_PHARAOH, next: "moshe_lose" }
+                ]
+            },
+            moshe_win: {
+                text: "The sea splits! You walk through on dry land. When the Egyptians pursue, the waters crash down upon them. You have achieved physical freedom, and the journey to Sinai begins.",
+                choices: [] // Empty means it's an ending
+            },
+            moshe_lose: {
+                text: "You attempt to negotiate, but Pharaoh's heart is hardened. Your people are dragged back in chains to build monuments for a false god. The Covenant is lost.",
+                choices: []
+            },
+
+            // WASHINGTON PATH
+            wash_start: {
+                text: "It is December 1776. The rebellion is collapsing. Your army is freezing, starving, and enlistments expire in days. The Hessian army is camped right across the icy river.",
+                choices: [
+                    { title: "Midnight Ambush", desc: "Risk everything on a highly dangerous, freezing night crossing.", image: IMG_WASHINGTON_CROSSING, next: "wash_win" },
+                    { title: "Wait for Spring", desc: "Retreat, bunker down, and wait for better weather to fight.", image: IMG_WINTER, next: "wash_lose" }
+                ]
+            },
+            wash_win: {
+                text: "Victory! You cross the ice-choked river in the dead of night and completely surprise the enemy at Trenton. Morale skyrockets, and the American Revolution is saved from the brink of death!",
+                choices: []
+            },
+            wash_lose: {
+                text: "By spring, the harsh winter and lack of pay have destroyed morale. Your army melts away as men go home. The British crush the remaining rebellion. The dream of a Republic dies.",
+                choices: []
+            }
+        };
+
+        const storyTextEl = document.getElementById("story-text");
+        const choicesContainer = document.getElementById("choices-container");
+        const restartBtn = document.getElementById("restart-btn");
+
+        function renderNode(nodeId) {
+            const node = storyNodes[nodeId];
+            storyTextEl.innerHTML = node.text;
+            choicesContainer.innerHTML = ""; // Clear old choices
+
+            if (node.choices.length === 0) {
+                // It's an ending
+                restartBtn.style.display = "block";
+            } else {
+                restartBtn.style.display = "none";
+                node.choices.forEach(choice => {
+                    const card = document.createElement("div");
+                    card.className = "choice-card";
+                    card.style.backgroundImage = `url('${choice.image}')`;
+                    card.onclick = () => renderNode(choice.next);
+                    
+                    card.innerHTML = `
+                        <div class="card-overlay">
+                            <h2 class="choice-title">${choice.title}</h2>
+                            <p class="choice-desc">${choice.desc}</p>
+                        </div>
+                    `;
+                    choicesContainer.appendChild(card);
+                });
+            }
+        }
+
+        function startGame() {
+            renderNode("start");
+        }
+
+        // Initialize the game
+        window.onload = startGame;
+    </script>
+
+</body>
+</html>
