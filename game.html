@@ -88,7 +88,7 @@
         
         <div id="menu-ui" class="ui-panel">
             <h2>Select Your Leader</h2>
-            <p>Bosses, Power-ups, and Checkpoints.</p>
+            <p>Bosses, Power-ups, and Freedom.</p>
             <div class="btn-group">
                 <button id="btn-moshe" class="action-btn btn-moshe">Play as Moshe</button>
                 <button id="btn-wash" class="action-btn btn-wash">Play as Washington</button>
@@ -143,8 +143,8 @@
         let currentHero = null;
         let currentLevelIndex = 0;
 
-        let checkpoint = {x: 50, y: 100};
-        let checkpointMsgTimer = 0;
+        // Checkpoint locked strictly to the start of the level
+        const LEVEL_START = { x: 50, y: 100 };
 
         const player = { 
             x: 50, y: 100, w: 30, h: 40, 
@@ -219,7 +219,7 @@
                 { name: "Escape Egypt", desc: "Outrun Pharaoh's Chariots!", bgTop: "#f59e0b", bgBottom: "#fcd34d", plat: "#b45309", top: "#fde047", hazard: "rgba(185, 28, 28, 0.8)", genConfig: { hasEnemies: false, isBoss: false }, length: 3500, chaser: { active: true, name: "Pharaoh's Army", speed: 4.5, type: "chariot" }, proj: { active: false }, isBoss: false },
                 { name: "Amalekite Ambush", desc: "Dodge or stomp the desert raiders.", bgTop: "#c2410c", bgBottom: "#fdba74", plat: "#78350f", top: "#d97706", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: true, enemyType: "amalek", isBoss: false }, length: 4500, chaser: { active: false }, proj: { active: false }, isBoss: false },
                 { name: "Mount Sinai", desc: "Avoid the heavenly fire!", bgTop: "#1e1b4b", bgBottom: "#4c1d95", plat: "#312e81", top: "#818cf8", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: false, isBoss: false }, length: 4500, chaser: { active: false }, proj: { active: true, type: "fire", speed: 6, rate: 0.03 }, isBoss: false },
-                { name: "Pharaoh's Last Stand", desc: "FINAL BOSS: Stomp Pharaoh 3 times!", bgTop: "#082f49", bgBottom: "#0369a1", plat: "#1e3a8a", top: "#60a5fa", hazard: "rgba(0,0,0,0)", genConfig: { isBoss: true }, length: 1000, chaser: { active: false }, proj: { active: true, type: "spear", speed: 8, rate: 0.04 }, isBoss: true, bossData: { name: "Pharaoh", hp: 3, maxHp: 3, x: 600, y: 250, w: 60, h: 100, dx: 3, dy: -5 } }
+                { name: "Pharaoh's Last Stand", desc: "FINAL BOSS: Stomp Pharaoh 3 times!", bgTop: "#082f49", bgBottom: "#0369a1", plat: "#1e3a8a", top: "#60a5fa", hazard: "rgba(0,0,0,0)", genConfig: { isBoss: true }, length: 1000, chaser: { active: false }, proj: { active: true, type: "spear", speed: 6.5, rate: 0.015 }, isBoss: true, bossData: { name: "Pharaoh", hp: 3, maxHp: 3, x: 600, y: 250, w: 60, h: 100, dx: 2, dy: -2 } }
             ],
             washington: [
                 { name: "Lexington & Concord", desc: "Watch out for the Redcoat patrols!", bgTop: "#0f172a", bgBottom: "#334155", plat: "#064e3b", top: "#34d399", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: true, enemyType: "redcoat", isBoss: false }, length: 3500, chaser: { active: false }, proj: { active: false }, isBoss: false },
@@ -267,7 +267,6 @@
                 let gen = generateLevel(lvl.length, lvl.genConfig);
                 currentLvlData = { ...lvl, platforms: gen.platforms, enemies: gen.enemies, items: gen.items };
                 goalX = gen.goalX;
-                checkpoint = {x: 50, y: 100};
                 
                 if(currentLvlData.isBoss && currentLvlData.bossData) {
                     boss = JSON.parse(JSON.stringify(currentLvlData.bossData));
@@ -281,12 +280,13 @@
                 }
             }
 
-            player.x = checkpoint.x;
-            player.y = checkpoint.y;
-            cameraX = Math.max(0, player.x - 300);
+            // Always spawn at the beginning of the level
+            player.x = LEVEL_START.x;
+            player.y = LEVEL_START.y;
+            cameraX = 0;
             
             if(currentLvlData.chaser && currentLvlData.chaser.active) {
-                currentLvlData.chaser.x = cameraX - 800; 
+                currentLvlData.chaser.x = -400; 
             }
 
             statusUi.style.display = "none"; gameWrapper.style.display = "flex"; gameActive = true;
@@ -430,13 +430,6 @@
                 }
             }
 
-            if (player.grounded && !boss) {
-                if (player.x > checkpoint.x + 800) {
-                    checkpoint = {x: player.x, y: player.y - 10};
-                    checkpointMsgTimer = 90;
-                }
-            }
-
             if (player.powerupTimer > 0) {
                 player.powerupTimer--;
                 player.maxSpeed = 10;
@@ -470,18 +463,24 @@
 
             if (boss && boss.hp > 0) {
                 if (bossIframe > 0) bossIframe--;
+                
+                // Keep Pharaoh lower so he is easier to jump onto and stomp
+                let minY = boss.name === "Pharaoh" ? 190 : 120;
                 boss.y += boss.dy;
-                if (boss.y < 100 || boss.y > 250) boss.dy *= -1; 
+                if (boss.y < minY || boss.y > 250) boss.dy *= -1; 
 
                 if (Math.random() < currentLvlData.proj.rate) {
-                    activeProjectiles.push({x: boss.x, y: boss.y + 20, w: 15, h: 15, dx: -currentLvlData.proj.speed, dy: (player.y - boss.y)/100});
+                    activeProjectiles.push({x: boss.x, y: boss.y + 25, w: 15, h: 15, dx: -currentLvlData.proj.speed, dy: (player.y - boss.y)/120});
                 }
+
+                // Generous stomp hitbox for Pharaoh
+                let stompZone = boss.name === "Pharaoh" ? 60 : 45;
 
                 if (bossIframe === 0 && rectIntersect(player, boss)) {
                     if (isInvinc) {
-                        boss.hp--; bossIframe = 60; player.dy = -12; score += 500;
-                    } else if (player.dy > 0 && player.y + player.h < boss.y + 40) {
-                        boss.hp--; bossIframe = 60; player.dy = -15; score += 500;
+                        boss.hp--; bossIframe = 60; player.dy = -13; player.dx = -6; score += 500;
+                    } else if (player.dy > 0 && player.y + player.h < boss.y + stompZone) {
+                        boss.hp--; bossIframe = 60; player.dy = -15; player.dx = -6; score += 500;
                     } else {
                         gameOver(`Crushed by ${boss.name}!`); return;
                     }
@@ -566,13 +565,6 @@
                 if (player.x - currentLvlData.chaser.x < 350) {
                     ctx.fillStyle = "#ef4444"; ctx.font = "bold 22px Arial"; ctx.fillText("⚠️ HURRY!", player.x - 10, player.y - 15);
                 }
-            }
-
-            if (checkpointMsgTimer > 0) {
-                checkpointMsgTimer--;
-                ctx.fillStyle = "#34d399";
-                ctx.font = "bold 22px Arial";
-                ctx.fillText("Checkpoint!", player.x - 25, player.y - 30 - (90 - checkpointMsgTimer)/3);
             }
 
             ctx.restore();
