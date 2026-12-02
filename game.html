@@ -146,10 +146,11 @@
         // Checkpoint locked strictly to the start of the level
         const LEVEL_START = { x: 50, y: 100 };
 
+        // Tuned player physics: lower acceleration and tighter friction for cleaner platforming control
         const player = { 
             x: 50, y: 100, w: 30, h: 40, 
             dx: 0, dy: 0, 
-            accel: 1.2, friction: 0.82, maxSpeed: 8,
+            accel: 0.65, friction: 0.80, maxSpeed: 6.8,
             jumpForce: -12, gravity: 0.7, grounded: false,
             powerupTimer: 0, respawnInvinc: 0
         };
@@ -218,20 +219,21 @@
             moshe: [
                 { name: "Escape Egypt", desc: "Outrun Pharaoh's Chariots!", bgTop: "#f59e0b", bgBottom: "#fcd34d", plat: "#b45309", top: "#fde047", hazard: "rgba(185, 28, 28, 0.8)", genConfig: { hasEnemies: false, isBoss: false }, length: 3500, chaser: { active: true, name: "Pharaoh's Army", speed: 4.5, type: "chariot" }, proj: { active: false }, isBoss: false },
                 { name: "Amalekite Ambush", desc: "Dodge or stomp the desert raiders.", bgTop: "#c2410c", bgBottom: "#fdba74", plat: "#78350f", top: "#d97706", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: true, enemyType: "amalek", isBoss: false }, length: 4500, chaser: { active: false }, proj: { active: false }, isBoss: false },
-                { name: "Mount Sinai", desc: "Avoid the heavenly fire!", bgTop: "#1e1b4b", bgBottom: "#4c1d95", plat: "#312e81", top: "#818cf8", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: false, isBoss: false }, length: 4500, chaser: { active: false }, proj: { active: true, type: "fire", speed: 6, rate: 0.03 }, isBoss: false },
+                { name: "Mount Sinai", desc: "Avoid the heavenly fire!", bgTop: "#1e1b4b", bgBottom: "#4c1d95", plat: "#312e81", top: "#818cf8", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: false, isBoss: false }, length: 4500, chaser: { active: false }, proj: { active: true, type: "fire", speed: 5.5, rate: 0.025 }, isBoss: false },
                 { name: "Pharaoh's Last Stand", desc: "FINAL BOSS: Stomp Pharaoh 3 times!", bgTop: "#082f49", bgBottom: "#0369a1", plat: "#1e3a8a", top: "#60a5fa", hazard: "rgba(0,0,0,0)", genConfig: { isBoss: true }, length: 1000, chaser: { active: false }, proj: { active: true, type: "spear", speed: 6.5, rate: 0.015 }, isBoss: true, bossData: { name: "Pharaoh", hp: 3, maxHp: 3, x: 600, y: 250, w: 60, h: 100, dx: 2, dy: -2 } }
             ],
             washington: [
                 { name: "Lexington & Concord", desc: "Watch out for the Redcoat patrols!", bgTop: "#0f172a", bgBottom: "#334155", plat: "#064e3b", top: "#34d399", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: true, enemyType: "redcoat", isBoss: false }, length: 3500, chaser: { active: false }, proj: { active: false }, isBoss: false },
                 { name: "Crossing the Delaware", desc: "Outrun the Hessian ice patrols!", bgTop: "#020617", bgBottom: "#1e293b", plat: "#475569", top: "#e2e8f0", hazard: "rgba(56, 189, 248, 0.6)", genConfig: { hasEnemies: false, isBoss: false }, length: 4000, chaser: { active: true, name: "Hessian Boats", speed: 4.8, type: "boat" }, proj: { active: false }, isBoss: false },
-                { name: "Valley Forge", desc: "Survive the freezing winter winds!", bgTop: "#475569", bgBottom: "#cbd5e1", plat: "#64748b", top: "#ffffff", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: false, isBoss: false }, length: 4200, chaser: { active: false }, proj: { active: true, type: "ice", speed: 8, rate: 0.04 }, isBoss: false },
-                { name: "Siege of Yorktown", desc: "FINAL BOSS: Defeat General Cornwallis!", bgTop: "#450a0a", bgBottom: "#991b1b", plat: "#27272a", top: "#71717a", hazard: "rgba(0,0,0,0)", genConfig: { isBoss: true }, length: 1000, chaser: { active: false }, proj: { active: true, type: "cannon", speed: 9, rate: 0.03 }, isBoss: true, bossData: { name: "Cornwallis", hp: 3, maxHp: 3, x: 650, y: 250, w: 60, h: 100, dx: 2, dy: -4 } }
+                { name: "Valley Forge", desc: "Survive the freezing winter winds!", bgTop: "#475569", bgBottom: "#cbd5e1", plat: "#64748b", top: "#ffffff", hazard: "rgba(0,0,0,0)", genConfig: { hasEnemies: false, isBoss: false }, length: 4200, chaser: { active: false }, proj: { active: true, type: "ice", speed: 5.5, rate: 0.022 }, isBoss: false },
+                { name: "Siege of Yorktown", desc: "FINAL BOSS: Defeat General Cornwallis!", bgTop: "#450a0a", bgBottom: "#991b1b", plat: "#27272a", top: "#71717a", hazard: "rgba(0,0,0,0)", genConfig: { isBoss: true }, length: 1000, chaser: { active: false }, proj: { active: true, type: "cannon", speed: 8, rate: 0.025 }, isBoss: true, bossData: { name: "Cornwallis", hp: 3, maxHp: 3, x: 650, y: 250, w: 60, h: 100, dx: 2, dy: -4 } }
             ]
         };
 
         let currentLvlData = null;
         let goalX = 0;
         let activeProjectiles = [];
+        let projCooldown = 0;
         let boss = null;
         let bossIframe = 0;
 
@@ -258,7 +260,7 @@
 
         function startLevel(isRespawn) {
             gameState = "PLAYING";
-            player.dx = 0; player.dy = 0; activeProjectiles = []; player.powerupTimer = 0; bossIframe = 0;
+            player.dx = 0; player.dy = 0; activeProjectiles = []; projCooldown = 0; player.powerupTimer = 0; bossIframe = 0;
             player.respawnInvinc = isRespawn ? 120 : 0;
 
             let lvl = campaigns[currentHero][currentLevelIndex];
@@ -280,7 +282,6 @@
                 }
             }
 
-            // Always spawn at the beginning of the level
             player.x = LEVEL_START.x;
             player.y = LEVEL_START.y;
             cameraX = 0;
@@ -397,6 +398,7 @@
             if (!gameActive) return;
 
             if (player.respawnInvinc > 0) player.respawnInvinc--;
+            if (projCooldown > 0) projCooldown--;
 
             if (keys.right) player.dx += player.accel;
             else if (keys.left) player.dx -= player.accel;
@@ -432,9 +434,9 @@
 
             if (player.powerupTimer > 0) {
                 player.powerupTimer--;
-                player.maxSpeed = 10;
+                player.maxSpeed = 8.8;
             } else {
-                player.maxSpeed = 8;
+                player.maxSpeed = 6.8;
             }
             
             let isInvinc = player.powerupTimer > 0 || player.respawnInvinc > 0;
@@ -464,16 +466,15 @@
             if (boss && boss.hp > 0) {
                 if (bossIframe > 0) bossIframe--;
                 
-                // Keep Pharaoh lower so he is easier to jump onto and stomp
                 let minY = boss.name === "Pharaoh" ? 190 : 120;
                 boss.y += boss.dy;
                 if (boss.y < minY || boss.y > 250) boss.dy *= -1; 
 
-                if (Math.random() < currentLvlData.proj.rate) {
+                if (projCooldown === 0 && Math.random() < currentLvlData.proj.rate) {
                     activeProjectiles.push({x: boss.x, y: boss.y + 25, w: 15, h: 15, dx: -currentLvlData.proj.speed, dy: (player.y - boss.y)/120});
+                    projCooldown = 30;
                 }
 
-                // Generous stomp hitbox for Pharaoh
                 let stompZone = boss.name === "Pharaoh" ? 60 : 45;
 
                 if (bossIframe === 0 && rectIntersect(player, boss)) {
@@ -490,12 +491,13 @@
             }
 
             if (currentLvlData.proj.active && (!boss || boss.hp > 0)) {
-                if (!boss && Math.random() < currentLvlData.proj.rate) {
-                    let py = currentLvlData.proj.type === 'fire' ? -50 : Math.random()*200 + 100;
+                if (!boss && projCooldown === 0 && Math.random() < currentLvlData.proj.rate) {
+                    let py = currentLvlData.proj.type === 'fire' ? -50 : Math.random()*180 + 110;
                     let px = currentLvlData.proj.type === 'fire' ? cameraX + Math.random()*800 : cameraX + 850;
                     let pdx = currentLvlData.proj.type === 'fire' ? -2 : -currentLvlData.proj.speed;
                     let pdy = currentLvlData.proj.type === 'fire' ? currentLvlData.proj.speed : 0;
                     activeProjectiles.push({x: px, y: py, w: 15, h: 15, dx: pdx, dy: pdy});
+                    projCooldown = 28; // Guarantees fair spacing between incoming wind/fire projectiles
                 }
                 for (let i=activeProjectiles.length-1; i>=0; i--) {
                     let pr = activeProjectiles[i];
