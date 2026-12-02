@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Run to Freedom - Checkpoint Update</title>
+    <title>Run to Freedom - Ultimate Edition</title>
     <style>
         /* Premium Modern Dark Theme */
         body {
@@ -90,8 +90,8 @@
             <h2>Select Your Leader</h2>
             <p>Bosses, Power-ups, and Checkpoints.</p>
             <div class="btn-group">
-                <button class="action-btn btn-moshe" onclick="window.selectCharacter('moshe')">Play as Moshe</button>
-                <button class="action-btn btn-wash" onclick="window.selectCharacter('washington')">Play as Washington</button>
+                <button id="btn-moshe" class="action-btn btn-moshe">Play as Moshe</button>
+                <button id="btn-wash" class="action-btn btn-wash">Play as Washington</button>
             </div>
         </div>
 
@@ -99,7 +99,7 @@
             <h2 id="status-title">Level Title</h2>
             <p id="status-subtitle">Get ready!</p>
             <div class="btn-group">
-                <button id="btn-action" class="action-btn btn-red" onclick="window.handleActionBtn()">START</button>
+                <button id="btn-action" class="action-btn btn-red">START</button>
             </div>
         </div>
 
@@ -114,6 +114,17 @@
     </main>
 
     <script>
+        // Bulletproof Event Listener Binding
+        document.addEventListener("DOMContentLoaded", () => {
+            const btnMoshe = document.getElementById("btn-moshe");
+            const btnWash = document.getElementById("btn-wash");
+            const btnAction = document.getElementById("btn-action");
+
+            if (btnMoshe) btnMoshe.addEventListener("click", () => selectCharacter('moshe'));
+            if (btnWash) btnWash.addEventListener("click", () => selectCharacter('washington'));
+            if (btnAction) btnAction.addEventListener("click", handleActionBtn);
+        });
+
         const canvas = document.getElementById("gameCanvas");
         const ctx = canvas.getContext("2d");
         
@@ -132,7 +143,6 @@
         let currentHero = null;
         let currentLevelIndex = 0;
 
-        // Checkpoint System Variables
         let checkpoint = {x: 50, y: 100};
         let checkpointMsgTimer = 0;
 
@@ -163,9 +173,6 @@
             if(e.code === "Space" || e.code === "ArrowUp") keys.space = false;
         });
 
-        // ----------------------------------------------------
-        // LEVEL & BOSS GENERATOR
-        // ----------------------------------------------------
         function generateLevel(length, config) {
             let platforms = [];
             let enemies = [];
@@ -228,43 +235,39 @@
         let boss = null;
         let bossIframe = 0;
 
-        // ----------------------------------------------------
-        // GLOBAL BUTTON FUNCTIONS (RESPAWN LOGIC INTEGRATED)
-        // ----------------------------------------------------
-        window.selectCharacter = function(hero) {
-            currentHero = hero; currentLevelIndex = 0; score = 0; window.showLevelIntro();
-        };
+        function selectCharacter(hero) {
+            currentHero = hero; currentLevelIndex = 0; score = 0; showLevelIntro();
+        }
 
-        window.handleActionBtn = function() {
-            if (gameState === "INTRO") window.startLevel(false);
-            else if (gameState === "LEVEL_CLEAR") window.showLevelIntro();
-            else if (gameState === "GAMEOVER") window.startLevel(true); // RESPAWN at Checkpoint
+        function handleActionBtn() {
+            if (gameState === "INTRO") startLevel(false);
+            else if (gameState === "LEVEL_CLEAR") showLevelIntro();
+            else if (gameState === "GAMEOVER") startLevel(true);
             else if (gameState === "VICTORY") {
                 gameState = "MENU"; menuUi.style.display = "flex"; statusUi.style.display = "none"; gameWrapper.style.display = "none";
             }
-        };
+        }
 
-        window.showLevelIntro = function() {
+        function showLevelIntro() {
             gameState = "INTRO"; gameActive = false;
             menuUi.style.display = "none"; gameWrapper.style.display = "none"; statusUi.style.display = "flex";
             let lvl = campaigns[currentHero][currentLevelIndex];
             statusTitle.innerText = lvl.name; statusSubtitle.innerText = lvl.desc;
             btnAction.innerText = "LET'S GO";
-        };
+        }
 
-        window.startLevel = function(isRespawn) {
+        function startLevel(isRespawn) {
             gameState = "PLAYING";
             player.dx = 0; player.dy = 0; activeProjectiles = []; player.powerupTimer = 0; bossIframe = 0;
-            player.respawnInvinc = isRespawn ? 120 : 0; // 2 seconds invincibility if respawning
+            player.respawnInvinc = isRespawn ? 120 : 0;
 
             let lvl = campaigns[currentHero][currentLevelIndex];
             
-            // Only generate new level if it's not a respawn
             if (!isRespawn) {
                 let gen = generateLevel(lvl.length, lvl.genConfig);
                 currentLvlData = { ...lvl, platforms: gen.platforms, enemies: gen.enemies, items: gen.items };
                 goalX = gen.goalX;
-                checkpoint = {x: 50, y: 100}; // Reset checkpoint on new level
+                checkpoint = {x: 50, y: 100};
                 
                 if(currentLvlData.isBoss && currentLvlData.bossData) {
                     boss = JSON.parse(JSON.stringify(currentLvlData.bossData));
@@ -273,32 +276,25 @@
                     boss = null;
                 }
             } else {
-                // If it's a boss level, reset the boss HP when you die
                 if(currentLvlData.isBoss && currentLvlData.bossData) {
                     boss = JSON.parse(JSON.stringify(currentLvlData.bossData));
                 }
             }
 
-            // Spawn player at checkpoint
             player.x = checkpoint.x;
             player.y = checkpoint.y;
             cameraX = Math.max(0, player.x - 300);
             
-            // Push chaser far back on respawn
             if(currentLvlData.chaser && currentLvlData.chaser.active) {
                 currentLvlData.chaser.x = cameraX - 800; 
             }
 
             statusUi.style.display = "none"; gameWrapper.style.display = "flex"; gameActive = true;
             cancelAnimationFrame(animationFrameId); gameLoop();
-        };
+        }
 
-        // ----------------------------------------------------
-        // ART ENGINE (UPGRADED CHARIOTS)
-        // ----------------------------------------------------
         function drawPlayer(ctx, x, y, hero, isInvincible) {
             ctx.save();
-            // Blinking effect if respawn invincibility is active
             if (player.respawnInvinc > 0 && Math.floor(Date.now() / 100) % 2 === 0) {
                 ctx.globalAlpha = 0.4;
             }
@@ -359,4 +355,234 @@
 
         function drawChaser(ctx, cX, canvasH, type) {
             ctx.save();
-            ctx.fillStyle = "rgba(0, 0, 0, 0.7)"; ctx
+            ctx.fillStyle = "rgba(0, 0, 0, 0.7)"; ctx.fillRect(cX - 1000, 0, 1000, canvasH);
+            
+            if (type === 'chariot') {
+                for(let i=0; i<canvasH; i+=65) { 
+                    ctx.fillStyle = "#8B4513"; ctx.fillRect(cX, i+15, 35, 25);
+                    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(cX+17, i+40, 10, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = "#A0522D"; ctx.fillRect(cX+35, i+20, 20, 15);
+                    ctx.fillRect(cX+45, i+10, 10, 15);
+                    ctx.fillStyle = "#111"; ctx.fillRect(cX+52, i+12, 3, 3);
+                }
+            } else {
+                ctx.fillStyle = "#94A3B8";
+                for(let i=0; i<canvasH; i+=60) ctx.fillRect(cX, i, 40, 40);
+            }
+            ctx.restore();
+        }
+
+        function rectIntersect(r1, r2) { return r1.x < r2.x + r2.w && r1.x + r1.w > r2.x && r1.y < r2.y + r2.h && r1.y + r1.h > r2.y; }
+
+        function gameOver(reason) {
+            gameActive = false; gameState = "GAMEOVER";
+            gameWrapper.style.display = "none"; statusUi.style.display = "flex";
+            statusTitle.innerText = "DEFEATED"; statusSubtitle.innerText = reason; btnAction.innerText = "TRY AGAIN";
+        }
+
+        function levelComplete() {
+            gameActive = false; currentLevelIndex++;
+            gameWrapper.style.display = "none"; statusUi.style.display = "flex";
+            
+            if (currentLevelIndex >= campaigns[currentHero].length) {
+                gameState = "VICTORY"; statusTitle.innerText = "FREEDOM SECURED!";
+                statusSubtitle.innerText = `You changed history! Final Score: ${score}`; btnAction.innerText = "MAIN MENU";
+            } else {
+                gameState = "LEVEL_CLEAR"; statusTitle.innerText = "STAGE CLEAR!";
+                statusSubtitle.innerText = "Rest up, the journey continues."; btnAction.innerText = "NEXT STAGE";
+            }
+        }
+
+        function update() {
+            if (!gameActive) return;
+
+            if (player.respawnInvinc > 0) player.respawnInvinc--;
+
+            if (keys.right) player.dx += player.accel;
+            else if (keys.left) player.dx -= player.accel;
+            else player.dx *= player.friction; 
+
+            if (player.dx > player.maxSpeed) player.dx = player.maxSpeed;
+            if (player.dx < -player.maxSpeed) player.dx = -player.maxSpeed;
+
+            if (keys.space && player.dy < 0) player.dy -= 0.2; 
+
+            player.x += player.dx; if (player.x < 0) player.x = 0; 
+            
+            if (boss && boss.hp > 0) {
+                cameraX = 0; if (player.x > 770) player.x = 770;
+            } else {
+                cameraX = player.x - 300; if (cameraX < 0) cameraX = 0;
+            }
+
+            player.dy += player.gravity; player.y += player.dy; player.grounded = false;
+
+            for (let p of currentLvlData.platforms) {
+                if (rectIntersect(player, p)) {
+                    if (player.dy > 0 && player.y + player.h - player.dy <= p.y + 15) {
+                        player.grounded = true; player.dy = 0; player.y = p.y - player.h;
+                    } else if (player.dy < 0 && player.y - player.dy >= p.y + p.h - 10) {
+                        player.dy = 0; player.y = p.y + p.h;
+                    } else {
+                        if (player.dx > 0) { player.x = p.x - player.w; player.dx = 0; }
+                        else if (player.dx < 0) { player.x = p.x + p.w; player.dx = 0; }
+                    }
+                }
+            }
+
+            if (player.grounded && !boss) {
+                if (player.x > checkpoint.x + 800) {
+                    checkpoint = {x: player.x, y: player.y - 10};
+                    checkpointMsgTimer = 90;
+                }
+            }
+
+            if (player.powerupTimer > 0) {
+                player.powerupTimer--;
+                player.maxSpeed = 10;
+            } else {
+                player.maxSpeed = 8;
+            }
+            
+            let isInvinc = player.powerupTimer > 0 || player.respawnInvinc > 0;
+
+            for (let item of currentLvlData.items) {
+                if (item.active && rectIntersect(player, {x: item.x, y: item.y, w: 20, h: 20})) {
+                    item.active = false; 
+                    if (item.type === 'powerup') player.powerupTimer = 300; 
+                    else score += 100;
+                }
+            }
+
+            if (currentLvlData.enemies) {
+                for (let e of currentLvlData.enemies) {
+                    if (e.dead) continue;
+                    e.x += e.dx;
+                    if (e.x < e.bLeft || e.x + e.w > e.bRight) e.dx *= -1;
+
+                    if (rectIntersect(player, e)) {
+                        if (isInvinc) { e.dead = true; score += 200; } 
+                        else if (player.dy > 0 && player.y + player.h < e.y + 20) { e.dead = true; player.dy = -10; score += 150; } 
+                        else { gameOver("You were caught by a patrol!"); return; }
+                    }
+                }
+            }
+
+            if (boss && boss.hp > 0) {
+                if (bossIframe > 0) bossIframe--;
+                boss.y += boss.dy;
+                if (boss.y < 100 || boss.y > 250) boss.dy *= -1; 
+
+                if (Math.random() < currentLvlData.proj.rate) {
+                    activeProjectiles.push({x: boss.x, y: boss.y + 20, w: 15, h: 15, dx: -currentLvlData.proj.speed, dy: (player.y - boss.y)/100});
+                }
+
+                if (bossIframe === 0 && rectIntersect(player, boss)) {
+                    if (isInvinc) {
+                        boss.hp--; bossIframe = 60; player.dy = -12; score += 500;
+                    } else if (player.dy > 0 && player.y + player.h < boss.y + 40) {
+                        boss.hp--; bossIframe = 60; player.dy = -15; score += 500;
+                    } else {
+                        gameOver(`Crushed by ${boss.name}!`); return;
+                    }
+                }
+
+                if (boss.hp <= 0) { score += 2000; goalX = 600; }
+            }
+
+            if (currentLvlData.proj.active && (!boss || boss.hp > 0)) {
+                if (!boss && Math.random() < currentLvlData.proj.rate) {
+                    let py = currentLvlData.proj.type === 'fire' ? -50 : Math.random()*200 + 100;
+                    let px = currentLvlData.proj.type === 'fire' ? cameraX + Math.random()*800 : cameraX + 850;
+                    let pdx = currentLvlData.proj.type === 'fire' ? -2 : -currentLvlData.proj.speed;
+                    let pdy = currentLvlData.proj.type === 'fire' ? currentLvlData.proj.speed : 0;
+                    activeProjectiles.push({x: px, y: py, w: 15, h: 15, dx: pdx, dy: pdy});
+                }
+                for (let i=activeProjectiles.length-1; i>=0; i--) {
+                    let pr = activeProjectiles[i];
+                    pr.x += pr.dx; pr.y += pr.dy;
+                    if (!isInvinc && rectIntersect(player, pr)) { gameOver("Struck down!"); return; }
+                    if (pr.x < cameraX - 100 || pr.y > 500) activeProjectiles.splice(i, 1);
+                }
+            }
+
+            if (currentLvlData.chaser && currentLvlData.chaser.active) {
+                currentLvlData.chaser.x += currentLvlData.chaser.speed;
+                if (!isInvinc && player.x < currentLvlData.chaser.x + 30) { gameOver(`Caught by ${currentLvlData.chaser.name}!`); return; }
+            }
+
+            if (player.x > goalX) levelComplete();
+            if (player.y > 450) gameOver("You fell into the abyss!");
+        }
+
+        function draw() {
+            if (!gameActive) return;
+
+            let bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            bg.addColorStop(0, currentLvlData.bgTop); bg.addColorStop(1, currentLvlData.bgBottom);
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save(); ctx.translate(-cameraX, 0);
+
+            for (let p of currentLvlData.platforms) {
+                ctx.fillStyle = currentLvlData.plat; ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = currentLvlData.top; ctx.fillRect(p.x, p.y, p.w, 15);
+            }
+
+            ctx.fillStyle = currentLvlData.hazard; ctx.fillRect(cameraX, canvas.height - 30, canvas.width, 30);
+            
+            if (boss && boss.hp > 0) {
+                drawBoss(ctx, boss);
+            } else {
+                ctx.fillStyle = "rgba(251, 191, 36, 0.4)"; ctx.fillRect(goalX, 0, 200, 450);
+                ctx.fillStyle = "#fbbf24"; ctx.font = "bold 24px Arial"; ctx.fillText("VICTORY", goalX + 20, 200);
+            }
+
+            for (let item of currentLvlData.items) {
+                if (item.active) {
+                    ctx.beginPath(); ctx.arc(item.x+10, item.y+10, 10, 0, Math.PI*2);
+                    if (item.type === 'powerup') {
+                        ctx.fillStyle = "#60A5FA"; ctx.shadowColor = "#3B82F6"; ctx.shadowBlur = 15;
+                    } else {
+                        ctx.fillStyle = "#FCD34D"; ctx.shadowBlur = 0;
+                    }
+                    ctx.fill(); ctx.shadowBlur = 0;
+                }
+            }
+
+            if (currentLvlData.enemies) {
+                for (let e of currentLvlData.enemies) if (!e.dead) drawEnemy(ctx, e.x, e.y, e.type);
+            }
+
+            if (currentLvlData.proj && currentLvlData.proj.active) {
+                ctx.fillStyle = currentLvlData.proj.type === 'fire' ? "#EA580C" : (currentLvlData.proj.type === 'ice' ? "#7DD3FC" : "#3F3F46");
+                for (let pr of activeProjectiles) { ctx.beginPath(); ctx.arc(pr.x+7, pr.y+7, 8, 0, Math.PI*2); ctx.fill(); }
+            }
+
+            drawPlayer(ctx, player.x, player.y, currentHero, player.powerupTimer > 0);
+
+            if (currentLvlData.chaser && currentLvlData.chaser.active) {
+                drawChaser(ctx, currentLvlData.chaser.x, canvas.height, currentLvlData.chaser.type);
+                if (player.x - currentLvlData.chaser.x < 350) {
+                    ctx.fillStyle = "#ef4444"; ctx.font = "bold 22px Arial"; ctx.fillText("⚠️ HURRY!", player.x - 10, player.y - 15);
+                }
+            }
+
+            if (checkpointMsgTimer > 0) {
+                checkpointMsgTimer--;
+                ctx.fillStyle = "#34d399";
+                ctx.font = "bold 22px Arial";
+                ctx.fillText("Checkpoint!", player.x - 25, player.y - 30 - (90 - checkpointMsgTimer)/3);
+            }
+
+            ctx.restore();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 24px Arial"; ctx.fillText("Score: " + score, 20, 40);
+        }
+
+        function gameLoop() {
+            update(); draw();
+            if (gameActive) animationFrameId = requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
