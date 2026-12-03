@@ -8,28 +8,25 @@
         body {
             background: radial-gradient(circle at top right, #1f1c2c, #000000);
             color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
-            margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
-            display: flex; flex-direction: column;
+            margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; display: flex; flex-direction: column;
         }
 
         nav {
-            display: flex; justify-content: center; gap: 1rem; padding: 2rem 1rem;
+            display: flex; justify-content: center; gap: 1rem; padding: 1.5rem 1rem;
             flex-wrap: wrap; background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(10px);
             position: sticky; top: 0; z-index: 100;
             box-shadow: 0 4px 20px rgba(0,0,0,0.4); border-bottom: 2px solid #ef4444; 
         }
 
         nav a {
-            color: #cbd5e1; text-decoration: none; padding: 0.8rem 1.5rem;
+            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
             background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 30px; transition: all 0.3s ease; font-weight: 600; text-transform: uppercase;
+            border-radius: 30px; transition: all 0.3s ease; font-weight: 600; text-transform: uppercase; font-size: 0.9rem;
         }
-        nav a:hover, nav a.active {
-            background: #ef4444; color: #fff; border-color: #ef4444; transform: translateY(-3px);
-        }
+        nav a:hover, nav a.active { background: #ef4444; color: #fff; border-color: #ef4444; transform: translateY(-2px); }
 
         main { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
-        h1 { color: #fff; font-size: 2.5rem; text-align: center; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 4px; }
+        h1 { color: #fff; font-size: 2.5rem; text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 4px; }
 
         .ui-panel {
             display: flex; flex-direction: column; align-items: center;
@@ -46,10 +43,7 @@
             padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.8rem;
             text-align: left; width: 100%; box-sizing: border-box;
         }
-        .connection-label {
-            color: #fbbf24; font-size: 0.85rem; font-weight: 800;
-            text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 0.35rem;
-        }
+        .connection-label { color: #fbbf24; font-size: 0.85rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; display: block; margin-bottom: 0.35rem; }
         .connection-text { color: #f1f5f9; font-size: 1rem; line-height: 1.45; margin: 0; }
 
         .btn-group { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
@@ -70,7 +64,6 @@
             background: rgba(0,0,0,0.5); padding: 0.8rem 2rem; border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
-
         #game-container {
             width: 800px; height: 450px; border: 4px solid #ef4444; border-radius: 15px;
             overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.8); background: #000;
@@ -141,7 +134,7 @@
         const connectionLabel = document.getElementById("connection-label"), connectionText = document.getElementById("connection-text");
         const btnAction = document.getElementById("btn-action");
 
-        let gameState = "MENU", gameActive = false, animationFrameId;
+        let gameState = "MENU", gameActive = false, animationFrameId, globalTick = 0;
         let cameraX = 0, score = 0, currentHero = null, currentLevelIndex = 0;
 
         const player = { 
@@ -174,7 +167,7 @@
         });
 
         function generateLevel(length, config) {
-            let platforms = [], enemies = [], items = [], ladders = [], currX = 0;
+            let platforms = [], enemies = [], items = [], ladders = [], spikes = [], currX = 0;
 
             if (config && config.isBoss) {
                 platforms.push({x: 0, y: 380, w: 1200, h: 70});
@@ -183,88 +176,98 @@
                 platforms.push({x: 350, y: 150, w: 120, h: 20});
                 platforms.push({x: 550, y: 250, w: 150, h: 20});
                 ladders.push({x: 620, y: 250, w: 30, h: 130});
-                return { platforms, enemies, items, ladders, goalX: 1500, length: 1200 };
+                return { platforms, enemies, items, ladders, spikes, goalX: 1500, length: 1200 };
             }
 
-            platforms.push({x: 0, y: 350, w: 300, h: 100});
-            currX = 300;
+            platforms.push({x: 0, y: 350, w: 400, h: 100});
+            currX = 400;
 
             while (currX < length) {
-                let chunkType = Math.floor(Math.random() * 4); // Added 4th type (Rocks)
+                let chunkType = Math.floor(Math.random() * 6); 
                 
-                if (chunkType === 0) { // Gap Jump
-                    let gap = Math.random() * 80 + 70; currX += gap;
-                    let w = Math.random() * 150 + 100; let y = Math.random() * 60 + 290; 
+                if (chunkType === 0) { // Gap + Standard Jump
+                    let gap = Math.random() * 80 + 90; currX += gap;
+                    let w = Math.random() * 200 + 150; let y = Math.random() * 60 + 290; 
                     platforms.push({x: currX, y: y, w: w, h: 450 - y});
-                    if (config.hasEnemies && w > 120 && Math.random() < 0.6) {
+                    if (config.hasEnemies && Math.random() < 0.7) {
                         enemies.push({x: currX + w/2, y: y - 35, w: 25, h: 35, dx: -2, type: config.enemyType, dead: false, bLeft: currX, bRight: currX + w});
                     }
                     currX += w;
                 } 
-                else if (chunkType === 1) { // Floating Island + Ladder
-                    let w = Math.random() * 200 + 150;
-                    platforms.push({x: currX, y: 350, w: w, h: 100}); 
-                    let floatY = Math.random() * 50 + 180;
-                    platforms.push({x: currX + 50, y: floatY, w: 100, h: 20});
-                    ladders.push({x: currX + 85, y: floatY, w: 30, h: 350 - floatY});
-                    items.push({x: currX + 95, y: floatY - 40, active: true, type: Math.random() < 0.2 ? 'powerup' : 'score'});
-                    currX += w;
+                else if (chunkType === 1) { // Massive Wall + Mandatory Ladder
+                    platforms.push({x: currX, y: 350, w: 150, h: 100}); 
+                    platforms.push({x: currX + 150, y: 150, w: 60, h: 300}); // Unjumpable Wall
+                    ladders.push({x: currX + 115, y: 150, w: 35, h: 200}); // Must climb
+                    platforms.push({x: currX + 210, y: 350, w: 200, h: 100}); 
+                    currX += 410;
                 }
-                else if (chunkType === 2) { // Stairs
-                    let y1 = 350, y2 = 280, y3 = 210;
-                    platforms.push({x: currX, y: y1, w: 100, h: 450 - y1});
-                    platforms.push({x: currX + 100, y: y2, w: 100, h: 450 - y2});
-                    platforms.push({x: currX + 200, y: y3, w: 150, h: 450 - y3});
-                    if (config.hasEnemies && Math.random() < 0.7) {
-                        enemies.push({x: currX + 250, y: y3 - 35, w: 25, h: 35, dx: -2, type: config.enemyType, dead: false, bLeft: currX + 200, bRight: currX + 350});
+                else if (chunkType === 2) { // Stairs & Flying Enemy
+                    let y1 = 350, y2 = 270, y3 = 190;
+                    platforms.push({x: currX, y: y1, w: 120, h: 450 - y1});
+                    platforms.push({x: currX + 120, y: y2, w: 120, h: 450 - y2});
+                    platforms.push({x: currX + 240, y: y3, w: 200, h: 450 - y3});
+                    if (config.hasEnemies) {
+                        enemies.push({x: currX + 300, y: y3 - 100, w: 25, h: 25, dx: -2.5, type: 'flyer', dead: false, bLeft: currX + 100, bRight: currX + 400});
                     }
-                    currX += 350;
+                    currX += 440;
                 }
-                else if (chunkType === 3) { // Hard Rock Hopping
-                    let numRocks = Math.floor(Math.random() * 3) + 3; // 3 to 5 small rocks
+                else if (chunkType === 3) { // Fairer Rock Hopping
+                    let numRocks = Math.floor(Math.random() * 3) + 2; 
                     let rockGapX = currX;
                     for(let i=0; i<numRocks; i++) {
-                        let rw = 35 + Math.random() * 25; // Tiny rocks
-                        platforms.push({x: rockGapX, y: 340 + Math.random()*40, w: rw, h: 450});
-                        rockGapX += rw + 90 + Math.random() * 30; // Tricky jumps
+                        let rw = 60 + Math.random() * 40; // Wider rocks
+                        platforms.push({x: rockGapX, y: 340 + Math.random()*30, w: rw, h: 450});
+                        rockGapX += rw + 80 + Math.random() * 20; // Fair gaps
                     }
                     currX = rockGapX;
                 }
+                else if (chunkType === 4) { // Spike Pit
+                    platforms.push({x: currX, y: 350, w: 100, h: 100});
+                    spikes.push({x: currX + 100, y: 430, w: 150, h: 20});
+                    platforms.push({x: currX + 250, y: 350, w: 100, h: 100});
+                    currX += 350;
+                }
+                else if (chunkType === 5) { // Reward Island
+                    platforms.push({x: currX, y: 350, w: 150, h: 100});
+                    platforms.push({x: currX + 50, y: 200, w: 100, h: 20});
+                    items.push({x: currX + 90, y: 160, active: true, type: 'powerup'});
+                    currX += 150;
+                }
                 currX += 20; 
             }
-            platforms.push({x: currX + 100, y: 300, w: 400, h: 150}); 
-            return { platforms, enemies, items, ladders, goalX: currX + 200, length: currX + 500 };
+            platforms.push({x: currX + 100, y: 300, w: 600, h: 150}); 
+            return { platforms, enemies, items, ladders, spikes, goalX: currX + 400, length: currX + 600 };
         }
 
         const campaigns = {
             moshe: [
                 { 
                     parallelTag: "Parallel 1/4: Breaking the Chains", name: "Stage 1: Yetzias Mitzrayim", env: "egypt",
-                    desc: "Outrun Pharaoh's fast chariots! Use the rocks and platforms to escape.", 
+                    desc: "Outrun Pharaoh's chariots! Time your jumps and climb the walls.", 
                     connection: "Just like Washington breaking the Colonies away from Britain, Moshe Rabbeinu had to pull an outnumbered people out from under a superpower.",
                     bgTop: "#f59e0b", bgBottom: "#fcd34d", plat: "#b45309", top: "#fde047", hazard: "rgba(185, 28, 28, 0)", 
-                    genConfig: { hasEnemies: false, isBoss: false }, length: 4500, 
-                    chaser: { active: true, name: "Pharaoh's Chariots", speed: 5.6, type: "chariot" }, proj: { active: false }, isBoss: false 
+                    genConfig: { hasEnemies: false, isBoss: false }, length: 4200, 
+                    chaser: { active: true, name: "Pharaoh's Chariots", speed: 5.0, type: "chariot" }, proj: { active: false }, isBoss: false 
                 },
                 { 
                     parallelTag: "Parallel 2/4: Crossing the Waters", name: "Stage 2: Kriyas Yam Suph", env: "water",
-                    desc: "Race across the seabed rocks before the crashing waves close in!", 
+                    desc: "Race across the rocks before the crashing waves close in!", 
                     connection: "Mirrors Washington's crossing of the Delaware—both revolutions hinged on a seemingly impossible water crossing.",
                     bgTop: "#082f49", bgBottom: "#0369a1", plat: "#1e3a8a", top: "#60a5fa", hazard: "rgba(14, 165, 233, 0.85)", 
-                    genConfig: { hasEnemies: false, isBoss: false }, length: 4800, 
-                    chaser: { active: true, name: "Walls of Yam Suph", speed: 5.8, type: "wave" }, proj: { active: false }, isBoss: false 
+                    genConfig: { hasEnemies: false, isBoss: false }, length: 4600, 
+                    chaser: { active: true, name: "Walls of Yam Suph", speed: 5.2, type: "wave" }, proj: { active: false }, isBoss: false 
                 },
                 { 
                     parallelTag: "Parallel 3/4: Forged in the Wilderness", name: "Stage 3: Midbar & Har Sinai", env: "desert",
-                    desc: "Survive Amalekite raiders and heavenly fire on the road to the Torah!", 
+                    desc: "Survive Amalekite raiders, flying bats, and heavenly fire!", 
                     connection: "Mirrors Washington's brutal winter at Valley Forge—both peoples had to survive harsh environments to become a true nation.",
                     bgTop: "#1e1b4b", bgBottom: "#4c1d95", plat: "#312e81", top: "#818cf8", hazard: "rgba(0,0,0,0)", 
-                    genConfig: { hasEnemies: true, enemyType: "amalek", isBoss: false }, length: 4600, 
-                    chaser: { active: false }, proj: { active: true, type: "fire", speed: 5.5, rate: 0.025 }, isBoss: false 
+                    genConfig: { hasEnemies: true, enemyType: "amalek", isBoss: false }, length: 4800, 
+                    chaser: { active: false }, proj: { active: true, type: "fire", speed: 5.5, rate: 0.02 }, isBoss: false 
                 },
                 { 
                     parallelTag: "Parallel 4/4: Fall of the Empire", name: "Stage 4: Pharaoh's Last Stand", env: "boss_room",
-                    desc: "BOSS: Stomp Pharaoh 5 times! Beware his enraged airstrikes when his health is low.", 
+                    desc: "BOSS: Stomp Pharaoh 5 times! Watch out for the red laser airstrike warnings.", 
                     connection: "Mirrors Washington's victory at Yorktown—against all military odds, the empire falls and true independence begins.",
                     bgTop: "#082f49", bgBottom: "#0284c7", plat: "#1e3a8a", top: "#93c5fd", hazard: "rgba(0,0,0,0)", 
                     genConfig: { isBoss: true }, length: 1000, 
@@ -275,31 +278,31 @@
             washington: [
                 { 
                     parallelTag: "Parallel 1/4: Breaking the Chains", name: "Stage 1: Lexington & Concord", env: "forest",
-                    desc: "Fight past fast British Redcoat patrols as the Revolution ignites!", 
+                    desc: "Fight past British Redcoat patrols and Eagles as the Revolution ignites!", 
                     connection: "Just like Moshe Rabbeinu, Washington led an outnumbered militia taking its first risky steps away from an empire.",
                     bgTop: "#0f172a", bgBottom: "#334155", plat: "#064e3b", top: "#34d399", hazard: "rgba(0,0,0,0)", 
-                    genConfig: { hasEnemies: true, enemyType: "redcoat", isBoss: false }, length: 4500, 
+                    genConfig: { hasEnemies: true, enemyType: "redcoat", isBoss: false }, length: 4200, 
                     chaser: { active: false }, proj: { active: false }, isBoss: false 
                 },
                 { 
-                    parallelTag: "Parallel 2/4: Crossing the Waters", name: "Stage 2: Crossing the Delaware", env: "water",
-                    desc: "Sprint across the freezing ice floes before the Hessian river patrols catch you!", 
+                    parallelTag: "Parallel 2/4: Crossing the Delaware", name: "Stage 2: The Freezing River", env: "water",
+                    desc: "Sprint across the ice floes before the Hessian boats catch you!", 
                     connection: "Mirrors Kriyas Yam Suph—both leaders used a daring water crossing to escape encirclement and shock enemies.",
                     bgTop: "#020617", bgBottom: "#1e293b", plat: "#475569", top: "#e2e8f0", hazard: "rgba(56, 189, 248, 0.6)", 
-                    genConfig: { hasEnemies: false, isBoss: false }, length: 4800, 
-                    chaser: { active: true, name: "Hessian Ice Patrol", speed: 5.8, type: "boat" }, proj: { active: false }, isBoss: false 
+                    genConfig: { hasEnemies: false, isBoss: false }, length: 4600, 
+                    chaser: { active: true, name: "Hessian Ice Patrol", speed: 5.2, type: "boat" }, proj: { active: false }, isBoss: false 
                 },
                 { 
                     parallelTag: "Parallel 3/4: Forged in the Wilderness", name: "Stage 3: Winter at Valley Forge", env: "snow",
-                    desc: "Endure freezing winter winds and bottomless ravines!", 
+                    desc: "Endure freezing winter winds, spikes, and bottomless ravines!", 
                     connection: "Mirrors Bnei Yisrael's journey through the Midbar—suffering and discipline transformed scattered rebels into a unified nation.",
                     bgTop: "#475569", bgBottom: "#cbd5e1", plat: "#64748b", top: "#ffffff", hazard: "rgba(0,0,0,0)", 
-                    genConfig: { hasEnemies: false, isBoss: false }, length: 4600, 
-                    chaser: { active: false }, proj: { active: true, type: "ice", speed: 5.5, rate: 0.025 }, isBoss: false 
+                    genConfig: { hasEnemies: false, isBoss: false }, length: 4800, 
+                    chaser: { active: false }, proj: { active: true, type: "ice", speed: 5.5, rate: 0.02 }, isBoss: false 
                 },
                 { 
                     parallelTag: "Parallel 4/4: Fall of the Empire", name: "Stage 4: Siege of Yorktown", env: "boss_room",
-                    desc: "BOSS: Stomp Cornwallis 5 times! Watch out for his desperate mortar strikes.", 
+                    desc: "BOSS: Stomp Cornwallis 5 times! Dodge his targeted mortar fire.", 
                     connection: "Mirrors the final collapse of Pharaoh's army—the superpower is defeated, securing lasting liberty.",
                     bgTop: "#450a0a", bgBottom: "#991b1b", plat: "#27272a", top: "#71717a", hazard: "rgba(0,0,0,0)", 
                     genConfig: { isBoss: true }, length: 1000, 
@@ -309,7 +312,7 @@
             ]
         };
 
-        let currentLvlData = null, goalX = 0, activeProjectiles = [], projCooldown = 0, boss = null, bossIframe = 0;
+        let currentLvlData = null, goalX = 0, activeProjectiles = [], activeWarnings = [], projCooldown = 0, boss = null, bossIframe = 0;
 
         function selectCharacter(hero) { currentHero = hero; currentLevelIndex = 0; score = 0; showLevelIntro(); }
 
@@ -333,13 +336,13 @@
 
         function startLevel(isRespawn) {
             gameState = "PLAYING";
-            player.dx = 0; player.dy = 0; activeProjectiles = []; projCooldown = 0; player.powerupTimer = 0; bossIframe = 0; player.onLadder = false;
+            player.dx = 0; player.dy = 0; activeProjectiles = []; activeWarnings = []; projCooldown = 0; player.powerupTimer = 0; bossIframe = 0; player.onLadder = false;
             player.respawnInvinc = isRespawn ? 120 : 0;
 
             let lvl = campaigns[currentHero][currentLevelIndex];
             if (!isRespawn) {
                 let gen = generateLevel(lvl.length, lvl.genConfig);
-                currentLvlData = { ...lvl, platforms: gen.platforms, enemies: gen.enemies, items: gen.items, ladders: gen.ladders };
+                currentLvlData = { ...lvl, platforms: gen.platforms, enemies: gen.enemies, items: gen.items, ladders: gen.ladders, spikes: gen.spikes };
                 goalX = gen.goalX;
                 boss = (currentLvlData.isBoss && currentLvlData.bossData) ? JSON.parse(JSON.stringify(currentLvlData.bossData)) : null;
                 if(boss) goalX = 99999;
@@ -348,7 +351,7 @@
             }
 
             player.x = 50; player.y = 100; cameraX = 0;
-            if(currentLvlData.chaser && currentLvlData.chaser.active) currentLvlData.chaser.x = -500; 
+            if(currentLvlData.chaser && currentLvlData.chaser.active) currentLvlData.chaser.x = -600; 
             statusUi.style.display = "none"; gameWrapper.style.display = "flex"; gameActive = true;
             cancelAnimationFrame(animationFrameId); gameLoop();
         }
@@ -384,6 +387,7 @@
 
         function update() {
             if (!gameActive) return;
+            globalTick++;
 
             if (player.respawnInvinc > 0) player.respawnInvinc--;
             if (projCooldown > 0) projCooldown--;
@@ -407,7 +411,7 @@
                 
                 if (player.dx > player.maxSpeed) player.dx = player.maxSpeed;
                 if (player.dx < -player.maxSpeed) player.dx = -player.maxSpeed;
-                if (keys.space && player.dy < 0) player.dy -= 0.25; // Jump control
+                if (keys.space && player.dy < 0) player.dy -= 0.25; 
                 player.x += player.dx; 
                 player.dy += player.gravity; player.y += player.dy; player.grounded = false;
             }
@@ -435,9 +439,13 @@
                 }
             }
 
-            if (player.powerupTimer > 0) { player.powerupTimer--; player.maxSpeed = 9; } 
-            else { player.maxSpeed = 7; }
             let isInvinc = player.powerupTimer > 0 || player.respawnInvinc > 0;
+            if (player.powerupTimer > 0) { player.powerupTimer--; player.maxSpeed = 9; } else { player.maxSpeed = 7; }
+
+            // Spikes Detection
+            for (let s of currentLvlData.spikes) {
+                if (!isInvinc && rectIntersect(player, s)) { gameOver("Fell into spikes!"); return; }
+            }
 
             for (let item of currentLvlData.items) {
                 if (item.active && rectIntersect(player, {x: item.x, y: item.y, w: 20, h: 20})) {
@@ -450,6 +458,8 @@
                 for (let e of currentLvlData.enemies) {
                     if (e.dead) continue;
                     e.x += e.dx; if (e.x < e.bLeft || e.x + e.w > e.bRight) e.dx *= -1;
+                    if (e.type === 'flyer') e.y += Math.sin(globalTick * 0.1) * 1.5; // Hovering
+                    
                     if (rectIntersect(player, e)) {
                         if (isInvinc) { e.dead = true; score += 200; } 
                         else if (player.dy > 0 && player.y + player.h < e.y + 20) { e.dead = true; player.dy = -11; score += 150; } 
@@ -458,44 +468,42 @@
                 }
             }
 
-            // Boss Logic - Phase 2 Enhancements
+            // Boss Logic & Airstrike Warning System
             if (boss && boss.hp > 0) {
                 if (bossIframe > 0) bossIframe--;
                 let enraged = boss.hp <= 2;
-                
                 boss.x += boss.dx * (enraged ? 1.5 : 1); 
                 if (boss.x < 50 || boss.x > 690) boss.dx *= -1; 
 
-                // Omni-Directional Projectiles
                 if (projCooldown === 0 && Math.random() < currentLvlData.proj.rate) {
                     let dirX = player.x < boss.x ? -1 : 1;
                     activeProjectiles.push({
                         x: boss.x + (dirX < 0 ? 0 : boss.w), y: boss.y + 25, 
-                        w: 15, h: 15, dx: dirX * currentLvlData.proj.speed * (enraged ? 1.2 : 1), 
-                        dy: (player.y - boss.y) / 80 
+                        w: 15, h: 15, dx: dirX * currentLvlData.proj.speed * (enraged ? 1.2 : 1), dy: (player.y - boss.y) / 80 
                     });
-                    projCooldown = enraged ? 25 : 45;
+                    projCooldown = enraged ? 30 : 50;
                 }
 
-                // Enraged Airstrike Attack - Drops hazards from the sky directly on the player
-                if (enraged && Math.random() < 0.03) {
-                    activeProjectiles.push({
-                        x: player.x + (Math.random()*100 - 50), y: -20, 
-                        w: 12, h: 25, dx: 0, dy: 9, isDrop: true 
-                    });
+                // Enraged Airstrike with Warnings (Reactable)
+                if (enraged && Math.random() < 0.02) {
+                    activeWarnings.push({ x: player.x, timer: 60, w: 26 });
                 }
-                
-                // Stomp Detection
+
                 if (bossIframe === 0 && rectIntersect(player, boss)) {
-                    if (isInvinc) { 
-                        boss.hp--; bossIframe = 60; player.dy = -13; player.dx = -6; score += 500; 
-                    } else if (player.dy > 0 && player.y + player.h < boss.y + 45) { 
-                        boss.hp--; bossIframe = 60; player.dy = -15; score += 500; 
-                    } else { 
-                        gameOver(`Crushed by ${boss.name}!`); return; 
-                    }
+                    if (isInvinc) { boss.hp--; bossIframe = 60; player.dy = -13; player.dx = -6; score += 500; } 
+                    else if (player.dy > 0 && player.y + player.h < boss.y + 45) { boss.hp--; bossIframe = 60; player.dy = -15; score += 500; } 
+                    else { gameOver(`Crushed by ${boss.name}!`); return; }
                 }
                 if (boss.hp <= 0) { score += 3000; goalX = 600; }
+            }
+
+            // Process Warnings
+            for (let i = activeWarnings.length - 1; i >= 0; i--) {
+                activeWarnings[i].timer--;
+                if (activeWarnings[i].timer <= 0) {
+                    activeProjectiles.push({ x: activeWarnings[i].x + 5, y: -20, w: 16, h: 30, dx: 0, dy: 11, isDrop: true });
+                    activeWarnings.splice(i, 1);
+                }
             }
 
             if (currentLvlData.proj.active && (!boss || boss.hp > 0)) {
@@ -517,38 +525,65 @@
 
             if (currentLvlData.chaser && currentLvlData.chaser.active) {
                 currentLvlData.chaser.x += currentLvlData.chaser.speed;
-                if (!isInvinc && player.x < currentLvlData.chaser.x + 30) { gameOver(`Caught by ${currentLvlData.chaser.name}!`); return; }
+                if (!isInvinc && player.x < currentLvlData.chaser.x + 40) { gameOver(`Caught by ${currentLvlData.chaser.name}!`); return; }
             }
 
             if (player.x > goalX) levelComplete();
             if (player.y > 450) gameOver("You fell into the abyss!");
         }
 
-        // --- DETAILED DRAWING FUNCTIONS ---
+        // --- ART & GRAPHICS ENGINES ---
+        function drawPyramid(ctx, x, y, size, cam) {
+            ctx.beginPath(); ctx.moveTo(x - cam, y); ctx.lineTo(x + size/2 - cam, y - size*0.7); ctx.lineTo(x + size - cam, y);
+            ctx.fillStyle = "#B45309"; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x + size/2 - cam, y - size*0.7); ctx.lineTo(x + size - cam, y); ctx.lineTo(x + size*1.2 - cam, y);
+            ctx.fillStyle = "#92400E"; ctx.fill();
+        }
+        function drawTree(ctx, x, y, size, cam, snow) {
+            ctx.fillStyle = snow ? "#475569" : "#3F2A14"; ctx.fillRect(x + size*0.4 - cam, y - size, size*0.2, size);
+            ctx.fillStyle = snow ? "#CBD5E1" : "#064E3B";
+            ctx.beginPath(); ctx.moveTo(x - cam, y - size*0.6); ctx.lineTo(x + size/2 - cam, y - size*1.5); ctx.lineTo(x + size - cam, y - size*0.6); ctx.fill();
+        }
+
         function drawBackground(ctx, env, camX) {
             ctx.save();
-            if (env === 'egypt') {
-                ctx.fillStyle = "#B45309"; 
-                for (let i = -200; i < 6000; i += 600) {
-                    ctx.beginPath(); ctx.moveTo(i - camX*0.2, 400); ctx.lineTo(i + 250 - camX*0.2, 120); ctx.lineTo(i + 500 - camX*0.2, 400); ctx.fill();
-                }
+            if (env === 'egypt' || env === 'desert') {
+                ctx.fillStyle = "#FEF3C7"; ctx.beginPath(); ctx.arc(600, 100, 40, 0, Math.PI*2); ctx.fill(); // Sun
+                for (let i = -200; i < 6000; i += 500) drawPyramid(ctx, i, 400, 400, camX*0.15);
+                ctx.fillStyle = "#D97706"; for (let i = -200; i < 6000; i += 300) { ctx.beginPath(); ctx.arc(i - camX*0.3, 400, 200, Math.PI, 0); ctx.fill(); }
             } else if (env === 'forest' || env === 'snow') {
-                ctx.fillStyle = env === 'snow' ? "#CBD5E1" : "#064E3B";
-                for (let i = -200; i < 6000; i += 400) {
-                    ctx.beginPath(); ctx.arc(i - camX*0.2, 380, 200, Math.PI, 0); ctx.fill(); // Hills
-                }
-                ctx.fillStyle = env === 'snow' ? "#475569" : "#047857";
-                for (let i = -100; i < 6000; i += 180) {
-                    ctx.fillRect(i - camX*0.4, 200, 15, 200); // Trunks
-                    if (env !== 'snow') { ctx.beginPath(); ctx.arc(i+7 - camX*0.4, 180, 50, 0, Math.PI*2); ctx.fill(); } // Leaves
-                }
+                ctx.fillStyle = "#CBD5E1"; ctx.beginPath(); ctx.arc(200, 80, 30, 0, Math.PI*2); ctx.fill(); // Moon
+                let snow = env === 'snow';
+                ctx.fillStyle = snow ? "#64748B" : "#0F766E";
+                for (let i = -200; i < 6000; i += 300) { ctx.beginPath(); ctx.arc(i - camX*0.1, 380, 250, Math.PI, 0); ctx.fill(); }
+                for (let i = 0; i < 6000; i += 150) drawTree(ctx, i, 380, 120, camX*0.4, snow);
             } else if (env === 'water') {
                 ctx.fillStyle = "#0284C7";
-                for (let i = -200; i < 6000; i += 300) {
-                    ctx.beginPath(); ctx.arc(i - camX*0.1, 420, 200, Math.PI, 0); ctx.fill();
-                }
+                for (let i = -200; i < 6000; i += 250) { ctx.beginPath(); ctx.arc(i - camX*0.2, 420, 180, Math.PI, 0); ctx.fill(); }
+                ctx.fillStyle = "#38BDF8";
+                for (let i = -100; i < 6000; i += 350) { ctx.beginPath(); ctx.arc(i - camX*0.4, 440, 200, Math.PI, 0); ctx.fill(); }
             }
             ctx.restore();
+        }
+
+        function drawChaser(ctx, cData, yOffset) {
+            let cX = cData.x;
+            ctx.fillStyle = cData.type === 'wave' ? "rgba(2, 132, 199, 0.9)" : "rgba(0, 0, 0, 0.85)"; 
+            ctx.fillRect(cX - 1200, 0, 1200, 450); // The dark doom wall
+
+            if (cData.type === 'chariot') {
+                ctx.fillStyle = "#8B4513"; ctx.fillRect(cX-70, 310, 60, 35); // Cart
+                ctx.fillStyle = "#F5CBA7"; ctx.fillRect(cX-50, 270, 20, 40); // Rider
+                ctx.fillStyle = "#D2691E"; ctx.fillRect(cX-10, 315, 50, 30); // Horse
+                ctx.beginPath(); ctx.arc(cX-40, 350, 18, 0, Math.PI*2); ctx.fillStyle="#000"; ctx.fill(); // Wheel (spin effect skipped for brevity)
+            } else if (cData.type === 'boat') {
+                ctx.fillStyle = "#5C4033"; ctx.beginPath(); ctx.moveTo(cX-80, 330); ctx.lineTo(cX, 330); ctx.lineTo(cX+30, 360); ctx.lineTo(cX-90, 360); ctx.fill(); // Boat Hull
+                ctx.fillStyle = "#DC2626"; ctx.fillRect(cX-50, 300, 15, 30); // Redcoat inside
+                ctx.fillStyle = "#E2E8F0"; ctx.fillRect(cX-20, 350, 40, 10); // Ice splashing
+            } else if (cData.type === 'wave') {
+                ctx.fillStyle = "#E0F2FE"; 
+                for(let i=0; i<450; i+=60) { ctx.beginPath(); ctx.arc(cX, i + (globalTick%60)*0.5, 40, 0, Math.PI*2); ctx.fill(); }
+            }
         }
 
         function drawPlayer(ctx, x, y, hero, isInvinc) {
@@ -562,17 +597,12 @@
                 ctx.fillStyle = "#F5CBA7"; ctx.fillRect(x+5, y+2, 16, 12); // Face
                 ctx.fillStyle = "#FFF"; ctx.fillRect(x+5, y+10, 16, 12); // Beard
             } else {
-                // Tricorn Hat Fix
-                ctx.fillStyle = "#111"; 
-                ctx.fillRect(x+1, y-2, 24, 5); // Brim
-                ctx.fillRect(x+6, y-8, 14, 6); // Crown
-                ctx.fillStyle = "#E5E7EB"; ctx.fillRect(x+3, y+3, 20, 8); // White Hair
+                ctx.fillStyle = "#111"; ctx.fillRect(x+1, y-2, 24, 5); ctx.fillRect(x+6, y-8, 14, 6); // Hat
+                ctx.fillStyle = "#E5E7EB"; ctx.fillRect(x+3, y+3, 20, 8); // Hair
                 ctx.fillStyle = "#F5CBA7"; ctx.fillRect(x+5, y+5, 16, 10); // Face
-                
-                // Continental Army Uniform
-                ctx.fillStyle = "#1E3A8A"; ctx.fillRect(x+3, y+15, 20, 15); // Blue Coat
-                ctx.fillStyle = "#FDE047"; ctx.fillRect(x+10, y+15, 6, 15); // Buff lapels
-                ctx.fillStyle = "#E5E7EB"; ctx.fillRect(x+6, y+30, 14, 8); // White pants
+                ctx.fillStyle = "#1E3A8A"; ctx.fillRect(x+3, y+15, 20, 15); // Coat
+                ctx.fillStyle = "#FDE047"; ctx.fillRect(x+10, y+15, 6, 15); // Lapels
+                ctx.fillStyle = "#E5E7EB"; ctx.fillRect(x+6, y+30, 14, 8); // Pants
                 ctx.fillStyle = "#111"; ctx.fillRect(x+6, y+34, 14, 4); // Boots
             }
             ctx.restore();
@@ -594,14 +624,11 @@
                 ctx.fillStyle = "#991B1B"; ctx.fillRect(b.x, b.y, b.w, b.h); 
                 ctx.fillStyle = "#FFF"; ctx.fillRect(b.x+20, b.y, 20, b.h); 
                 ctx.fillStyle = "#F5CBA7"; ctx.fillRect(b.x+15, b.y-25, 30, 30); 
-                // Tricorn for Cornwallis
-                ctx.fillStyle = "#111"; ctx.fillRect(b.x+(faceLeft?5:0), b.y-20, 50, 8); 
-                ctx.fillRect(b.x+(faceLeft?15:10), b.y-35, 30, 15); 
+                ctx.fillStyle = "#111"; ctx.fillRect(b.x+(faceLeft?5:0), b.y-20, 50, 8); ctx.fillRect(b.x+(faceLeft?15:10), b.y-35, 30, 15); 
             }
             
-            // Health Bar
             ctx.fillStyle = "#000"; ctx.fillRect(b.x, b.y - 65, b.w, 10);
-            ctx.fillStyle = (b.hp <= 2) ? "#F59E0B" : "#EF4444"; // Changes color when enraged
+            ctx.fillStyle = (b.hp <= 2) ? "#F59E0B" : "#EF4444"; 
             ctx.fillRect(b.x, b.y - 65, (b.hp/b.maxHp)*b.w, 10);
             if (b.hp <= 2) { ctx.fillStyle = "#FFF"; ctx.font = "12px Arial"; ctx.fillText("ENRAGED!", b.x, b.y - 75); }
             ctx.restore();
@@ -618,6 +645,12 @@
 
             ctx.save(); ctx.translate(-cameraX, 0);
 
+            // Airstrike Warnings (Behind platforms)
+            for (let w of activeWarnings) {
+                ctx.fillStyle = (w.timer % 10 < 5) ? "rgba(239, 68, 68, 0.2)" : "rgba(239, 68, 68, 0.5)";
+                ctx.fillRect(w.x, 0, w.w, 450);
+            }
+
             for (let l of currentLvlData.ladders) {
                 ctx.fillStyle = "#8B4513"; ctx.fillRect(l.x, l.y, 4, l.h); ctx.fillRect(l.x + l.w - 4, l.y, 4, l.h);
                 for (let i = l.y + 10; i < l.y + l.h; i += 20) ctx.fillRect(l.x, i, l.w, 4);
@@ -626,6 +659,11 @@
             for (let p of currentLvlData.platforms) {
                 ctx.fillStyle = currentLvlData.plat; ctx.fillRect(p.x, p.y, p.w, p.h);
                 ctx.fillStyle = currentLvlData.top; ctx.fillRect(p.x, p.y, p.w, 15);
+            }
+
+            for (let s of currentLvlData.spikes) {
+                ctx.fillStyle = "#9CA3AF"; 
+                for(let i=0; i<s.w; i+=10) { ctx.beginPath(); ctx.moveTo(s.x+i, s.y+s.h); ctx.lineTo(s.x+i+5, s.y); ctx.lineTo(s.x+i+10, s.y+s.h); ctx.fill(); }
             }
 
             if(currentLvlData.hazard !== "rgba(0,0,0,0)") {
@@ -648,8 +686,16 @@
             }
 
             if (currentLvlData.enemies) for (let e of currentLvlData.enemies) if (!e.dead) {
-                ctx.fillStyle = e.type === 'redcoat' ? "#DC2626" : "#78350F"; ctx.fillRect(e.x, e.y+10, 25, 25);
-                ctx.fillStyle = "#FCA5A5"; ctx.fillRect(e.x+4, e.y, 17, 12); 
+                if (e.type === 'flyer') {
+                    ctx.fillStyle = "#111"; ctx.fillRect(e.x, e.y, 25, 15); // Body
+                    ctx.fillStyle = "#333"; ctx.beginPath(); // Wings
+                    let wOffset = (globalTick%20 < 10) ? -15 : 5;
+                    ctx.moveTo(e.x+12, e.y+5); ctx.lineTo(e.x-10, e.y+wOffset); ctx.lineTo(e.x+5, e.y+15); ctx.fill();
+                    ctx.moveTo(e.x+12, e.y+5); ctx.lineTo(e.x+35, e.y+wOffset); ctx.lineTo(e.x+20, e.y+15); ctx.fill();
+                } else {
+                    ctx.fillStyle = e.type === 'redcoat' ? "#DC2626" : "#78350F"; ctx.fillRect(e.x, e.y+10, 25, 25);
+                    ctx.fillStyle = "#FCA5A5"; ctx.fillRect(e.x+4, e.y, 17, 12); 
+                }
             }
 
             if (currentLvlData.proj && currentLvlData.proj.active) {
@@ -663,10 +709,8 @@
             drawPlayer(ctx, player.x, player.y, currentHero, player.powerupTimer > 0);
 
             if (currentLvlData.chaser && currentLvlData.chaser.active) {
-                let cX = currentLvlData.chaser.x;
-                ctx.fillStyle = currentLvlData.chaser.type === 'wave' ? "rgba(2, 132, 199, 0.9)" : "rgba(0, 0, 0, 0.85)"; 
-                ctx.fillRect(cX - 1000, 0, 1000, canvas.height);
-                if (player.x - cX < 400) { ctx.fillStyle = "#ef4444"; ctx.font = "bold 22px Arial"; ctx.fillText("⚠️ RUN!", player.x - 10, player.y - 15); }
+                drawChaser(ctx, currentLvlData.chaser, 0);
+                if (player.x - currentLvlData.chaser.x < 450) { ctx.fillStyle = "#ef4444"; ctx.font = "bold 22px Arial"; ctx.fillText("⚠️ RUN!", player.x - 10, player.y - 15); }
             }
 
             ctx.restore();
