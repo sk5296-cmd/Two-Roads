@@ -12,13 +12,13 @@
             display: flex; flex-direction: column; transition: background 1s ease;
         }
 
-        /* Live Weather Canvas */
-        #weather-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        /* Live Weather Canvas - Locked to absolute back */
+        #weather-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -10; pointer-events: none; }
 
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 1.5rem 1rem;
             flex-wrap: wrap; background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(10px);
-            position: sticky; top: 0; z-index: 100;
+            position: sticky; top: 0; z-index: 1000;
             box-shadow: 0 4px 20px rgba(0,0,0,0.4); border-bottom: 2px solid #10b981; 
         }
 
@@ -29,14 +29,15 @@
         }
         nav a:hover { background: #10b981; color: #fff; border-color: #10b981; transform: translateY(-2px); }
 
-        main { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; z-index: 10; }
+        /* Main locked to front so buttons always click */
+        main { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; position: relative; z-index: 100; }
         h1 { color: #fff; font-size: 2.5rem; text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
 
         .ui-panel {
             background: rgba(0,0,0,0.75); padding: 2.5rem; border-radius: 15px;
             border: 2px solid #10b981; box-shadow: 0 10px 40px rgba(0,0,0,0.9);
             text-align: center; max-width: 750px; width: 100%; box-sizing: border-box;
-            backdrop-filter: blur(10px); transition: transform 0.1s;
+            backdrop-filter: blur(10px); transition: transform 0.1s; position: relative; z-index: 101;
         }
 
         /* Animation Classes */
@@ -69,7 +70,7 @@
         }
         .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
         .btn-moshe { background: #d97706; } .btn-wash { background: #1d4ed8; }
-        .btn-green { background: #10b981; } .btn-red { background: #ef4444; } .btn-yellow { background: #f59e0b; }
+        .btn-green { background: #10b981; } .btn-red { background: #ef4444; }
 
         #game-ui { display: none; width: 100%; max-width: 800px; flex-direction: column; gap: 1.5rem; }
         
@@ -122,8 +123,8 @@
             <h2>Command the Journey</h2>
             <p>Manage your people, rations, and morale. Every decision drains resources. Make the hard choices to survive the elements.</p>
             <div class="btn-group">
-                <button class="action-btn btn-moshe" onclick="startGame('moshe')">Lead Bnei Yisrael (Midbar)</button>
-                <button class="action-btn btn-wash" onclick="startGame('washington')">Lead Continental Army (Valley Forge)</button>
+                <button id="btn-start-moshe" class="action-btn btn-moshe">Lead Bnei Yisrael (Midbar)</button>
+                <button id="btn-start-wash" class="action-btn btn-wash">Lead Continental Army (Valley Forge)</button>
             </div>
         </div>
 
@@ -173,6 +174,10 @@
     </main>
 
     <script>
+        // --- Setup Initial Buttons ---
+        document.getElementById('btn-start-moshe').addEventListener('click', () => startGame('moshe'));
+        document.getElementById('btn-start-wash').addEventListener('click', () => startGame('washington'));
+
         // --- Live Weather System ---
         const canvas = document.getElementById('weather-canvas');
         const ctx = canvas.getContext('2d');
@@ -190,8 +195,8 @@
             for(let i=0; i<count; i++) {
                 particles.push({
                     x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-                    s: Math.random() * 3 + 1, // size
-                    vx: type === 'sand' ? Math.random() * -5 - 2 : Math.random() * 2 - 1, // Sand moves fast left, snow drifts
+                    s: Math.random() * 3 + 1,
+                    vx: type === 'sand' ? Math.random() * -5 - 2 : Math.random() * 2 - 1,
                     vy: type === 'snow' ? Math.random() * 3 + 1 : Math.random() * 1 + 0.5
                 });
             }
@@ -207,7 +212,7 @@
                 ctx.beginPath();
                 if (weatherType === 'snow') {
                     ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
-                } else { // Sand lines
+                } else { 
                     ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.s * 4, p.y + p.vy);
                     ctx.lineWidth = p.s; ctx.strokeStyle = 'rgba(245, 158, 11, 0.3)'; ctx.stroke();
                 }
@@ -256,4 +261,192 @@
             ]},
             { title: "Mutiny Murmurs", desc: "Soldiers haven't been paid in months. Mutiny is brewing.", choices: [
                 { text: "Give an emotional speech", f: -5, w: -5, m: 25, d: 5, l: "Your leadership held the army together." },
-                { text: "
+                { text: "Bribe them with emergency rations", f: -25, w: 0, m: 10, d: 5, l: "Crisis averted, but food is dangerously low." }
+            ]},
+            { title: "Disease Outbreak", desc: "Smallpox is spreading rapidly through the camp tents.", choices: [
+                { text: "Implement inoculation (risky)", f: -5, w: -15, m: 15, d: 0, l: "It worked. Many saved, morale secured." },
+                { text: "Quarantine the sick and march", f: -10, w: -5, m: -25, d: 10, l: "Left the sick behind. The men are devastated." }
+            ]}
+        ];
+
+        // --- Core Logic ---
+        function startGame(selectedHero) {
+            hero = selectedHero;
+            stats = { food: 100, water: 100, morale: 100, distance: 0 };
+            day = 1;
+            
+            document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('game-ui').style.display = 'flex';
+            document.getElementById('log-box').innerHTML = '<div class="log-entry">System: Journey initialized.</div>';
+
+            if (hero === 'moshe') {
+                document.getElementById('label-food').innerText = 'Manna (Food)';
+                document.getElementById('label-water').innerText = 'Water';
+                document.body.style.background = 'radial-gradient(circle at top, #2d1b08, #000000)';
+                initWeather('sand');
+            } else {
+                document.getElementById('label-food').innerText = 'Rations';
+                document.getElementById('label-water').innerText = 'Firewood / Powder';
+                document.body.style.background = 'radial-gradient(circle at top, #0f172a, #000000)';
+                initWeather('snow');
+            }
+
+            updateUI(); setPaceUI();
+        }
+
+        function triggerFX(type) {
+            const ui = document.getElementById('game-ui');
+            ui.classList.remove('shake-fx', 'damage-fx', 'heal-fx');
+            void ui.offsetWidth; // trigger reflow
+            if(type === 'damage') { ui.classList.add('shake-fx', 'damage-fx'); }
+            else if(type === 'heal') { ui.classList.add('heal-fx'); }
+        }
+
+        function updateUI(oldStats) {
+            let dmgTaken = false, healTaken = false;
+            if(oldStats) {
+                if(stats.food < oldStats.food || stats.water < oldStats.water || stats.morale < oldStats.morale) dmgTaken = true;
+                if(stats.morale > oldStats.morale) healTaken = true;
+            }
+
+            if(dmgTaken) triggerFX('damage'); else if(healTaken) triggerFX('heal');
+
+            ['food', 'water', 'morale'].forEach(s => {
+                if(stats[s] > 100) stats[s] = 100;
+                document.getElementById(`bar-${s}`).style.width = stats[s] + '%';
+                document.getElementById(`text-${s}`).innerText = stats[s] + '%';
+                document.getElementById(`bar-${s}`).style.background = stats[s] > 30 ? (s === 'food' ? '#34d399' : s === 'water' ? '#60a5fa' : '#fbbf24') : '#ef4444';
+            });
+
+            document.getElementById('journey-bar').style.width = stats.distance + '%';
+            document.getElementById('dist-text').innerText = stats.distance;
+        }
+
+        function logEvent(msg, type = 'neutral') {
+            const logBox = document.getElementById('log-box');
+            let colorClass = type === 'good' ? 'log-good' : (type === 'bad' ? 'log-bad' : 'log-warn');
+            logBox.innerHTML = `<div class="log-entry ${colorClass}"><strong>Day ${day}:</strong> ${msg}</div>` + logBox.innerHTML;
+        }
+
+        function setPaceUI() {
+            document.getElementById('event-title').innerText = `Day ${day} - Morning Briefing`;
+            document.getElementById('event-title').style.color = '#34d399';
+            document.getElementById('event-desc').innerText = `Resources are draining. Set today's march pace.`;
+            
+            const choicesDiv = document.getElementById('event-choices');
+            choicesDiv.innerHTML = ''; // Clear old buttons
+
+            // Button 1: Rest
+            let btnRest = document.createElement('button');
+            btnRest.className = 'choice-btn';
+            btnRest.innerHTML = `<strong style="color:#60a5fa;">Rest at Camp</strong><br><span style="font-size:0.85rem;">Heal Morale, but lose supplies. (0 Miles)</span>`;
+            btnRest.onclick = () => executePace(-10, -10, 15, 0, 'Resting at camp. Morale improved, but supplies wasted.');
+            choicesDiv.appendChild(btnRest);
+
+            // Button 2: Normal
+            let btnNorm = document.createElement('button');
+            btnNorm.className = 'choice-btn';
+            btnNorm.innerHTML = `<strong style="color:#10b981;">Normal March</strong><br><span style="font-size:0.85rem;">Standard drain on all resources. (+8 Miles)</span>`;
+            btnNorm.onclick = () => executePace(-8, -8, -5, 8, 'Normal march. Steady progress.');
+            choicesDiv.appendChild(btnNorm);
+
+            // Button 3: Forced
+            let btnForce = document.createElement('button');
+            btnForce.className = 'choice-btn';
+            btnForce.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+            btnForce.innerHTML = `<strong style="color:#ef4444;">Forced March</strong><br><span style="font-size:0.85rem;">Double speed, huge Morale/Supply penalty. (+16 Miles)</span>`;
+            btnForce.onclick = () => executePace(-12, -15, -20, 16, 'Forced march! Exhausting, but ground was covered.');
+            choicesDiv.appendChild(btnForce);
+        }
+
+        function executePace(f, w, m, d, logMsg) {
+            let old = {...stats};
+            stats.food += f; stats.water += w; stats.morale += m; stats.distance += d; day++;
+            logEvent(logMsg, m > 0 ? 'good' : (m < -10 ? 'bad' : 'neutral'));
+            
+            if (checkGameOver()) return;
+            updateUI(old);
+
+            if (Math.random() < 0.35) triggerRandomEvent();
+            else setPaceUI();
+        }
+
+        function triggerRandomEvent() {
+            let eventList = hero === 'moshe' ? mosheEvents : washEvents;
+            let ev = eventList[Math.floor(Math.random() * eventList.length)];
+
+            document.getElementById('event-title').innerText = `CRISIS: ${ev.title}`;
+            document.getElementById('event-title').style.color = '#ef4444';
+            document.getElementById('event-desc').innerText = ev.desc;
+            
+            const choicesDiv = document.getElementById('event-choices');
+            choicesDiv.innerHTML = '';
+            
+            ev.choices.forEach(c => {
+                let fC = c.f < 0 ? '#ef4444' : (c.f > 0 ? '#34d399' : '#94a3b8');
+                let wC = c.w < 0 ? '#ef4444' : (c.w > 0 ? '#34d399' : '#94a3b8');
+                let mC = c.m < 0 ? '#ef4444' : (c.m > 0 ? '#34d399' : '#94a3b8');
+
+                let btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerHTML = `<strong>${c.text}</strong><br>
+                        <span style="font-size:0.85rem; margin-top:5px; display:inline-block;">
+                            Impact: <span style="color:${fC}">Food ${c.f}</span> | <span style="color:${wC}">Water ${c.w}</span> | <span style="color:${mC}">Morale ${c.m}</span>
+                        </span>`;
+                btn.onclick = () => resolveEvent(c.f, c.w, c.m, c.d, c.l);
+                choicesDiv.appendChild(btn);
+            });
+        }
+
+        function resolveEvent(f, w, m, d, logMsg) {
+            let old = {...stats};
+            stats.food += f; stats.water += w; stats.morale += m; stats.distance += d;
+            logEvent(logMsg, m > 0 || f > 0 ? 'good' : 'bad');
+            
+            if (checkGameOver()) return;
+            updateUI(old);
+            setPaceUI();
+        }
+
+        function checkGameOver() {
+            updateUI(null);
+            
+            if (stats.distance >= 100) {
+                document.getElementById('event-title').innerText = "FREEDOM SECURED!";
+                document.getElementById('event-title').style.color = '#10b981';
+                document.getElementById('event-desc').innerText = `Against all odds, you led your people through the wilderness.`;
+                
+                const choicesDiv = document.getElementById('event-choices');
+                choicesDiv.innerHTML = '';
+                let btn = document.createElement('button');
+                btn.className = 'action-btn btn-green';
+                btn.innerText = 'Play Again';
+                btn.onclick = () => window.location.reload();
+                choicesDiv.appendChild(btn);
+                return true;
+            }
+
+            let failReason = "";
+            if (stats.food <= 0) failReason = "Starvation consumed the camp.";
+            else if (stats.water <= 0) failReason = "You ran out of vital supplies.";
+            else if (stats.morale <= 0) failReason = "The people lost all hope and mutinied.";
+
+            if (failReason !== "") {
+                document.getElementById('event-title').innerText = "JOURNEY FAILED";
+                document.getElementById('event-title').style.color = '#ef4444';
+                document.getElementById('event-desc').innerText = `${failReason} The revolution collapsed on Day ${day}.`;
+                
+                const choicesDiv = document.getElementById('event-choices');
+                choicesDiv.innerHTML = '';
+                let btn = document.createElement('button');
+                btn.className = 'action-btn btn-red';
+                btn.innerText = 'Try Again';
+                btn.onclick = () => window.location.reload();
+                choicesDiv.appendChild(btn);
+                return true;
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>
