@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echoes of History - Two Roads to Freedom</title>
+    <style>
+        body {
+            background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        nav {
+            display: flex; justify-content: center; gap: 1rem; padding: 1rem;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6); position: relative; z-index: 100;
+            border-bottom: 2px solid #8b5cf6;
+        }
+
+        nav a {
+            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.2s;
+        }
+        nav a:hover { background: #8b5cf6; color: #fff; transform: translateY(-2px); }
+
+        main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; position: relative; }
+
+        /* Setup Screen */
+        #setup-ui {
+            background: rgba(0,0,0,0.85); padding: 3rem; border-radius: 20px; text-align: center;
+            border: 2px solid #8b5cf6; box-shadow: 0 0 40px rgba(139, 92, 246, 0.4); z-index: 10;
+            backdrop-filter: blur(15px);
+        }
+        #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 500px; line-height: 1.5; margin-left: auto; margin-right: auto; }
+        
+        .action-btn {
+            border: none; padding: 1rem 2.5rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
+            background: linear-gradient(45deg, #7c3aed, #a855f7); box-shadow: 0 5px 20px rgba(124, 58, 237, 0.5);
+        }
+        .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+        /* Game UI */
+        #game-container { 
+            position: relative; display: none; box-shadow: 0 10px 50px rgba(0,0,0,0.8); 
+            border-radius: 15px; overflow: hidden; border: 4px solid #334155; 
+            background: #000;
+        }
+        canvas { display: block; }
+        
+        .hud {
+            position: absolute; top: 0; left: 0; width: 100%; padding: 10px 20px; box-sizing: border-box;
+            display: flex; justify-content: space-between; align-items: center; z-index: 5;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); pointer-events: none;
+        }
+        .hud-text { font-weight: bold; color: #fff; font-size: 1.2rem; text-shadow: 2px 2px 4px #000; letter-spacing: 2px; }
+
+        /* Divider Line Overlay */
+        .divider {
+            position: absolute; top: 0; left: 50%; width: 4px; height: 100%;
+            background: #8b5cf6; box-shadow: 0 0 15px #8b5cf6; transform: translateX(-50%); z-index: 4;
+        }
+
+        /* End Screen */
+        #end-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); display: none; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 20; text-align: center;
+        }
+        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; color: #34d399; }
+        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2.5rem 0; }
+        .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="game.html">Back to Arcade</a>
+    </nav>
+
+    <main>
+        <!-- Start Menu -->
+        <div id="setup-ui">
+            <h1>Echoes of History</h1>
+            <p class="subtitle">Control Moshe (Left) and Washington (Right) simultaneously using the <strong>Arrow Keys</strong>.<br><br>Use the walls in one map to stall a leader while moving the other into position. Both must reach the golden exit doors at the exact same time. Avoid the traps.</p>
+            <button class="action-btn" onclick="startGame()">Begin the Puzzle</button>
+        </div>
+
+        <!-- The Game -->
+        <div id="game-container">
+            <div class="hud">
+                <div class="hud-text" style="color: #fbbf24;">YAM SUPH</div>
+                <div class="hud-text" style="color: #60a5fa;">DELAWARE</div>
+            </div>
+            <div class="divider"></div>
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <div id="end-screen">
+                <h2 id="end-title">HISTORY ALIGNED</h2>
+                <p id="end-desc">You synchronized the timelines and cleared all levels!</p>
+                <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let state = 'menu';
+        let currentLevel = 0;
+        let isMoving = false; // prevents inputs mid-animation
+
+        const TILE_SIZE = 50;
+        const GRID_SIZE = 8; // 8x8 grid per screen (400x400px each)
+
+        // Maps: 0=Floor, 1=Wall, 2=Trap, 3=Exit
+        const levels = [
+            {
+                // Level 1 - Introduction to Wall Stalling
+                moshe: [
+                    [1,1,1,1,1,1,1,1],
+                    [1,0,0,0,0,1,3,1],
+                    [1,0,1,1,0,1,0,1],
+                    [1,0,2,1,0,0,0,1],
+                    [1,0,0,0,0,1,1,1],
+                    [1,1,1,1,0,0,0,1],
+                    [1,0,0,0,0,2,0,1],
+                    [1,1,1,1,1,1,1,1],
+                ],
+                wash: [
+                    [1,1,1,1,1,1,1,1],
+                    [1,0,0,1,0,0,3,1],
+                    [1,1,0,1,0,1,1,1],
+                    [1,0,0,0,0,0,0,1],
+                    [1,0,1,1,1,1,0,1],
+                    [1,0,0,0,2,0,0,1],
+                    [1,0,1,0,0,1,0,1],
+                    [1,1,1,1,1,1,1,1],
+                ]
+            }
+        ];
+
+        let p1 = { gridX: 1, gridY: 1, x: 50, y: 50, sprite: '🧙‍♂️' };
+        let p2 = { gridX: 1, gridY: 1, x: 50, y: 50, sprite: '🦅' };
+
+        window.addEventListener('keydown', e => {
+            if (state !== 'playing' || isMoving) return;
+            let dx = 0, dy = 0;
+            if (e.code === 'ArrowUp') dy = -1;
+            else if (e.code === 'ArrowDown') dy = 1;
+            else if (e.code === 'ArrowLeft') dx = -1;
+            else if (e.code === 'ArrowRight') dx = -1 * -1; // forced 1 to avoid syntax error visually
+            if (e.code === 'ArrowRight') dx = 1;
+
+            if (dx !== 0 || dy !== 0) attemptMove(dx, dy);
+            
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault(); // Stop page scrolling
+            }
+        });
+
+        function startGame() {
+            document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            loadLevel(0);
+            state = 'playing';
+            requestAnimationFrame(gameLoop);
+        }
+
+        function loadLevel(levelIndex) {
+            currentLevel = levelIndex;
+            // Reset positions
+            p1.gridX = 1; p1.gridY = 1; p1.x = p1.gridX * TILE_SIZE; p1.y = p1.gridY * TILE_SIZE;
+            p2.gridX = 1; p2.gridY = 1; p2.x = p2.gridX * TILE_SIZE; p2.y = p2.gridY * TILE_SIZE;
+        }
+
+        function attemptMove(dx, dy) {
+            let map1 = levels[currentLevel].moshe;
+            let map2 = levels[currentLevel].wash;
+
+            let nextP1X = p1.gridX + dx;
+            let nextP1Y = p1.gridY + dy;
+            let nextP2X = p2.gridX + dx;
+            let nextP2Y = p2.gridY + dy;
+
+            let moved = false;
+
+            // Check P1 collision
+            if (map1[nextP1Y][nextP1X] !== 1) {
+                p1.gridX = nextP1X; p1.gridY = nextP1Y;
+                moved = true;
+            }
+            // Check P2 collision
+            if (map2[nextP2Y][nextP2X] !== 1) {
+                p2.gridX = nextP2X; p2.gridY = nextP2Y;
+                moved = true;
+            }
+
+            if (moved) isMoving = true;
+        }
+
+        function update() {
+            if (state !== 'playing') return;
+
+            // Smooth Lerp Animation to target grid cell
+            let targetP1X = p1.gridX * TILE_SIZE;
+            let targetP1Y = p1.gridY * TILE_SIZE;
+            let targetP2X = p2.gridX * TILE_SIZE;
+            let targetP2Y = p2.gridY * TILE_SIZE;
+
+            p1.x += (targetP1X - p1.x) * 0.3;
+            p1.y += (targetP1Y - p1.y) * 0.3;
+            p2.x += (targetP2X - p2.x) * 0.3;
+            p2.y += (targetP2Y - p2.y) * 0.3;
+
+            // Check if animation finished
+            if (isMoving && Math.abs(p1.x - targetP1X) < 1 && Math.abs(p2.x - targetP2X) < 1 &&
+                Math.abs(p1.y - targetP1Y) < 1 && Math.abs(p2.y - targetP2Y) < 1) {
+                
+                p1.x = targetP1X; p1.y = targetP1Y;
+                p2.x = targetP2X; p2.y = targetP2Y;
+                isMoving = false; // unlock input
+
+                checkTileEffects();
+            }
+        }
+
+        function checkTileEffects() {
+            let map1 = levels[currentLevel].moshe;
+            let map2 = levels[currentLevel].wash;
+
+            let tile1 = map1[p1.gridY][p1.gridX];
+            let tile2 = map2[p2.gridY][p2.gridX];
+
+            // Trap check
+            if (tile1 === 2 || tile2 === 2) {
+                // Flash canvas red and restart level
+                ctx.fillStyle = 'rgba(239,68,68,0.5)';
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                setTimeout(() => loadLevel(currentLevel), 100);
+                return;
+            }
+
+            // Win check (Both must be on Exit = 3)
+            if (tile1 === 3 && tile2 === 3) {
+                if (currentLevel + 1 < levels.length) {
+                    loadLevel(currentLevel + 1);
+                } else {
+                    state = 'over';
+                    document.getElementById('end-screen').style.display = 'flex';
+                }
+            }
+        }
+
+        function drawGrid(mapData, theme, playerObj) {
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    let tile = mapData[r][c];
+                    let x = c * TILE_SIZE;
+                    let y = r * TILE_SIZE;
+
+                    // Floor
+                    ctx.fillStyle = theme === 'moshe' ? '#291b0c' : '#1e293b';
+                    if ((r + c) % 2 === 0) ctx.fillStyle = theme === 'moshe' ? '#332313' : '#273447'; // checkerboard
+                    ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    let centerX = x + TILE_SIZE / 2;
+                    let centerY = y + TILE_SIZE / 2;
+
+                    // Elements
+                    ctx.font = '28px Arial';
+                    if (tile === 1) {
+                        ctx.fillText(theme === 'moshe' ? '🧱' : '🌲', centerX, centerY);
+                    } else if (tile === 2) {
+                        ctx.fillText(theme === 'moshe' ? '🌊' : '🧊', centerX, centerY);
+                    } else if (tile === 3) {
+                        ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 15;
+                        ctx.fillText('🚪', centerX, centerY);
+                        ctx.shadowBlur = 0;
+                    }
+                }
+            }
+
+            // Draw Player
+            ctx.font = '32px Arial';
+            ctx.shadowColor = 'rgba(255,255,255,0.5)'; ctx.shadowBlur = 10;
+            ctx.fillText(playerObj.sprite, playerObj.x + TILE_SIZE/2, playerObj.y + TILE_SIZE/2);
+            ctx.shadowBlur = 0;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Left Screen (Moshe)
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0, 0, 400, 400); ctx.clip();
+            drawGrid(levels[currentLevel].moshe, 'moshe', p1);
+            ctx.restore();
+
+            // Right Screen (Washington)
+            ctx.save();
+            ctx.beginPath(); ctx.rect(400, 0, 400, 400); ctx.clip();
+            ctx.translate(400, 0); // shift drawing context to the right half
+            drawGrid(levels[currentLevel].wash, 'wash', p2);
+            ctx.restore();
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            if (state === 'playing') requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
