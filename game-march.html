@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Long March - Two Roads to Freedom</title>
     <style>
-        /* Premium Modern Dark Theme */
         body {
             background: radial-gradient(circle at top, #1f1c2c, #000000);
             color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
             margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
-            display: flex; flex-direction: column;
+            display: flex; flex-direction: column; transition: background 1s ease;
         }
+
+        /* Live Weather Canvas */
+        #weather-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 1.5rem 1rem;
@@ -27,73 +29,85 @@
         }
         nav a:hover { background: #10b981; color: #fff; border-color: #10b981; transform: translateY(-2px); }
 
-        main { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
-        h1 { color: #fff; font-size: 2.5rem; text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 4px; }
+        main { display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; z-index: 10; }
+        h1 { color: #fff; font-size: 2.5rem; text-align: center; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
 
         .ui-panel {
             background: rgba(0,0,0,0.75); padding: 2.5rem; border-radius: 15px;
             border: 2px solid #10b981; box-shadow: 0 10px 40px rgba(0,0,0,0.9);
-            text-align: center; max-width: 700px; width: 100%; box-sizing: border-box;
-            backdrop-filter: blur(10px);
+            text-align: center; max-width: 750px; width: 100%; box-sizing: border-box;
+            backdrop-filter: blur(10px); transition: transform 0.1s;
         }
 
-        .btn-group { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
+        /* Animation Classes */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        @keyframes flashRed { 0% { box-shadow: 0 0 50px #ef4444 inset; border-color: #ef4444; } 100% { box-shadow: 0 10px 40px rgba(0,0,0,0.9); border-color: #10b981; } }
+        @keyframes flashGreen { 0% { box-shadow: 0 0 50px #10b981 inset; border-color: #10b981; } 100% { box-shadow: 0 10px 40px rgba(0,0,0,0.9); border-color: #10b981; } }
+        
+        .shake-fx { animation: shake 0.4s; }
+        .damage-fx { animation: flashRed 0.6s ease-out; border-color: #ef4444 !important; }
+        .heal-fx { animation: flashGreen 0.6s ease-out; }
+
+        .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
         .action-btn {
-            background: #3b82f6; color: #fff; border: none; padding: 1rem 2rem;
-            font-size: 1.1rem; font-weight: bold; border-radius: 30px;
+            background: #3b82f6; color: #fff; border: none; padding: 1rem 1.5rem;
+            font-size: 1rem; font-weight: bold; border-radius: 30px;
             cursor: pointer; text-transform: uppercase; transition: all 0.2s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.5); width: 100%; max-width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5); flex: 1; min-width: 200px;
         }
         .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
-        .btn-moshe { background: #d97706; }
-        .btn-wash { background: #1d4ed8; }
-        .btn-green { background: #10b981; }
-        .btn-red { background: #ef4444; }
+        .btn-moshe { background: #d97706; } .btn-wash { background: #1d4ed8; }
+        .btn-green { background: #10b981; } .btn-red { background: #ef4444; } .btn-yellow { background: #f59e0b; }
 
-        /* Game Interface */
         #game-ui { display: none; width: 100%; max-width: 800px; flex-direction: column; gap: 1.5rem; }
         
         .dashboard {
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
-            background: rgba(0,0,0,0.6); padding: 1.5rem; border-radius: 15px;
-            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.6); padding: 1.5rem; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);
         }
 
-        .stat-box { display: flex; flex-direction: column; align-items: center; }
+        .stat-box { display: flex; flex-direction: column; align-items: center; position: relative; }
         .stat-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 0.5rem; }
-        .stat-bar-container { width: 100%; height: 20px; background: #334155; border-radius: 10px; overflow: hidden; }
+        .stat-bar-container { width: 100%; height: 20px; background: #334155; border-radius: 10px; overflow: hidden; position: relative; }
         .stat-bar { height: 100%; transition: width 0.4s ease, background-color 0.4s ease; }
+        .stat-text { position: absolute; top: 0; width: 100%; text-align: center; font-size: 0.8rem; line-height: 20px; font-weight: bold; text-shadow: 1px 1px 2px #000; }
 
-        .progress-section {
-            background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981;
-            padding: 1.5rem; border-radius: 15px; text-align: center;
-        }
+        .progress-section { background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; padding: 1.5rem; border-radius: 15px; text-align: center; }
         .progress-text { font-size: 1.2rem; font-weight: bold; color: #34d399; margin-bottom: 1rem; }
-        .journey-bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 5px; }
-        .journey-bar-fill { height: 100%; background: #10b981; border-radius: 5px; transition: width 0.5s ease; width: 0%; }
+        .journey-bar-bg { width: 100%; height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden;}
+        .journey-bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 6px; transition: width 0.5s ease; width: 0%; box-shadow: 0 0 10px #10b981;}
 
-        .event-box {
-            background: rgba(0,0,0,0.8); padding: 2rem; border-radius: 15px;
-            border-left: 5px solid #f59e0b; min-height: 250px;
-            display: flex; flex-direction: column; justify-content: center;
-        }
-        .event-title { font-size: 1.8rem; color: #fbbf24; margin-top: 0; margin-bottom: 1rem; }
+        .event-box { background: rgba(0,0,0,0.8); padding: 2rem; border-radius: 15px; border-left: 5px solid #f59e0b; min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+        .event-title { font-size: 1.8rem; color: #fbbf24; margin-top: 0; margin-bottom: 1rem; text-transform: uppercase; }
         .event-desc { font-size: 1.15rem; line-height: 1.6; color: #f1f5f9; margin-bottom: 2rem; }
         
         #event-choices { display: flex; flex-direction: column; gap: 1rem; }
-        .choice-btn {
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: #fff; padding: 1rem; border-radius: 10px; font-size: 1rem;
-            cursor: pointer; text-align: left; transition: all 0.2s;
-        }
-        .choice-btn:hover { background: rgba(255,255,255,0.2); border-color: #fff; transform: translateX(5px); }
+        .choice-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 1.2rem; border-radius: 10px; font-size: 1rem; cursor: pointer; text-align: left; transition: all 0.2s; position: relative; overflow: hidden; }
+        .choice-btn:hover { background: rgba(255,255,255,0.15); border-color: #fbbf24; transform: translateX(5px); box-shadow: -5px 0 15px rgba(245, 158, 11, 0.2); }
 
-        .log-box { font-size: 0.9rem; color: #94a3b8; height: 100px; overflow-y: auto; padding: 1rem; background: rgba(0,0,0,0.5); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
-        .log-entry { margin-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; }
+        .log-box { font-size: 0.9rem; color: #94a3b8; height: 120px; overflow-y: auto; padding: 1rem; background: rgba(0,0,0,0.6); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); box-shadow: inset 0 5px 15px rgba(0,0,0,0.5); }
+        .log-entry { margin-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem; animation: fadeIn 0.3s; }
         .log-good { color: #34d399; } .log-bad { color: #f87171; }
+        .log-warn { color: #fbbf24; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
+
+    <canvas id="weather-canvas"></canvas>
 
     <nav>
         <a href="index.html">Home</a>
@@ -106,7 +120,7 @@
         <!-- Setup Screen -->
         <div id="setup-ui" class="ui-panel">
             <h2>Command the Journey</h2>
-            <p>Manage your people, rations, and morale. Every day consumes resources. Make the hard choices to survive the wilderness.</p>
+            <p>Manage your people, rations, and morale. Every decision drains resources. Make the hard choices to survive the elements.</p>
             <div class="btn-group">
                 <button class="action-btn btn-moshe" onclick="startGame('moshe')">Lead Bnei Yisrael (Midbar)</button>
                 <button class="action-btn btn-wash" onclick="startGame('washington')">Lead Continental Army (Valley Forge)</button>
@@ -114,19 +128,28 @@
         </div>
 
         <!-- Game Screen -->
-        <div id="game-ui">
+        <div id="game-ui" class="ui-panel">
             <div class="dashboard">
                 <div class="stat-box">
                     <span class="stat-label" id="label-food">Food</span>
-                    <div class="stat-bar-container"><div id="bar-food" class="stat-bar" style="width: 100%; background: #34d399;"></div></div>
+                    <div class="stat-bar-container">
+                        <div id="bar-food" class="stat-bar" style="width: 100%; background: #34d399;"></div>
+                        <span id="text-food" class="stat-text">100%</span>
+                    </div>
                 </div>
                 <div class="stat-box">
                     <span class="stat-label" id="label-water">Water/Supplies</span>
-                    <div class="stat-bar-container"><div id="bar-water" class="stat-bar" style="width: 100%; background: #60a5fa;"></div></div>
+                    <div class="stat-bar-container">
+                        <div id="bar-water" class="stat-bar" style="width: 100%; background: #60a5fa;"></div>
+                        <span id="text-water" class="stat-text">100%</span>
+                    </div>
                 </div>
                 <div class="stat-box">
                     <span class="stat-label">Morale</span>
-                    <div class="stat-bar-container"><div id="bar-morale" class="stat-bar" style="width: 100%; background: #fbbf24;"></div></div>
+                    <div class="stat-bar-container">
+                        <div id="bar-morale" class="stat-bar" style="width: 100%; background: #fbbf24;"></div>
+                        <span id="text-morale" class="stat-text">100%</span>
+                    </div>
                 </div>
             </div>
 
@@ -137,9 +160,9 @@
 
             <div class="event-box">
                 <h2 id="event-title" class="event-title">Camp is Set</h2>
-                <p id="event-desc" class="event-desc">The journey lies ahead. Ensure the survival of your people.</p>
+                <p id="event-desc" class="event-desc">The journey lies ahead. What pace shall we set for today?</p>
                 <div id="event-choices">
-                    <button class="action-btn btn-green" onclick="nextDay()">Begin March</button>
+                    <!-- Dynamic choices injected here -->
                 </div>
             </div>
 
@@ -150,211 +173,87 @@
     </main>
 
     <script>
-        // Game State
+        // --- Live Weather System ---
+        const canvas = document.getElementById('weather-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let weatherType = 'none';
+
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function initWeather(type) {
+            weatherType = type;
+            particles = [];
+            let count = type === 'snow' ? 150 : (type === 'sand' ? 200 : 0);
+            for(let i=0; i<count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                    s: Math.random() * 3 + 1, // size
+                    vx: type === 'sand' ? Math.random() * -5 - 2 : Math.random() * 2 - 1, // Sand moves fast left, snow drifts
+                    vy: type === 'snow' ? Math.random() * 3 + 1 : Math.random() * 1 + 0.5
+                });
+            }
+        }
+
+        function drawWeather() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (weatherType === 'none') return requestAnimationFrame(drawWeather);
+
+            ctx.fillStyle = weatherType === 'snow' ? 'rgba(255,255,255,0.6)' : 'rgba(217, 119, 6, 0.4)';
+            
+            particles.forEach(p => {
+                ctx.beginPath();
+                if (weatherType === 'snow') {
+                    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+                } else { // Sand lines
+                    ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.s * 4, p.y + p.vy);
+                    ctx.lineWidth = p.s; ctx.strokeStyle = 'rgba(245, 158, 11, 0.3)'; ctx.stroke();
+                }
+                ctx.fill();
+
+                p.x += p.vx; p.y += p.vy;
+                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+                if (p.x < -20) { p.x = canvas.width + 20; p.y = Math.random() * canvas.height; }
+            });
+            requestAnimationFrame(drawWeather);
+        }
+        drawWeather();
+
+        // --- Game State & Data ---
         let hero = '';
         let stats = { food: 100, water: 100, morale: 100, distance: 0 };
         let day = 1;
 
-        // Content Databases
         const mosheEvents = [
-            { 
-                title: "Bitter Waters of Marah", desc: "The people are thirsty, but the oasis water is too bitter to drink. Complaints are spreading.",
-                choices: [
-                    { text: "Wait for a Divine Miracle (Cast the tree in)", food: -5, water: 25, morale: 15, dist: 0, log: "A miracle purifies the water! Faith restored." },
-                    { text: "Ration current supplies and push forward", food: -5, water: -15, morale: -20, dist: 15, log: "Pushed past Marah. People are parched and angry." }
-                ]
-            },
-            { 
-                title: "Amalekite Ambush!", desc: "Raiders attack the weak and tired at the rear of the camp!",
-                choices: [
-                    { text: "Send Yehoshua to fight while you pray", food: -10, water: -10, morale: 20, dist: 5, log: "Victory! Morale soars, but supplies were lost in the fight." },
-                    { text: "Flee and avoid direct combat", food: 0, water: 0, morale: -25, dist: 15, log: "Escaped the ambush, but the people feel cowardly and abandoned." }
-                ]
-            },
-            { 
-                title: "Complaints for Meat", desc: "Bnei Yisrael is tired of Manna and demands meat, crying for the 'fish of Mitzrayim'.",
-                choices: [
-                    { text: "Pray for Quail to fall from the sky", food: 30, water: -5, morale: -10, dist: 0, log: "Quail provided, but it came with divine rebuke." },
-                    { text: "Rebuke them for lacking faith", food: -5, water: -5, morale: -15, dist: 10, log: "A stern lesson taught. The march continues in silence." }
-                ]
-            }
+            { title: "Bitter Waters of Marah", desc: "The oasis water is too bitter to drink. Complaints are spreading.", choices: [
+                { text: "Cast the tree in (Divine Miracle)", f: -5, w: 25, m: 15, d: 0, l: "A miracle purifies the water! Faith restored." },
+                { text: "Ration current supplies and march", f: -5, w: -15, m: -20, d: 15, l: "Pushed past Marah. People are parched." }
+            ]},
+            { title: "Amalekite Ambush!", desc: "Raiders attack the rear of the camp!", choices: [
+                { text: "Send Yehoshua to fight", f: -10, w: -10, m: 20, d: 5, l: "Victory! Morale soars, but supplies were lost." },
+                { text: "Flee and regroup", f: 0, w: 0, m: -25, d: 15, l: "Escaped, but the people feel cowardly." }
+            ]},
+            { title: "Cries for Meat", desc: "Bnei Yisrael demands meat, crying for the 'fish of Mitzrayim'.", choices: [
+                { text: "Pray for Quail", f: 30, w: -5, m: -10, d: 0, l: "Quail provided, but it came with divine rebuke." },
+                { text: "Rebuke them for lacking faith", f: -5, w: -5, m: -15, d: 10, l: "A stern lesson taught. March continues in silence." }
+            ]},
+            { title: "Lost in the Dunes", desc: "A fierce sandstorm obscures the Pillar of Cloud. The scouts are confused.", choices: [
+                { text: "Halt and wait for the Cloud to clear", f: -15, w: -10, m: 5, d: 0, l: "Lost a day of rations, but kept the camp together." },
+                { text: "Push forward blindly", f: -5, w: -5, m: -20, d: -5, l: "Wandered in circles. Morale plummets." }
+            ]}
         ];
 
         const washEvents = [
-            { 
-                title: "Blizzard at Valley Forge", desc: "A massive snowstorm drops temperatures below freezing. Men are lacking boots.",
-                choices: [
-                    { text: "Halt march and build emergency fires", food: -15, water: -10, morale: 15, dist: 0, log: "Lost time and rations, but the men survived the night." },
-                    { text: "Force march through the storm", food: -5, water: -5, morale: -30, dist: 15, log: "Covered ground, but morale plummeted due to frostbite." }
-                ]
-            },
-            { 
-                title: "Hessian Patrol Spotted", desc: "Scouts report a heavily armed mercenary patrol blocking the main road.",
-                choices: [
-                    { text: "Set an ambush", food: -10, water: 15, morale: 20, dist: 5, log: "Ambush successful! Captured Hessian supplies." },
-                    { text: "Take the long way around through the woods", food: -10, water: -10, morale: -10, dist: -5, log: "Avoided combat, but lost precious time and resources." }
-                ]
-            },
-            { 
-                title: "Mutiny Murmurs", desc: "Soldiers haven't been paid by Congress in months. A mutiny is brewing in camp.",
-                choices: [
-                    { text: "Give a personal, emotional speech to the officers", food: -5, water: -5, morale: 25, dist: 5, log: "Your leadership held the army together." },
-                    { text: "Use emergency rations to bribe them", food: -25, water: 0, morale: 10, dist: 5, log: "Crisis averted, but food stores are dangerously low." }
-                ]
-            }
-        ];
-
-        // Functions
-        function startGame(selectedHero) {
-            hero = selectedHero;
-            stats = { food: 100, water: 100, morale: 100, distance: 0 };
-            day = 1;
-            
-            document.getElementById('setup-ui').style.display = 'none';
-            document.getElementById('game-ui').style.display = 'flex';
-            document.getElementById('log-box').innerHTML = '<div class="log-entry">System: Journey initialized.</div>';
-
-            if (hero === 'moshe') {
-                document.getElementById('label-food').innerText = 'Manna (Food)';
-                document.getElementById('label-water').innerText = 'Water';
-                document.body.style.background = 'radial-gradient(circle at top, #2d1b08, #000000)'; // Desert vibe
-            } else {
-                document.getElementById('label-food').innerText = 'Rations';
-                document.getElementById('label-water').innerText = 'Gunpowder & Firewood';
-                document.body.style.background = 'radial-gradient(circle at top, #0f172a, #000000)'; // Winter vibe
-            }
-
-            updateUI();
-            triggerStandardDay();
-        }
-
-        function updateUI() {
-            // Cap stats at 100
-            if(stats.food > 100) stats.food = 100;
-            if(stats.water > 100) stats.water = 100;
-            if(stats.morale > 100) stats.morale = 100;
-
-            document.getElementById('bar-food').style.width = stats.food + '%';
-            document.getElementById('bar-water').style.width = stats.water + '%';
-            document.getElementById('bar-morale').style.width = stats.morale + '%';
-            document.getElementById('journey-bar').style.width = stats.distance + '%';
-            document.getElementById('dist-text').innerText = stats.distance;
-
-            // Color coding bars
-            document.getElementById('bar-food').style.background = stats.food > 30 ? '#34d399' : '#ef4444';
-            document.getElementById('bar-water').style.background = stats.water > 30 ? '#60a5fa' : '#ef4444';
-            document.getElementById('bar-morale').style.background = stats.morale > 30 ? '#fbbf24' : '#ef4444';
-        }
-
-        function logEvent(msg, type = 'neutral') {
-            const logBox = document.getElementById('log-box');
-            let colorClass = type === 'good' ? 'log-good' : (type === 'bad' ? 'log-bad' : '');
-            logBox.innerHTML = `<div class="log-entry ${colorClass}">Day ${day}: ${msg}</div>` + logBox.innerHTML;
-        }
-
-        function nextDay() {
-            if (stats.food <= 0 || stats.water <= 0 || stats.morale <= 0) return checkGameOver();
-            if (stats.distance >= 100) return checkGameOver();
-
-            day++;
-            
-            // Base daily cost of traveling
-            stats.food -= 8;
-            stats.water -= 6;
-            stats.morale -= 4;
-            stats.distance += 8;
-
-            if (checkGameOver()) return;
-            updateUI();
-
-            // 40% chance of a random event, otherwise normal day
-            if (Math.random() < 0.4) {
-                triggerRandomEvent();
-            } else {
-                triggerStandardDay();
-            }
-        }
-
-        function triggerStandardDay() {
-            document.getElementById('event-title').innerText = `Day ${day} - On the Move`;
-            document.getElementById('event-desc').innerText = `The march continues. Resources are steadily depleting as you cover ground.`;
-            document.getElementById('event-choices').innerHTML = `<button class="action-btn btn-green" onclick="nextDay()">Continue March (Cost: Food -8, Water -6, Morale -4)</button>`;
-            logEvent("Marched forward.", "neutral");
-        }
-
-        function triggerRandomEvent() {
-            let eventList = hero === 'moshe' ? mosheEvents : washEvents;
-            let ev = eventList[Math.floor(Math.random() * eventList.length)];
-
-            document.getElementById('event-title').innerText = `CRISIS: ${ev.title}`;
-            document.getElementById('event-title').style.color = '#ef4444';
-            document.getElementById('event-desc').innerText = ev.desc;
-            
-            let choicesHTML = '';
-            ev.choices.forEach((choice, index) => {
-                // Determine CSS preview colors
-                let fColor = choice.food < 0 ? '#ef4444' : (choice.food > 0 ? '#34d399' : '#94a3b8');
-                let wColor = choice.water < 0 ? '#ef4444' : (choice.water > 0 ? '#34d399' : '#94a3b8');
-                let mColor = choice.morale < 0 ? '#ef4444' : (choice.morale > 0 ? '#34d399' : '#94a3b8');
-
-                choicesHTML += `
-                    <button class="choice-btn" onclick="resolveEvent(${choice.food}, ${choice.water}, ${choice.morale}, ${choice.dist}, '${choice.log}')">
-                        <strong>${choice.text}</strong><br>
-                        <span style="font-size:0.85rem; margin-top:5px; display:inline-block;">
-                            Impact: 
-                            <span style="color:${fColor}">Food ${choice.food}</span> | 
-                            <span style="color:${wColor}">Water ${choice.water}</span> | 
-                            <span style="color:${mColor}">Morale ${choice.morale}</span> | 
-                            Dist +${choice.dist}
-                        </span>
-                    </button>
-                `;
-            });
-            document.getElementById('event-choices').innerHTML = choicesHTML;
-        }
-
-        function resolveEvent(f, w, m, d, logMsg) {
-            stats.food += f;
-            stats.water += w;
-            stats.morale += m;
-            stats.distance += d;
-            
-            document.getElementById('event-title').style.color = '#fbbf24';
-            logEvent(logMsg, m > 0 || f > 0 ? 'good' : 'bad');
-            
-            if (checkGameOver()) return;
-            
-            updateUI();
-            triggerStandardDay(); // Reset to normal view after resolving
-        }
-
-        function checkGameOver() {
-            updateUI();
-            
-            if (stats.distance >= 100) {
-                document.getElementById('event-title').innerText = "FREEDOM SECURED!";
-                document.getElementById('event-title').style.color = '#10b981';
-                document.getElementById('event-desc').innerText = `You have successfully led your people through the wilderness and reached the destination!`;
-                document.getElementById('event-choices').innerHTML = `<button class="action-btn btn-moshe" onclick="window.location.reload()">Play Again</button>`;
-                return true;
-            }
-
-            let failReason = "";
-            if (stats.food <= 0) failReason = "Your people starved.";
-            else if (stats.water <= 0) failReason = "You ran out of supplies/water.";
-            else if (stats.morale <= 0) failReason = "The people lost hope and mutinied.";
-
-            if (failReason !== "") {
-                document.getElementById('event-title').innerText = "JOURNEY FAILED";
-                document.getElementById('event-title').style.color = '#ef4444';
-                document.getElementById('event-desc').innerText = `${failReason} The revolution has collapsed on Day ${day}.`;
-                document.getElementById('event-choices').innerHTML = `<button class="action-btn btn-red" onclick="window.location.reload()">Try Again</button>`;
-                return true;
-            }
-
-            return false;
-        }
-
-    </script>
-</body>
-</html>
+            { title: "Blizzard at Valley Forge", desc: "Temperatures drop below freezing. Men are lacking boots.", choices: [
+                { text: "Build emergency fires", f: -15, w: -10, m: 15, d: 0, l: "Lost rations, but the men survived the night." },
+                { text: "Force march through the storm", f: -5, w: -5, m: -30, d: 15, l: "Covered ground, but morale plummeted (frostbite)." }
+            ]},
+            { title: "Hessian Patrol", desc: "Scouts report a heavily armed mercenary patrol blocking the road.", choices: [
+                { text: "Set an ambush", f: -10, w: 15, m: 20, d: 5, l: "Ambush successful! Captured Hessian supplies." },
+                { text: "Take the long way around", f: -10, w: -10, m: -10, d: -5, l: "Avoided combat, but lost precious time." }
+            ]},
+            { title: "Mutiny Murmurs", desc: "Soldiers haven't been paid in months. Mutiny is brewing.", choices: [
+                { text: "Give an emotional speech", f: -5, w: -5, m: 25, d: 5, l: "Your leadership held the army together." },
+                { text: "
