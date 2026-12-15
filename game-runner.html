@@ -28,42 +28,49 @@
 
         /* Setup Screen */
         #setup-ui {
-            background: rgba(0,0,0,0.8); padding: 3rem; border-radius: 20px; text-align: center;
-            border: 2px solid #0ea5e9; box-shadow: 0 0 30px rgba(14, 165, 233, 0.3); z-index: 10;
+            background: rgba(0,0,0,0.85); padding: 3rem; border-radius: 20px; text-align: center;
+            border: 2px solid #0ea5e9; box-shadow: 0 0 40px rgba(14, 165, 233, 0.4); z-index: 10;
+            backdrop-filter: blur(15px);
         }
         #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
-        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 400px; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 450px; line-height: 1.5; }
         
         .btn-group { display: flex; gap: 1rem; justify-content: center; }
         .action-btn {
             border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
         }
         .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
-        .btn-moshe { background: #d97706; box-shadow: 0 5px 15px rgba(217, 119, 6, 0.4); }
-        .btn-wash { background: #1d4ed8; box-shadow: 0 5px 15px rgba(29, 78, 216, 0.4); }
+        .btn-moshe { background: linear-gradient(45deg, #d97706, #f59e0b); box-shadow: 0 5px 20px rgba(217, 119, 6, 0.5); }
+        .btn-wash { background: linear-gradient(45deg, #1d4ed8, #3b82f6); box-shadow: 0 5px 20px rgba(29, 78, 216, 0.5); }
 
-        /* Game UI overlays */
-        #game-container { position: relative; display: none; box-shadow: 0 0 40px rgba(0,0,0,1); border-radius: 10px; overflow: hidden; border: 3px solid #334155; }
+        /* Game UI */
+        #game-container { 
+            position: relative; display: none; box-shadow: 0 10px 50px rgba(0,0,0,0.8); 
+            border-radius: 15px; overflow: hidden; border: 4px solid #334155; 
+        }
         canvas { display: block; background: #000; }
         
         .hud {
-            position: absolute; top: 0; left: 0; width: 100%; padding: 15px; box-sizing: border-box;
+            position: absolute; top: 0; left: 0; width: 100%; padding: 15px 25px; box-sizing: border-box;
             display: flex; justify-content: space-between; align-items: center; z-index: 5;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
         }
-        .hp-bar-bg { width: 150px; height: 15px; background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 10px; overflow: hidden; }
+        .hp-container { display: flex; flex-direction: column; gap: 5px; }
+        .hp-label { font-size: 0.85rem; font-weight: bold; color: #fff; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
+        .hp-bar-bg { width: 200px; height: 18px; background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
         .hp-bar-fill { width: 100%; height: 100%; background: #34d399; transition: width 0.2s, background 0.2s; }
         
-        .progress-text { color: #fff; font-weight: bold; font-size: 1.2rem; text-shadow: 2px 2px 4px #000; }
+        .progress-text { color: #fff; font-weight: bold; font-size: 1.4rem; text-shadow: 2px 2px 4px #000; letter-spacing: 1px; }
 
         /* End Screen */
         #end-screen {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); display: none; flex-direction: column;
+            background: rgba(0,0,0,0.9); display: none; flex-direction: column;
             align-items: center; justify-content: center; z-index: 20; text-align: center;
         }
-        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; }
-        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2rem 0; }
-        .btn-restart { background: #10b981; }
+        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; }
+        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2.5rem 0; }
+        .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); }
 
     </style>
 </head>
@@ -78,24 +85,24 @@
         <!-- Start Menu -->
         <div id="setup-ui">
             <h1>The Crossing</h1>
-            <p class="subtitle">Use LEFT and RIGHT arrow keys to dodge obstacles. Reach the other side before your health runs out.</p>
+            <p class="subtitle">A high-speed survival dodger. Use your <strong>LEFT</strong> and <strong>RIGHT</strong> arrow keys to weave through the chaos. Reach the other side before your health is destroyed.</p>
             <div class="btn-group">
-                <button class="action-btn btn-moshe" onclick="startGame('moshe')">Yam Suph (Moshe)</button>
-                <button class="action-btn btn-wash" onclick="startGame('washington')">The Delaware (Washington)</button>
+                <button class="action-btn btn-moshe" onclick="startGame('moshe')">Yam Suph</button>
+                <button class="action-btn btn-wash" onclick="startGame('washington')">The Delaware</button>
             </div>
         </div>
 
         <!-- The Game -->
         <div id="game-container">
             <div class="hud">
-                <div>
-                    <div style="font-size: 0.8rem; font-weight: bold; color: #fff; margin-bottom: 3px; text-shadow: 1px 1px 2px #000;">HEALTH</div>
+                <div class="hp-container">
+                    <div class="hp-label">INTEGRITY</div>
                     <div class="hp-bar-bg"><div id="hp-fill" class="hp-bar-fill"></div></div>
                 </div>
                 <div class="progress-text">DISTANCE: <span id="dist-text">0</span>%</div>
             </div>
             
-            <canvas id="gameCanvas" width="500" height="700"></canvas>
+            <canvas id="gameCanvas" width="500" height="750"></canvas>
             
             <div id="end-screen">
                 <h2 id="end-title"></h2>
@@ -110,16 +117,16 @@
         const ctx = canvas.getContext('2d');
         
         // Game State
-        let state = 'menu'; // menu, playing, over
-        let mode = ''; // moshe, washington
-        
+        let state = 'menu'; 
+        let mode = ''; 
         let hp = 100;
-        let distance = 0; // 0 to 100
-        let baseSpeed = 5;
-        let lastTime = 0;
+        let distance = 0; 
+        let baseSpeed = 6;
+        let screenShake = 0;
+        let bgOffset = 0;
         
-        // Player
-        const player = { x: 250, y: 600, w: 30, h: 40, speed: 7, color: '#fff' };
+        // Player Physics
+        const player = { x: 250, y: 650, size: 45, vx: 0, accel: 1.5, friction: 0.85, sprite: '' };
         
         // Input
         const keys = { ArrowLeft: false, ArrowRight: false };
@@ -128,26 +135,30 @@
 
         // Entities
         let obstacles = [];
-        let particles = []; // Background FX (water/snow)
+        let particles = []; 
 
         function startGame(selectedMode) {
             mode = selectedMode;
             state = 'playing';
-            hp = 100; distance = 0; obstacles = []; particles = [];
+            hp = 100; distance = 0; obstacles = []; particles = []; screenShake = 0; bgOffset = 0;
             
-            // Set Player visuals based on mode
-            player.color = mode === 'moshe' ? '#fbbf24' : '#60a5fa'; // Gold for Moshe, Blue for Wash
+            // Assign Sprites
+            if (mode === 'moshe') {
+                player.sprite = '🏃';
+            } else {
+                player.sprite = '🛶';
+            }
 
             document.getElementById('setup-ui').style.display = 'none';
             document.getElementById('game-container').style.display = 'block';
             
-            // Init background particles
-            for(let i=0; i<50; i++) {
+            // Init background particles (speed lines)
+            for(let i=0; i<30; i++) {
                 particles.push({
                     x: Math.random() * canvas.width, 
                     y: Math.random() * canvas.height,
-                    speed: Math.random() * 2 + 1,
-                    size: Math.random() * 2 + 1
+                    speed: Math.random() * 5 + 5,
+                    length: Math.random() * 30 + 10
                 });
             }
             
@@ -155,20 +166,28 @@
         }
 
         function spawnObstacle() {
-            // Chance increases as distance increases
-            let spawnRate = 0.04 + (distance / 2000); 
+            let spawnRate = 0.05 + (distance / 1500); 
             
             if (Math.random() < spawnRate) {
-                let isBig = Math.random() < 0.2;
-                let w = isBig ? 60 : 30;
-                let h = isBig ? 60 : 30;
-                let x = Math.random() * (canvas.width - w);
-                let speedMod = (Math.random() * 3) + (distance / 40); // Faster over time
+                let isHeavy = Math.random() < 0.4;
+                // Keep them within the playable center area (shores take up 50px on each side)
+                let x = 60 + Math.random() * (canvas.width - 120); 
+                let speedMod = (Math.random() * 4) + (distance / 30); 
                 
-                let type = 1; // 1 = normal, 2 = dangerous
-                if (Math.random() < 0.3) type = 2;
+                let sprite = '';
+                let size = isHeavy ? 60 : 45;
+                let damage = isHeavy ? 25 : 10;
 
-                obstacles.push({ x: x, y: -h, w: w, h: h, speed: baseSpeed + speedMod, type: type, hit: false });
+                if (mode === 'moshe') {
+                    sprite = isHeavy ? '🌊' : '🏇'; // Wave (Heavy) or Chariot (Light/Fast)
+                } else {
+                    sprite = isHeavy ? '🧊' : '💣'; // Ice (Heavy) or Cannonball (Light/Fast)
+                }
+
+                obstacles.push({ 
+                    x: x, y: -size, size: size, speed: baseSpeed + speedMod, 
+                    sprite: sprite, damage: damage, hit: false 
+                });
             }
         }
 
@@ -182,114 +201,142 @@
             document.getElementById('dist-text').innerText = Math.floor(distance);
         }
 
-        function triggerDamage() {
-            // Flash canvas red
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-        }
-
         function update() {
             if (state !== 'playing') return;
 
-            // Movement
-            if (keys.ArrowLeft) player.x -= player.speed;
-            if (keys.ArrowRight) player.x += player.speed;
+            // Smooth Physics Movement
+            if (keys.ArrowLeft) player.vx -= player.accel;
+            if (keys.ArrowRight) player.vx += player.accel;
+            player.x += player.vx;
+            player.vx *= player.friction; // Glide effect
             
-            // Bounds
-            if (player.x < 0) player.x = 0;
-            if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+            // Bounds (Keep player between the shores)
+            if (player.x < 50) { player.x = 50; player.vx = 0; }
+            if (player.x > canvas.width - 50) { player.x = canvas.width - 50; player.vx = 0; }
 
             // Distance increases automatically
-            distance += 0.05;
+            distance += 0.06;
+            bgOffset += baseSpeed + (distance / 20); // Scroll background
             
+            // Screen Shake decay
+            if (screenShake > 0) screenShake *= 0.9;
+            if (screenShake < 0.5) screenShake = 0;
+
             // Win Condition
-            if (distance >= 100) {
-                distance = 100;
-                endGame(true);
-                return;
-            }
+            if (distance >= 100) { distance = 100; endGame(true); return; }
 
             spawnObstacle();
 
-            // Move Background FX
+            // Move Background Speed Lines
             particles.forEach(p => {
-                p.y += p.speed + (baseSpeed * 0.5);
-                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+                p.y += p.speed + (distance / 10);
+                if (p.y > canvas.height) { p.y = -50; p.x = Math.random() * canvas.width; }
             });
 
-            // Move Obstacles & Check Collisions
+            // Move Obstacles & Collisions
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 let obs = obstacles[i];
                 obs.y += obs.speed;
 
-                // AABB Collision
-                if (!obs.hit && obs.y + obs.h > player.y && obs.y < player.y + player.h && 
-                    obs.x + obs.w > player.x && obs.x < player.x + player.w) {
-                    
+                // Hitbox calculations (making it slightly forgiving)
+                let hitRadius = obs.size * 0.4;
+                let dx = player.x - obs.x;
+                let dy = player.y - obs.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+
+                if (!obs.hit && dist < hitRadius + (player.size * 0.4)) {
                     obs.hit = true;
-                    hp -= obs.type === 2 ? 25 : 10; // Heavy damage for type 2
-                    triggerDamage();
-
-                    if (hp <= 0) {
-                        endGame(false);
-                        return;
-                    }
+                    hp -= obs.damage;
+                    screenShake = 15; // Trigger massive screen shake
+                    
+                    if (hp <= 0) { endGame(false); return; }
                 }
 
-                // Remove off screen
-                if (obs.y > canvas.height) {
-                    obstacles.splice(i, 1);
-                }
+                if (obs.y > canvas.height + 50) obstacles.splice(i, 1);
             }
 
             updateHUD();
         }
 
-        function draw() {
-            // Background
-            ctx.fillStyle = mode === 'moshe' ? '#0f172a' : '#1e293b'; // Dark blue vs Dark gray
+        function drawEnvironment() {
+            // Base background
+            ctx.fillStyle = mode === 'moshe' ? '#fde68a' : '#1e293b'; // Sand vs Dark Water
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Background FX (Water bubbles / Snowflakes)
-            ctx.fillStyle = mode === 'moshe' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.4)';
+            // Draw Scrolling Shores
+            let shoreColor = mode === 'moshe' ? '#0369a1' : '#f8fafc'; // Water Walls vs Snow Banks
+            ctx.fillStyle = shoreColor;
+            
+            // Animate jagged edges for the shores
+            let offset = bgOffset % 100;
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            for(let y = -100; y < canvas.height + 100; y += 50) {
+                let wave = Math.sin((y + bgOffset) * 0.05) * 15;
+                ctx.lineTo(40 + wave, y);
+            }
+            ctx.lineTo(0, canvas.height);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(canvas.width, 0);
+            for(let y = -100; y < canvas.height + 100; y += 50) {
+                let wave = Math.cos((y + bgOffset) * 0.05) * 15;
+                ctx.lineTo(canvas.width - 40 + wave, y);
+            }
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.fill();
+
+            // Draw Speed Lines
+            ctx.strokeStyle = mode === 'moshe' ? 'rgba(217, 119, 6, 0.2)' : 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 2;
             particles.forEach(p => {
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + p.length); ctx.stroke();
             });
+        }
+
+        function draw() {
+            ctx.save();
+
+            // Apply Screen Shake
+            if (screenShake > 0) {
+                let dx = (Math.random() - 0.5) * screenShake;
+                let dy = (Math.random() - 0.5) * screenShake;
+                ctx.translate(dx, dy);
+                // Flash red overlay on hit
+                ctx.fillStyle = `rgba(239, 68, 68, ${screenShake / 30})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            drawEnvironment();
+
+            // Setup Emoji Rendering
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
 
             // Draw Obstacles
             obstacles.forEach(obs => {
-                if (obs.hit) return; // Don't draw if destroyed
-
-                if (mode === 'moshe') {
-                    // Chariots (Red) and Waves (Cyan)
-                    ctx.fillStyle = obs.type === 2 ? '#ef4444' : '#06b6d4';
-                    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
-                    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-                } else {
-                    // Cannonballs (Dark) and Ice (White)
-                    ctx.fillStyle = obs.type === 2 ? '#334155' : '#f8fafc';
-                    ctx.shadowColor = obs.type === 2 ? '#000' : '#fff'; ctx.shadowBlur = 10;
-                    if (obs.type === 2) {
-                        ctx.beginPath(); ctx.arc(obs.x + obs.w/2, obs.y + obs.h/2, obs.w/2, 0, Math.PI*2); ctx.fill();
-                    } else {
-                        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-                    }
+                if (obs.hit) {
+                    // Draw hit explosion effect instead of sprite
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath(); ctx.arc(obs.x, obs.y, 25, 0, Math.PI*2); ctx.fill();
+                    return;
                 }
-                ctx.shadowBlur = 0; // Reset
+                ctx.font = `${obs.size}px Arial`;
+                // Add a shadow for depth
+                ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+                ctx.fillText(obs.sprite, obs.x, obs.y);
+                ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; // reset
             });
 
             // Draw Player
-            ctx.fillStyle = player.color;
-            ctx.shadowColor = player.color;
-            ctx.shadowBlur = 20;
-            // Draw a cool triangle ship/entity
-            ctx.beginPath();
-            ctx.moveTo(player.x + player.w/2, player.y);
-            ctx.lineTo(player.x + player.w, player.y + player.h);
-            ctx.lineTo(player.x, player.y + player.h);
-            ctx.closePath();
-            ctx.fill();
-            ctx.shadowBlur = 0; // Reset
+            ctx.font = `${player.size}px Arial`;
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.5)'; ctx.shadowBlur = 15;
+            ctx.fillText(player.sprite, player.x, player.y);
+            ctx.shadowBlur = 0;
+
+            ctx.restore();
         }
 
         function gameLoop() {
