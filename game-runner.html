@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Crossing - Two Roads to Freedom</title>
+    <style>
+        body {
+            background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        nav {
+            display: flex; justify-content: center; gap: 1rem; padding: 1rem;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6); position: relative; z-index: 100;
+            border-bottom: 2px solid #0ea5e9;
+        }
+
+        nav a {
+            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.2s;
+        }
+        nav a:hover { background: #0ea5e9; color: #fff; transform: translateY(-2px); }
+
+        main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; position: relative; }
+
+        /* Setup Screen */
+        #setup-ui {
+            background: rgba(0,0,0,0.8); padding: 3rem; border-radius: 20px; text-align: center;
+            border: 2px solid #0ea5e9; box-shadow: 0 0 30px rgba(14, 165, 233, 0.3); z-index: 10;
+        }
+        #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 400px; }
+        
+        .btn-group { display: flex; gap: 1rem; justify-content: center; }
+        .action-btn {
+            border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
+        }
+        .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .btn-moshe { background: #d97706; box-shadow: 0 5px 15px rgba(217, 119, 6, 0.4); }
+        .btn-wash { background: #1d4ed8; box-shadow: 0 5px 15px rgba(29, 78, 216, 0.4); }
+
+        /* Game UI overlays */
+        #game-container { position: relative; display: none; box-shadow: 0 0 40px rgba(0,0,0,1); border-radius: 10px; overflow: hidden; border: 3px solid #334155; }
+        canvas { display: block; background: #000; }
+        
+        .hud {
+            position: absolute; top: 0; left: 0; width: 100%; padding: 15px; box-sizing: border-box;
+            display: flex; justify-content: space-between; align-items: center; z-index: 5;
+        }
+        .hp-bar-bg { width: 150px; height: 15px; background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 10px; overflow: hidden; }
+        .hp-bar-fill { width: 100%; height: 100%; background: #34d399; transition: width 0.2s, background 0.2s; }
+        
+        .progress-text { color: #fff; font-weight: bold; font-size: 1.2rem; text-shadow: 2px 2px 4px #000; }
+
+        /* End Screen */
+        #end-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 20; text-align: center;
+        }
+        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; }
+        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2rem 0; }
+        .btn-restart { background: #10b981; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="game.html">Back to Arcade</a>
+    </nav>
+
+    <main>
+        <!-- Start Menu -->
+        <div id="setup-ui">
+            <h1>The Crossing</h1>
+            <p class="subtitle">Use LEFT and RIGHT arrow keys to dodge obstacles. Reach the other side before your health runs out.</p>
+            <div class="btn-group">
+                <button class="action-btn btn-moshe" onclick="startGame('moshe')">Yam Suph (Moshe)</button>
+                <button class="action-btn btn-wash" onclick="startGame('washington')">The Delaware (Washington)</button>
+            </div>
+        </div>
+
+        <!-- The Game -->
+        <div id="game-container">
+            <div class="hud">
+                <div>
+                    <div style="font-size: 0.8rem; font-weight: bold; color: #fff; margin-bottom: 3px; text-shadow: 1px 1px 2px #000;">HEALTH</div>
+                    <div class="hp-bar-bg"><div id="hp-fill" class="hp-bar-fill"></div></div>
+                </div>
+                <div class="progress-text">DISTANCE: <span id="dist-text">0</span>%</div>
+            </div>
+            
+            <canvas id="gameCanvas" width="500" height="700"></canvas>
+            
+            <div id="end-screen">
+                <h2 id="end-title"></h2>
+                <p id="end-desc"></p>
+                <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game State
+        let state = 'menu'; // menu, playing, over
+        let mode = ''; // moshe, washington
+        
+        let hp = 100;
+        let distance = 0; // 0 to 100
+        let baseSpeed = 5;
+        let lastTime = 0;
+        
+        // Player
+        const player = { x: 250, y: 600, w: 30, h: 40, speed: 7, color: '#fff' };
+        
+        // Input
+        const keys = { ArrowLeft: false, ArrowRight: false };
+        window.addEventListener('keydown', e => { if (keys.hasOwnProperty(e.code)) keys[e.code] = true; });
+        window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.code)) keys[e.code] = false; });
+
+        // Entities
+        let obstacles = [];
+        let particles = []; // Background FX (water/snow)
+
+        function startGame(selectedMode) {
+            mode = selectedMode;
+            state = 'playing';
+            hp = 100; distance = 0; obstacles = []; particles = [];
+            
+            // Set Player visuals based on mode
+            player.color = mode === 'moshe' ? '#fbbf24' : '#60a5fa'; // Gold for Moshe, Blue for Wash
+
+            document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            
+            // Init background particles
+            for(let i=0; i<50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width, 
+                    y: Math.random() * canvas.height,
+                    speed: Math.random() * 2 + 1,
+                    size: Math.random() * 2 + 1
+                });
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+
+        function spawnObstacle() {
+            // Chance increases as distance increases
+            let spawnRate = 0.04 + (distance / 2000); 
+            
+            if (Math.random() < spawnRate) {
+                let isBig = Math.random() < 0.2;
+                let w = isBig ? 60 : 30;
+                let h = isBig ? 60 : 30;
+                let x = Math.random() * (canvas.width - w);
+                let speedMod = (Math.random() * 3) + (distance / 40); // Faster over time
+                
+                let type = 1; // 1 = normal, 2 = dangerous
+                if (Math.random() < 0.3) type = 2;
+
+                obstacles.push({ x: x, y: -h, w: w, h: h, speed: baseSpeed + speedMod, type: type, hit: false });
+            }
+        }
+
+        function updateHUD() {
+            const hpFill = document.getElementById('hp-fill');
+            hpFill.style.width = Math.max(0, hp) + '%';
+            if (hp > 50) hpFill.style.background = '#34d399';
+            else if (hp > 20) hpFill.style.background = '#fbbf24';
+            else hpFill.style.background = '#ef4444';
+            
+            document.getElementById('dist-text').innerText = Math.floor(distance);
+        }
+
+        function triggerDamage() {
+            // Flash canvas red
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function update() {
+            if (state !== 'playing') return;
+
+            // Movement
+            if (keys.ArrowLeft) player.x -= player.speed;
+            if (keys.ArrowRight) player.x += player.speed;
+            
+            // Bounds
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+            // Distance increases automatically
+            distance += 0.05;
+            
+            // Win Condition
+            if (distance >= 100) {
+                distance = 100;
+                endGame(true);
+                return;
+            }
+
+            spawnObstacle();
+
+            // Move Background FX
+            particles.forEach(p => {
+                p.y += p.speed + (baseSpeed * 0.5);
+                if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+            });
+
+            // Move Obstacles & Check Collisions
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                let obs = obstacles[i];
+                obs.y += obs.speed;
+
+                // AABB Collision
+                if (!obs.hit && obs.y + obs.h > player.y && obs.y < player.y + player.h && 
+                    obs.x + obs.w > player.x && obs.x < player.x + player.w) {
+                    
+                    obs.hit = true;
+                    hp -= obs.type === 2 ? 25 : 10; // Heavy damage for type 2
+                    triggerDamage();
+
+                    if (hp <= 0) {
+                        endGame(false);
+                        return;
+                    }
+                }
+
+                // Remove off screen
+                if (obs.y > canvas.height) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            updateHUD();
+        }
+
+        function draw() {
+            // Background
+            ctx.fillStyle = mode === 'moshe' ? '#0f172a' : '#1e293b'; // Dark blue vs Dark gray
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background FX (Water bubbles / Snowflakes)
+            ctx.fillStyle = mode === 'moshe' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(255, 255, 255, 0.4)';
+            particles.forEach(p => {
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+            });
+
+            // Draw Obstacles
+            obstacles.forEach(obs => {
+                if (obs.hit) return; // Don't draw if destroyed
+
+                if (mode === 'moshe') {
+                    // Chariots (Red) and Waves (Cyan)
+                    ctx.fillStyle = obs.type === 2 ? '#ef4444' : '#06b6d4';
+                    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+                    ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+                } else {
+                    // Cannonballs (Dark) and Ice (White)
+                    ctx.fillStyle = obs.type === 2 ? '#334155' : '#f8fafc';
+                    ctx.shadowColor = obs.type === 2 ? '#000' : '#fff'; ctx.shadowBlur = 10;
+                    if (obs.type === 2) {
+                        ctx.beginPath(); ctx.arc(obs.x + obs.w/2, obs.y + obs.h/2, obs.w/2, 0, Math.PI*2); ctx.fill();
+                    } else {
+                        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+                    }
+                }
+                ctx.shadowBlur = 0; // Reset
+            });
+
+            // Draw Player
+            ctx.fillStyle = player.color;
+            ctx.shadowColor = player.color;
+            ctx.shadowBlur = 20;
+            // Draw a cool triangle ship/entity
+            ctx.beginPath();
+            ctx.moveTo(player.x + player.w/2, player.y);
+            ctx.lineTo(player.x + player.w, player.y + player.h);
+            ctx.lineTo(player.x, player.y + player.h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0; // Reset
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            if (state === 'playing') requestAnimationFrame(gameLoop);
+        }
+
+        function endGame(win) {
+            state = 'over';
+            const screen = document.getElementById('end-screen');
+            const title = document.getElementById('end-title');
+            const desc = document.getElementById('end-desc');
+            
+            screen.style.display = 'flex';
+            if (win) {
+                title.innerText = "SURVIVED";
+                title.style.color = "#34d399";
+                desc.innerText = "You successfully navigated the crossing!";
+            } else {
+                title.innerText = "DESTROYED";
+                title.style.color = "#ef4444";
+                desc.innerText = "Your health reached zero. The crossing failed.";
+            }
+        }
+    </script>
+</body>
+</html>
