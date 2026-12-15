@@ -322,6 +322,10 @@
             ctx.beginPath(); ctx.moveTo(0, canvas.height - 80); ctx.lineTo(canvas.width, canvas.height - 80);
             ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)'; ctx.lineWidth = 2; ctx.stroke();
 
+            // Reset brush so emojis are fully opaque
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = 1.0;
+
             // Setup Emoji Rendering
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
