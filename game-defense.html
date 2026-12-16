@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hold the Line - Two Roads to Freedom</title>
+    <title>The Labyrinth - First Person Escape</title>
     <style>
         body {
             background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
@@ -16,7 +16,6 @@
             box-shadow: 0 4px 20px rgba(0,0,0,0.6); position: relative; z-index: 100;
             border-bottom: 2px solid #ef4444;
         }
-
         nav a {
             color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
             background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
@@ -33,34 +32,46 @@
             backdrop-filter: blur(15px);
         }
         #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
-        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 450px; line-height: 1.5; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 600px; line-height: 1.5; margin-left: auto; margin-right: auto; }
         
-        .btn-group { display: flex; gap: 1rem; justify-content: center; }
+        .theme-selector { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+        .theme-btn {
+            background: #1e293b; border: 2px solid #475569; padding: 1.5rem; border-radius: 15px;
+            cursor: pointer; width: 220px; transition: 0.3s; color: #fff; font-weight: bold; font-size: 1.1rem;
+        }
+        .theme-btn:hover { border-color: #ef4444; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(239,68,68,0.3); }
+        .theme-btn.active { border-color: #34d399; background: rgba(52, 211, 153, 0.1); box-shadow: 0 0 20px rgba(52,211,153,0.4); }
+
         .action-btn {
-            border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
+            border: none; padding: 1rem 2.5rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
+            background: linear-gradient(45deg, #dc2626, #f97316); box-shadow: 0 5px 20px rgba(220, 38, 38, 0.5);
         }
         .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
-        .btn-moshe { background: linear-gradient(45deg, #d97706, #f59e0b); box-shadow: 0 5px 20px rgba(217, 119, 6, 0.5); }
-        .btn-wash { background: linear-gradient(45deg, #1d4ed8, #3b82f6); box-shadow: 0 5px 20px rgba(29, 78, 216, 0.5); }
-
+        
         /* Game UI */
         #game-container { 
-            position: relative; display: none; box-shadow: 0 10px 50px rgba(0,0,0,0.8); 
+            position: relative; display: none; box-shadow: 0 20px 60px rgba(0,0,0,1); 
             border-radius: 15px; overflow: hidden; border: 4px solid #334155; 
+            background: #000;
         }
-        canvas { display: block; background: #000; }
-        
+        canvas { display: block; image-rendering: pixelated; }
+
         .hud {
             position: absolute; top: 0; left: 0; width: 100%; padding: 15px 25px; box-sizing: border-box;
-            display: flex; justify-content: space-between; align-items: center; z-index: 5;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            display: flex; justify-content: space-between; align-items: center; z-index: 5; pointer-events: none;
         }
-        .hp-container { display: flex; flex-direction: column; gap: 5px; }
-        .hp-label { font-size: 0.85rem; font-weight: bold; color: #fff; letter-spacing: 2px; text-shadow: 1px 1px 2px #000; }
-        .hp-bar-bg { width: 200px; height: 18px; background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
-        .hp-bar-fill { width: 100%; height: 100%; background: #34d399; transition: width 0.2s, background 0.2s; }
+        #level-indicator { color: #fff; font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 10px #000; }
         
-        .wave-text { color: #fff; font-weight: bold; font-size: 1.4rem; text-shadow: 2px 2px 4px #000; letter-spacing: 1px; color: #f87171; }
+        /* Crosshair */
+        .crosshair {
+            position: absolute; top: 50%; left: 50%; width: 20px; height: 20px;
+            transform: translate(-50%, -50%); pointer-events: none;
+        }
+        .crosshair::before, .crosshair::after {
+            content: ''; position: absolute; background: rgba(255,255,255,0.5);
+        }
+        .crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+        .crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
 
         /* End Screen */
         #end-screen {
@@ -68,16 +79,10 @@
             background: rgba(0,0,0,0.9); display: none; flex-direction: column;
             align-items: center; justify-content: center; z-index: 20; text-align: center;
         }
-        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; }
-        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2.5rem 0; }
-        .btn-restart { background: #ef4444; box-shadow: 0 5px 20px rgba(239, 68, 68, 0.5); }
+        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; color: #34d399; }
+        .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); margin-top: 2rem;}
 
-        /* Wave Announcer */
-        #wave-announcer {
-            position: absolute; top: 40%; left: 0; width: 100%; text-align: center;
-            font-size: 3rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px #ef4444;
-            pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 10; text-transform: uppercase;
-        }
+        .controls-hint { position: absolute; bottom: 15px; left: 0; width: 100%; text-align: center; color: rgba(255,255,255,0.5); font-size: 0.9rem; text-transform: uppercase; pointer-events: none; letter-spacing: 2px;}
 
     </style>
 </head>
@@ -89,32 +94,32 @@
     </nav>
 
     <main>
-        <!-- Start Menu -->
         <div id="setup-ui">
-            <h1>Hold the Line</h1>
-            <p class="subtitle">Arcade Wave Defense. Use <strong>LEFT</strong> and <strong>RIGHT</strong> arrows to move, and smash <strong>SPACEBAR</strong> to fire. Do not let the enemy breach the bottom of the screen.</p>
-            <div class="btn-group">
-                <button class="action-btn btn-moshe" onclick="startGame('moshe')">Defend from Amalek</button>
-                <button class="action-btn btn-wash" onclick="startGame('washington')">Defend Yorktown</button>
+            <h1>The Labyrinth</h1>
+            <p class="subtitle">A true 3D Raycasting Engine. Use <strong>W A S D</strong> or <strong>Arrow Keys</strong> to move. Find the glowing extraction portal to escape.</p>
+            
+            <div class="theme-selector">
+                <button class="theme-btn active" id="btn-exodus" onclick="setTheme('exodus')">
+                    EXODUS<br><br><span style="font-size:0.9rem; color:#94a3b8;">Pharaoh's Crypt</span>
+                </button>
+                <button class="theme-btn" id="btn-rev" onclick="setTheme('revolution')">
+                    REVOLUTION<br><br><span style="font-size:0.9rem; color:#94a3b8;">British Dungeon</span>
+                </button>
             </div>
+
+            <button class="action-btn" onclick="startGame()">Enter the Maze</button>
         </div>
 
-        <!-- The Game -->
         <div id="game-container">
             <div class="hud">
-                <div class="hp-container">
-                    <div class="hp-label">CAMP DEFENSE</div>
-                    <div class="hp-bar-bg"><div id="hp-fill" class="hp-bar-fill"></div></div>
-                </div>
-                <div class="wave-text">WAVE: <span id="wave-text">1</span> / 3</div>
+                <div id="level-indicator">ESCAPE THE MAZE</div>
             </div>
-            
-            <div id="wave-announcer">WAVE 1</div>
-            <canvas id="gameCanvas" width="600" height="700"></canvas>
+            <div class="crosshair"></div>
+            <canvas id="gameCanvas" width="800" height="500"></canvas>
+            <div class="controls-hint">W/S: Move Forward/Back | A/D: Turn Left/Right</div>
             
             <div id="end-screen">
-                <h2 id="end-title"></h2>
-                <p id="end-desc"></p>
+                <h2 id="end-title">FREEDOM ATTAINED</h2>
                 <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
             </div>
         </div>
@@ -124,266 +129,200 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
-        // Game State
-        let state = 'menu'; 
-        let mode = ''; 
-        let campHp = 100;
-        let currentWave = 0;
-        let screenShake = 0;
-        
-        // Entities
-        const player = { x: 300, y: 620, size: 50, speed: 7, sprite: '', projSprite: '', cooldown: 0, maxCooldown: 12 };
-        let enemies = [];
-        let projectiles = [];
-        let particles = []; 
-        
-        // Sprites based on mode
-        let enemySprite = '';
-        let bgColor = '';
+        let currentTheme = 'exodus';
+        let state = 'menu';
 
-        // Input
-        const keys = { ArrowLeft: false, ArrowRight: false, Space: false };
-        window.addEventListener('keydown', e => { 
-            if (keys.hasOwnProperty(e.code)) keys[e.code] = true; 
-            if (e.code === 'Space') e.preventDefault(); // Stop page scrolling
-        });
-        window.addEventListener('keyup', e => { if (keys.hasOwnProperty(e.code)) keys[e.code] = false; });
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.getElementById('btn-exodus').classList.remove('active');
+            document.getElementById('btn-rev').classList.remove('active');
+            document.getElementById(theme === 'exodus' ? 'btn-exodus' : 'btn-rev').classList.add('active');
+        }
 
-        function startGame(selectedMode) {
-            mode = selectedMode;
-            state = 'playing';
-            campHp = 100; currentWave = 0; enemies = []; projectiles = []; particles = []; screenShake = 0;
-            
-            if (mode === 'moshe') {
-                player.sprite = '🧙‍♂️';
-                player.projSprite = '⚡';
-                enemySprite = '🗡️';
-                bgColor = '#2d1b08'; // Dark desert
-            } else {
-                player.sprite = '💣';
-                player.projSprite = '🔴';
-                enemySprite = '💂';
-                bgColor = '#1e293b'; // Dark battlefield
+        const keys = { KeyW: false, KeyS: false, KeyA: false, KeyD: false, ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
+        window.addEventListener('keydown', e => { if(keys.hasOwnProperty(e.code)) keys[e.code] = true; });
+        window.addEventListener('keyup', e => { if(keys.hasOwnProperty(e.code)) keys[e.code] = false; });
+
+        // Raycaster Setup
+        // 0: Empty, 1: Wall, 2: Exit Portal
+        const map = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,2,1],
+            [1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,1],
+            [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1,1],
+            [1,0,1,0,1,1,1,1,1,1,1,0,1,0,0,1],
+            [1,0,1,0,0,0,0,0,0,0,1,0,1,1,0,1],
+            [1,0,1,1,1,1,1,1,1,0,1,0,0,1,0,1],
+            [1,0,0,0,0,0,0,0,1,0,1,1,0,1,0,1],
+            [1,1,1,1,1,1,1,0,1,0,0,0,0,1,0,1],
+            [1,0,0,0,0,0,1,0,1,1,1,1,1,1,0,1],
+            [1,0,1,1,1,0,1,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,1,0,0,0,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        // Player Camera Variables
+        let posX = 1.5, posY = 1.5;  // Start position
+        let dirX = 1, dirY = 0;      // Initial direction vector
+        let planeX = 0, planeY = 0.66; // 2D Raycaster Camera Plane (FOV)
+        
+        let moveSpeed = 0.06;
+        let rotSpeed = 0.04;
+        let pulseTimer = 0;
+
+        const themes = {
+            exodus: {
+                floor: '#451a03', ceiling: '#0f172a',
+                wallBase: [180, 83, 9],    // Bronze / Sandstone
+                exitBase: [250, 204, 21]   // Glowing Gold
+            },
+            revolution: {
+                floor: '#1e293b', ceiling: '#020617',
+                wallBase: [51, 65, 85],    // Slate Brick
+                exitBase: [52, 211, 153]   // Glowing Emerald
             }
+        };
 
+        function startGame() {
             document.getElementById('setup-ui').style.display = 'none';
             document.getElementById('game-container').style.display = 'block';
-            
-            startNextWave();
+            state = 'playing';
             requestAnimationFrame(gameLoop);
         }
 
-        function startNextWave() {
-            currentWave++;
-            if (currentWave > 3) { endGame(true); return; }
-
-            document.getElementById('wave-text').innerText = currentWave;
-            
-            // Announce Wave
-            const announcer = document.getElementById('wave-announcer');
-            announcer.innerText = `WAVE ${currentWave}`;
-            announcer.style.opacity = 1;
-            setTimeout(() => announcer.style.opacity = 0, 1500);
-
-            // Spawn Enemy Grid
-            let rows = 2 + currentWave; // 3 rows, then 4, then 5
-            let cols = 6;
-            let spacingX = 80;
-            let spacingY = 60;
-            let startX = (canvas.width - (cols * spacingX)) / 2 + (spacingX / 2);
-            
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    enemies.push({
-                        x: startX + (c * spacingX),
-                        y: -200 + (r * spacingY),
-                        size: 40,
-                        baseX: startX + (c * spacingX),
-                        speedY: 0.5 + (currentWave * 0.3), // Gets faster each wave
-                        wobble: Math.random() * Math.PI * 2 // Desync their side-to-side march
-                    });
-                }
-            }
-        }
-
-        function spawnExplosion(x, y, color) {
-            for (let i = 0; i < 15; i++) {
-                particles.push({
-                    x: x, y: y,
-                    vx: (Math.random() - 0.5) * 10,
-                    vy: (Math.random() - 0.5) * 10,
-                    life: 1.0,
-                    color: color
-                });
-            }
-        }
-
-        function updateHUD() {
-            const hpFill = document.getElementById('hp-fill');
-            hpFill.style.width = Math.max(0, campHp) + '%';
-            if (campHp > 50) hpFill.style.background = '#34d399';
-            else if (campHp > 20) hpFill.style.background = '#fbbf24';
-            else hpFill.style.background = '#ef4444';
-        }
-
         function update() {
+            pulseTimer += 0.1;
             if (state !== 'playing') return;
 
-            // Player Movement
-            if (keys.ArrowLeft) player.x -= player.speed;
-            if (keys.ArrowRight) player.x += player.speed;
-            if (player.x < 30) player.x = 30;
-            if (player.x > canvas.width - 30) player.x = canvas.width - 30;
+            // Forward/Back Movement
+            let moveStep = 0;
+            if (keys.KeyW || keys.ArrowUp) moveStep = moveSpeed;
+            if (keys.KeyS || keys.ArrowDown) moveStep = -moveSpeed;
 
-            // Shooting
-            if (player.cooldown > 0) player.cooldown--;
-            if (keys.Space && player.cooldown <= 0) {
-                projectiles.push({ x: player.x, y: player.y - 20, speed: 12 });
-                player.cooldown = player.maxCooldown;
+            if (moveStep !== 0) {
+                if (map[Math.floor(posY)][Math.floor(posX + dirX * moveStep * 2)] === 0 || map[Math.floor(posY)][Math.floor(posX + dirX * moveStep * 2)] === 2) 
+                    posX += dirX * moveStep;
+                if (map[Math.floor(posY + dirY * moveStep * 2)][Math.floor(posX)] === 0 || map[Math.floor(posY + dirY * moveStep * 2)][Math.floor(posX)] === 2) 
+                    posY += dirY * moveStep;
             }
 
-            // Move Projectiles
-            for (let i = projectiles.length - 1; i >= 0; i--) {
-                projectiles[i].y -= projectiles[i].speed;
-                if (projectiles[i].y < -50) projectiles.splice(i, 1);
+            // Rotation (Matrix Multiplication)
+            let rotStep = 0;
+            if (keys.KeyA || keys.ArrowLeft) rotStep = -rotSpeed;
+            if (keys.KeyD || keys.ArrowRight) rotStep = rotSpeed;
+
+            if (rotStep !== 0) {
+                let oldDirX = dirX;
+                dirX = dirX * Math.cos(rotStep) - dirY * Math.sin(rotStep);
+                dirY = oldDirX * Math.sin(rotStep) + dirY * Math.cos(rotStep);
+                let oldPlaneX = planeX;
+                planeX = planeX * Math.cos(rotStep) - planeY * Math.sin(rotStep);
+                planeY = oldPlaneX * Math.sin(rotStep) + planeY * Math.cos(rotStep);
             }
 
-            // Move Enemies & Check Collisions
-            let hitBottom = false;
-            for (let i = enemies.length - 1; i >= 0; i--) {
-                let e = enemies[i];
-                e.y += e.speedY;
-                e.wobble += 0.05;
-                e.x = e.baseX + Math.sin(e.wobble) * 20; // Wavy march
-
-                // Did enemy hit the camp line?
-                if (e.y > canvas.height - 50) {
-                    campHp -= 15;
-                    screenShake = 20;
-                    spawnExplosion(e.x, e.y, '#ef4444');
-                    enemies.splice(i, 1);
-                    hitBottom = true;
-                    if (campHp <= 0) { endGame(false); return; }
-                    continue;
-                }
-
-                // Did projectile hit enemy?
-                for (let p = projectiles.length - 1; p >= 0; p--) {
-                    let proj = projectiles[p];
-                    let hitRadius = e.size * 0.6;
-                    let dist = Math.hypot(proj.x - e.x, proj.y - e.y);
-                    
-                    if (dist < hitRadius + 10) {
-                        spawnExplosion(e.x, e.y, mode === 'moshe' ? '#fbbf24' : '#ef4444');
-                        enemies.splice(i, 1);
-                        projectiles.splice(p, 1);
-                        break; // Stop checking this enemy
-                    }
-                }
+            // Check Win Condition
+            if (map[Math.floor(posY)][Math.floor(posX)] === 2) {
+                state = 'won';
+                document.getElementById('end-screen').style.display = 'flex';
             }
-
-            // Update Particles
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx; p.y += p.vy;
-                p.life -= 0.05;
-                if (p.life <= 0) particles.splice(i, 1);
-            }
-
-            // Check Wave Completion
-            if (enemies.length === 0 && !hitBottom) {
-                startNextWave();
-            }
-
-            // Screen Shake decay
-            if (screenShake > 0) screenShake *= 0.9;
-            if (screenShake < 0.5) screenShake = 0;
-
-            updateHUD();
         }
 
         function draw() {
-            ctx.save();
+            let t = themes[currentTheme];
+            const w = canvas.width;
+            const h = canvas.height;
 
-            // Screen Shake
-            if (screenShake > 0) {
-                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-                ctx.fillStyle = `rgba(239, 68, 68, ${screenShake / 40})`;
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // Draw Ceiling and Floor
+            ctx.fillStyle = t.ceiling; ctx.fillRect(0, 0, w, h / 2);
+            ctx.fillStyle = t.floor; ctx.fillRect(0, h / 2, w, h / 2);
+
+            // DDA Raycasting Loop
+            for (let x = 0; x < w; x++) {
+                // Calculate ray position and direction
+                let cameraX = 2 * x / w - 1;
+                let rayDirX = dirX + planeX * cameraX;
+                let rayDirY = dirY + planeY * cameraX;
+
+                // Current grid box
+                let mapX = Math.floor(posX);
+                let mapY = Math.floor(posY);
+
+                // Length of ray from current position to next x or y-side
+                let sideDistX, sideDistY;
+
+                // Length of ray from one x or y-side to next x or y-side
+                let deltaDistX = Math.abs(1 / rayDirX);
+                let deltaDistY = Math.abs(1 / rayDirY);
+                let perpWallDist;
+
+                let stepX, stepY;
+                let hit = 0; // Was there a wall hit?
+                let side; // Was it a NS or a EW wall?
+
+                // Calculate step and initial sideDist
+                if (rayDirX < 0) { stepX = -1; sideDistX = (posX - mapX) * deltaDistX; } 
+                else { stepX = 1; sideDistX = (mapX + 1.0 - posX) * deltaDistX; }
+
+                if (rayDirY < 0) { stepY = -1; sideDistY = (posY - mapY) * deltaDistY; } 
+                else { stepY = 1; sideDistY = (mapY + 1.0 - posY) * deltaDistY; }
+
+                // Perform DDA (Digital Differential Analyzer)
+                while (hit === 0) {
+                    if (sideDistX < sideDistY) {
+                        sideDistX += deltaDistX; mapX += stepX; side = 0;
+                    } else {
+                        sideDistY += deltaDistY; mapY += stepY; side = 1;
+                    }
+                    if (map[mapY][mapX] > 0) hit = map[mapY][mapX];
+                }
+
+                // Calculate distance projected on camera direction (prevents fisheye effect)
+                if (side === 0) perpWallDist = (mapX - posX + (1 - stepX) / 2) / rayDirX;
+                else perpWallDist = (mapY - posY + (1 - stepY) / 2) / rayDirY;
+
+                // Calculate height of line to draw
+                let lineHeight = Math.floor(h / perpWallDist);
+
+                // Calculate lowest and highest pixel to fill in current stripe
+                let drawStart = -lineHeight / 2 + h / 2;
+                if (drawStart < 0) drawStart = 0;
+                let drawEnd = lineHeight / 2 + h / 2;
+                if (drawEnd >= h) drawEnd = h - 1;
+
+                // Texturing & Lighting Math
+                let rgb = hit === 2 ? t.exitBase : t.wallBase;
+                
+                // Add depth fog / shadow based on distance
+                let fog = Math.max(0, 1 - (perpWallDist / 12)); 
+                
+                let r = Math.floor(rgb[0] * fog);
+                let g = Math.floor(rgb[1] * fog);
+                let b = Math.floor(rgb[2] * fog);
+
+                // Make Y-axis walls slightly darker for faux lighting
+                if (side === 1 && hit === 1) { r = Math.floor(r * 0.7); g = Math.floor(g * 0.7); b = Math.floor(b * 0.7); }
+
+                // Pulse effect for the exit portal
+                if (hit === 2) {
+                    let glow = 0.7 + (Math.sin(pulseTimer) * 0.3);
+                    r = Math.min(255, Math.floor(rgb[0] * glow));
+                    g = Math.min(255, Math.floor(rgb[1] * glow));
+                    b = Math.min(255, Math.floor(rgb[2] * glow));
+                }
+
+                ctx.fillStyle = `rgb(${r},${g},${b})`;
+                
+                // Draw the vertical stripe
+                // Optimization: Instead of 1px width, draw wider chunks if we want a retro pixel look, 
+                // but 1px gives a perfectly smooth HD raycaster.
+                ctx.fillRect(x, drawStart, 1, drawEnd - drawStart);
             }
-
-            // Background
-            ctx.fillStyle = bgColor;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Defensive Line (Bottom zone)
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
-            ctx.fillRect(0, canvas.height - 80, canvas.width, 80);
-            ctx.beginPath(); ctx.moveTo(0, canvas.height - 80); ctx.lineTo(canvas.width, canvas.height - 80);
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)'; ctx.lineWidth = 2; ctx.stroke();
-
-            // Reset brush so emojis are fully opaque
-            ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = 1.0;
-
-            // Setup Emoji Rendering
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            // Draw Player
-            ctx.font = `${player.size}px Arial`;
-            ctx.shadowColor = 'rgba(255, 255, 255, 0.5)'; ctx.shadowBlur = 15;
-            ctx.fillText(player.sprite, player.x, player.y);
-            ctx.shadowBlur = 0; // reset
-
-            // Draw Enemies
-            ctx.font = `35px Arial`;
-            enemies.forEach(e => {
-                ctx.fillText(enemySprite, e.x, e.y);
-            });
-
-            // Draw Projectiles
-            ctx.font = `25px Arial`;
-            projectiles.forEach(p => {
-                ctx.shadowColor = mode === 'moshe' ? '#fde047' : '#ef4444'; 
-                ctx.shadowBlur = 15;
-                ctx.fillText(player.projSprite, p.x, p.y);
-                ctx.shadowBlur = 0;
-            });
-
-            // Draw Particles
-            particles.forEach(p => {
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = p.life;
-                ctx.fillRect(p.x, p.y, 6, 6);
-            });
-            ctx.globalAlpha = 1.0;
-
-            ctx.restore();
         }
 
-        function gameLoop() {
-            update();
-            draw();
-            if (state === 'playing') requestAnimationFrame(gameLoop);
-        }
-
-        function endGame(win) {
-            state = 'over';
-            const screen = document.getElementById('end-screen');
-            const title = document.getElementById('end-title');
-            const desc = document.getElementById('end-desc');
-            
-            screen.style.display = 'flex';
-            if (win) {
-                title.innerText = "LINE HELD";
-                title.style.color = "#34d399";
-                desc.innerText = "You survived all 3 waves and defended the camp!";
-            } else {
-                title.innerText = "OVERRUN";
-                title.style.color = "#ef4444";
-                desc.innerText = "The enemy broke through your defenses.";
-            }
+        function gameLoop() { 
+            update(); 
+            draw(); 
+            if (state !== 'menu') requestAnimationFrame(gameLoop); 
         }
     </script>
 </body>
