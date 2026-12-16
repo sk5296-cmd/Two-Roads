@@ -5,108 +5,122 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arcade Hub - Two Roads to Freedom</title>
     <style>
-        /* Base Dark Theme */
+        /* Premium Modern Dark Theme & Radial Gradients */
         body {
             margin: 0; padding: 0; min-height: 100vh;
-            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 50%, #000000 100%);
+            background: radial-gradient(circle at center top, #1e1b4b 0%, #0f172a 40%, #020617 100%);
             color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
             overflow-x: hidden;
         }
 
-        /* Frosted Glass Navigation (The Missing Tabs!) */
+        /* The Original Multi-Page Frosted Glass Navigation */
         nav {
-            display: flex; justify-content: center; gap: 1.5rem; padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(15px);
-            box-shadow: 0 4px 30px rgba(0,0,0,0.8); position: sticky; top: 0; z-index: 100;
-            border-bottom: 2px solid #8b5cf6;
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 1rem 3rem; background: rgba(15, 23, 42, 0.75); 
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.8); 
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
         }
-        nav a {
-            color: #cbd5e1; text-decoration: none; padding: 0.8rem 1.5rem;
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.3s;
-            letter-spacing: 1px;
+        .nav-brand {
+            font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+            background: linear-gradient(to right, #38bdf8, #c084fc);
+            -webkit-background-clip: text; color: transparent;
         }
-        nav a:hover, nav a.active {
-            background: #8b5cf6; color: #fff; transform: translateY(-3px);
-            box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); border-color: transparent;
+        .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .nav-links a {
+            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px; font-weight: 600; text-transform: uppercase; transition: 0.3s;
+            font-size: 0.9rem; letter-spacing: 1px;
         }
-        nav a.active { background: linear-gradient(45deg, #7c3aed, #a855f7); }
-
-        /* Animated Grid Background */
-        .bg-grid {
-            position: fixed; top: 0; left: 0; width: 200vw; height: 200vh;
-            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 40px 40px; z-index: -1;
-            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
-            animation: gridMove 20s linear infinite;
+        .nav-links a:hover {
+            background: rgba(139, 92, 246, 0.2); color: #fff; transform: translateY(-2px);
+            border-color: rgba(139, 92, 246, 0.5); text-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
         }
-        @keyframes gridMove { 100% { transform: perspective(500px) rotateX(60deg) translateY(0px) translateZ(-200px); } }
+        .nav-links a.active {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed); color: #fff;
+            border: none; box-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
+        }
 
         /* Header UI */
         header { text-align: center; padding: 4rem 2rem 2rem; position: relative; }
         h1 {
-            font-size: 4rem; margin: 0; text-transform: uppercase; letter-spacing: 10px;
-            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
-            -webkit-background-clip: text; color: transparent;
-            text-shadow: 0 0 40px rgba(129, 140, 248, 0.4);
+            font-size: 3.5rem; margin: 0; text-transform: uppercase; letter-spacing: 8px;
+            color: #f8fafc; text-shadow: 0 0 30px rgba(124, 58, 237, 0.5);
         }
         .subtitle {
-            font-size: 1.2rem; color: #94a3b8; max-width: 800px; margin: 1.5rem auto 0;
-            line-height: 1.6; letter-spacing: 1px;
+            font-size: 1.1rem; color: #94a3b8; max-width: 800px; margin: 1.5rem auto 0;
+            line-height: 1.6; letter-spacing: 0.5px;
         }
 
         /* The Arcade Grid */
         .arcade-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1px));
-            gap: 2rem; padding: 2rem; max-width: 1400px; margin: 0 auto; justify-content: center;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem; padding: 2rem 4rem 5rem; max-width: 1400px; margin: 0 auto;
         }
 
+        /* Glassmorphism Game Cards */
         .game-card {
-            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px;
-            padding: 2rem; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: flex; flex-direction: column; position: relative; overflow: hidden;
+            background: rgba(255, 255, 255, 0.02); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 15px;
+            padding: 2rem; display: flex; flex-direction: column; position: relative;
+            transition: 0.4s; overflow: hidden;
         }
         .game-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(90deg, transparent, #818cf8, transparent);
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
             opacity: 0; transition: 0.4s;
         }
         .game-card:hover {
-            transform: translateY(-10px);
-            border-color: rgba(129, 140, 248, 0.5);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(129, 140, 248, 0.2);
+            transform: translateY(-10px); background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 40px rgba(139, 92, 246, 0.15);
         }
         .game-card:hover::before { opacity: 1; }
 
-        .game-number { font-size: 0.9rem; font-weight: bold; color: #38bdf8; letter-spacing: 3px; margin-bottom: 0.5rem; }
-        .game-title { font-size: 1.8rem; margin: 0 0 1rem 0; color: #fff; text-transform: uppercase; }
+        .game-number { font-size: 0.85rem; font-weight: 800; color: #38bdf8; letter-spacing: 3px; margin-bottom: 0.5rem; }
+        .game-title { font-size: 1.8rem; margin: 0 0 1rem 0; color: #f8fafc; text-transform: uppercase; }
         .game-lore { font-size: 0.95rem; color: #cbd5e1; line-height: 1.6; flex-grow: 1; margin-bottom: 2rem; }
         
+        /* Glowing Launch Buttons with UI Screen-Shake */
         .play-btn {
-            display: inline-block; text-align: center; text-decoration: none;
-            background: linear-gradient(45deg, #4f46e5, #7c3aed);
-            color: #fff; font-weight: bold; padding: 1rem; border-radius: 10px;
-            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
-            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center; text-decoration: none; padding: 1rem; border-radius: 8px;
+            background: linear-gradient(45deg, #1e1b4b, #312e81);
+            border: 1px solid #4f46e5; color: #fff; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.2s;
         }
-        .play-btn:hover { background: linear-gradient(45deg, #6366f1, #8b5cf6); box-shadow: 0 0 20px rgba(124, 58, 237, 0.6); transform: scale(1.05); }
+        .play-btn:hover {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.6);
+            animation: buttonShake 0.3s ease-in-out;
+        }
 
+        @keyframes buttonShake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-3px) rotate(-1deg); }
+            50% { transform: translateX(3px) rotate(1deg); }
+            75% { transform: translateX(-3px) rotate(-1deg); }
+            100% { transform: translateX(0); }
+        }
     </style>
 </head>
 <body>
 
-    <div class="bg-grid"></div>
-
-    <!-- Restored Navigation Tabs -->
+    <!-- Restored Main Project Navigation -->
     <nav>
-        <a href="index.html">Main Project Home</a>
-        <a href="game.html" class="active">The Arcade Hub</a>
+        <div class="nav-brand">Two Roads to Freedom</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="exodus.html">Yetzias Mitzrayim</a>
+            <a href="revolution.html">1776</a>
+            <a href="game.html" class="active">Arcade Hub</a>
+            <a href="sources.html">Bibliography</a>
+        </div>
     </nav>
 
     <header>
-        <h1>Two Roads to Freedom</h1>
+        <h1>Interactive Simulations</h1>
         <p class="subtitle">A digital interactive study comparing the miraculous Exodus of <i>Yetzias Mitzrayim</i> under Moshe Rabbeinu, and the strategic endurance of the American Revolution of 1776 under George Washington. Select a simulation below to begin.</p>
     </header>
 
