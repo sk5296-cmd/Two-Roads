@@ -27,7 +27,7 @@
 
         /* The Visual Novel Container */
         #vn-container {
-            width: 100%; max-width: 1000px; height: 600px; 
+            width: 100%; max-width: 1000px; height: 650px; 
             display: flex; flex-direction: column; position: relative;
             border-radius: 15px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
             border: 2px solid rgba(255,255,255,0.1);
@@ -37,9 +37,10 @@
         #scene-view {
             flex-grow: 1; position: relative; transition: background 1s ease;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
+            overflow: hidden;
         }
 
-        /* Thematic CSS Backgrounds */
+        /* Thematic Backgrounds */
         .scene-yam-suph { background: linear-gradient(to bottom, #020617 0%, #0369a1 100%); }
         .scene-yam-suph::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 50%; background: linear-gradient(to top, #0284c7, transparent); opacity: 0.5; }
         
@@ -49,36 +50,60 @@
         .scene-calf { background: radial-gradient(circle at center, #f59e0b 0%, #451a03 60%, #000 100%); }
         .scene-newburgh { background: radial-gradient(circle at center, #78350f 0%, #1e1b4b 100%); }
 
+        /* ========================================= */
+        /* CHARACTER SPRITE STAGE                    */
+        /* ========================================= */
+        #character-stage {
+            position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            width: 350px; height: 400px; pointer-events: none; z-index: 2;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .sprite-hidden { opacity: 0; transform: translate(-50%, 20px) !important; }
+        .sprite-active { opacity: 1; transform: translate(-50%, 0) !important; }
+
+        /* Breathing Animation for the Characters */
+        @keyframes breathe {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.02) translateY(-2px); }
+        }
+        #character-stage svg { animation: breathe 3s ease-in-out infinite; transform-origin: bottom center; filter: drop-shadow(0 -10px 20px rgba(0,0,0,0.8)); }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
         /* Choices Overlay */
         #choices-container {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); display: none; flex-direction: column;
+            background: rgba(0,0,0,0.8); display: none; flex-direction: column;
             justify-content: center; align-items: center; gap: 1rem; padding: 2rem; box-sizing: border-box;
-            backdrop-filter: blur(5px); z-index: 10;
+            backdrop-filter: blur(8px); z-index: 10;
         }
 
         .choice-btn {
             background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.3);
             color: #fff; padding: 1.2rem 2rem; font-size: 1.1rem; border-radius: 10px; cursor: pointer;
-            transition: 0.3s; width: 100%; max-width: 600px; text-align: left; line-height: 1.4;
+            transition: 0.3s; width: 100%; max-width: 700px; text-align: left; line-height: 1.4;
         }
         .choice-btn:hover { transform: translateX(10px); background: #1e293b; border-color: #eab308; box-shadow: 0 5px 15px rgba(234, 179, 8, 0.3); }
 
         /* RPG Dialogue Box (Bottom Half) */
         #dialogue-box {
-            height: 200px; background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(0, 0, 0, 1));
-            border-top: 2px solid #eab308; padding: 2rem; position: relative; cursor: pointer;
+            height: 220px; background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(0, 0, 0, 1));
+            border-top: 2px solid #eab308; padding: 2.5rem; position: relative; cursor: pointer;
             box-sizing: border-box; z-index: 5;
         }
         
         /* Speaker Name Tag */
         #speaker-name {
-            position: absolute; top: -20px; left: 20px; background: #eab308; color: #000;
-            padding: 5px 20px; font-weight: 900; font-size: 1.2rem; text-transform: uppercase;
+            position: absolute; top: -20px; left: 30px; background: #eab308; color: #000;
+            padding: 5px 25px; font-weight: 900; font-size: 1.2rem; text-transform: uppercase;
             letter-spacing: 2px; border-radius: 5px; box-shadow: 0 5px 10px rgba(0,0,0,0.5);
         }
 
-        #dialogue-text { font-size: 1.3rem; line-height: 1.6; color: #f8fafc; }
+        #dialogue-text { font-size: 1.4rem; line-height: 1.6; color: #f8fafc; }
         
         #click-indicator {
             position: absolute; bottom: 15px; right: 20px; color: #eab308; font-size: 0.9rem;
@@ -111,12 +136,16 @@
             
             <!-- Visual Scene Area -->
             <div id="scene-view" class="scene-yam-suph">
+                
+                <!-- NEW: Dynamic Character Stage -->
+                <div id="character-stage" class="sprite-hidden"></div>
+
                 <div id="choices-container"></div>
             </div>
 
             <!-- Interactive Dialogue Box -->
             <div id="dialogue-box" onclick="advanceDialogue()">
-                <div id="speaker-name">Speaker</div>
+                <div id="speaker-name" id="speaker-ui">Speaker</div>
                 <div id="dialogue-text"></div>
                 <div id="click-indicator">Click to continue ▼</div>
             </div>
@@ -132,6 +161,34 @@
     </div>
 
     <script>
+        // Pure SVG Code for Characters (No images to download!)
+        const characterAssets = {
+            elder: `
+                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                    <path d="M50 15 A 12 12 0 0 0 38 27 A 12 12 0 0 0 50 39 A 12 12 0 0 0 62 27 A 12 12 0 0 0 50 15 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
+                    <path d="M38 33 Q 50 60 62 33 Q 50 45 38 33 Z" fill="#020617" stroke="#eab308" stroke-width="1.5"/>
+                    <path d="M38 42 Q 15 70 5 120 L 95 120 Q 85 70 62 42 Q 50 50 38 42 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
+                    <path d="M85 30 L 85 120" stroke="#eab308" stroke-width="3"/> <!-- Wooden Staff -->
+                </svg>
+            `,
+            colonial: `
+                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                    <!-- Tricorne Hat -->
+                    <path d="M15 32 Q 50 8 85 32 L 72 40 L 28 40 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+                    <!-- Head -->
+                    <circle cx="50" cy="45" r="11" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+                    <!-- Shoulders / Coat -->
+                    <path d="M39 55 L 15 80 L 5 120 L 95 120 L 85 80 L 61 55 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+                    <path d="M50 55 L 50 120" stroke="#38bdf8" stroke-width="2"/> <!-- Coat Lapel -->
+                </svg>
+            `,
+            divine: `
+                <div style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
+                    <div style="width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #fde047 0%, transparent 70%); box-shadow: 0 0 100px #eab308; animation: pulseGlow 3s infinite;"></div>
+                </div>
+            `
+        };
+
         const scenarios = [
             {
                 sceneClass: 'scene-yam-suph',
@@ -189,8 +246,10 @@
         let isTyping = false;
         let typeInterval;
         let fullText = "";
+        let activeSpeaker = "";
         
         const sceneView = document.getElementById('scene-view');
+        const characterStage = document.getElementById('character-stage');
         const speakerName = document.getElementById('speaker-name');
         const dialogueText = document.getElementById('dialogue-text');
         const choicesContainer = document.getElementById('choices-container');
@@ -206,19 +265,46 @@
             let s = scenarios[currentScenario];
             sceneView.className = s.sceneClass;
             choicesContainer.style.display = 'none';
+            characterStage.className = 'sprite-hidden';
             currentDialogueLine = 0;
+            activeSpeaker = "";
             
-            showDialogueLine();
+            setTimeout(() => { showDialogueLine(); }, 300);
         }
 
         function showDialogueLine() {
             let s = scenarios[currentScenario];
             let line = s.dialogue[currentDialogueLine];
             
-            speakerName.innerText = line.speaker;
-            speakerName.style.background = line.speaker === 'System' ? '#ef4444' : '#eab308';
-            speakerName.style.color = line.speaker === 'System' ? '#fff' : '#000';
+            // UI Color logic
+            let themeColor = '#eab308'; // Default Gold for Moshe's timeline
+            if (line.speaker === 'General Putnam' || line.speaker === 'Aide-de-Camp') themeColor = '#38bdf8'; // Blue for Washington's timeline
+            if (line.speaker === 'System') themeColor = '#ef4444'; // Red for system
             
+            speakerName.innerText = line.speaker;
+            speakerName.style.background = themeColor;
+            speakerName.style.color = (line.speaker === 'System') ? '#fff' : '#000';
+            document.getElementById('dialogue-box').style.borderTopColor = themeColor;
+            
+            // Handle Sprites (Only update if the speaker changes so we don't restart the breathing animation)
+            if (activeSpeaker !== line.speaker) {
+                activeSpeaker = line.speaker;
+                
+                if (line.speaker === 'Elders of Israel') {
+                    characterStage.innerHTML = characterAssets.elder;
+                    characterStage.className = 'sprite-active';
+                } else if (line.speaker === 'General Putnam' || line.speaker === 'Aide-de-Camp') {
+                    characterStage.innerHTML = characterAssets.colonial;
+                    characterStage.className = 'sprite-active';
+                } else if (line.speaker === 'Hashem') {
+                    characterStage.innerHTML = characterAssets.divine;
+                    characterStage.className = 'sprite-active';
+                } else {
+                    characterStage.className = 'sprite-hidden'; // System has no sprite
+                }
+            }
+
+            // Typewriter effect
             fullText = line.text;
             dialogueText.innerHTML = '';
             clickIndicator.style.display = 'none';
@@ -244,7 +330,7 @@
             // If it's the last line of dialogue, show choices instead of click indicator
             if (currentDialogueLine === scenarios[currentScenario].dialogue.length - 1) {
                 clickIndicator.style.display = 'none';
-                setTimeout(showChoices, 500); // slight delay for dramatic effect
+                setTimeout(showChoices, 500); 
             } else {
                 clickIndicator.style.display = 'block';
             }
