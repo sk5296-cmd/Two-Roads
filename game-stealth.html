@@ -33,12 +33,12 @@
             backdrop-filter: blur(15px);
         }
         #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
-        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 500px; line-height: 1.5; margin-left: auto; margin-right: auto; }
+        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 600px; line-height: 1.5; margin-left: auto; margin-right: auto; }
         
         .theme-selector { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
         .theme-btn {
             background: #1e293b; border: 2px solid #475569; padding: 1.5rem; border-radius: 15px;
-            cursor: pointer; width: 200px; transition: 0.3s; color: #fff; font-weight: bold; font-size: 1.1rem;
+            cursor: pointer; width: 220px; transition: 0.3s; color: #fff; font-weight: bold; font-size: 1.1rem;
         }
         .theme-btn:hover { border-color: #8b5cf6; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(139,92,246,0.3); }
         .theme-btn.active { border-color: #34d399; background: rgba(52, 211, 153, 0.1); box-shadow: 0 0 20px rgba(52,211,153,0.4); }
@@ -48,6 +48,8 @@
             background: linear-gradient(45deg, #7c3aed, #a855f7); box-shadow: 0 5px 20px rgba(124, 58, 237, 0.5);
         }
         .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        
+        .controls-hint { background: rgba(239, 68, 68, 0.1); padding: 10px; border-radius: 10px; border: 1px solid #ef4444; color: #fca5a5; display: inline-block; margin-bottom: 20px; font-weight: bold;}
 
         /* Game UI */
         #game-container { 
@@ -85,14 +87,15 @@
     <main>
         <div id="setup-ui">
             <h1>Midnight Escape</h1>
-            <p class="subtitle">Stay in the shadows. Dodge the guard patrols. If their lantern or torch light hits you, the alarm sounds.</p>
+            <p class="subtitle">Dodge the guard patrols. If their light hits you, the alarm sounds.</p>
+            <div class="controls-hint">Hold SHIFT to SPRINT. Sprinting makes noise—if guards hear you, you're dead.</div>
             
             <div class="theme-selector">
                 <button class="theme-btn active" id="btn-exodus" onclick="setTheme('exodus')">
-                    EXODUS<br><br><span style="font-size:0.9rem; color:#94a3b8;">Escape Goshen</span>
+                    EXODUS<br><br><span style="font-size:0.9rem; color:#94a3b8;">The Goshen Ruins</span>
                 </button>
                 <button class="theme-btn" id="btn-rev" onclick="setTheme('revolution')">
-                    REVOLUTION<br><br><span style="font-size:0.9rem; color:#94a3b8;">Escape Boston</span>
+                    REVOLUTION<br><br><span style="font-size:0.9rem; color:#94a3b8;">The Boston Docks</span>
                 </button>
             </div>
 
@@ -122,7 +125,7 @@
         let state = 'menu';
         let currentLevel = 0;
         let screenShake = 0;
-        let pulseTimer = 0; // For flickering lights
+        let pulseTimer = 0; 
 
         function setTheme(theme) {
             currentTheme = theme;
@@ -131,96 +134,135 @@
             document.getElementById(theme === 'exodus' ? 'btn-exodus' : 'btn-rev').classList.add('active');
         }
 
-        // Key states
-        const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
-        window.addEventListener('keydown', e => { if(keys.hasOwnProperty(e.code)) { keys[e.code] = true; e.preventDefault(); } });
-        window.addEventListener('keyup', e => { if(keys.hasOwnProperty(e.code)) keys[e.code] = false; });
+        // Key states including Shift
+        const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, Shift: false };
+        window.addEventListener('keydown', e => { 
+            if(keys.hasOwnProperty(e.code)) { keys[e.code] = true; e.preventDefault(); } 
+            if(e.key === 'Shift') keys.Shift = true;
+        });
+        window.addEventListener('keyup', e => { 
+            if(keys.hasOwnProperty(e.code)) keys[e.code] = false; 
+            if(e.key === 'Shift') keys.Shift = false;
+        });
 
         // Physics constants
         const PLAYER_RADIUS = 12;
-        const PLAYER_SPEED = 3.5;
+        const WALK_SPEED = 2.0;
+        const SPRINT_SPEED = 4.5;
+        const NOISE_RADIUS = 130;
         
         let player = { x: 0, y: 0, vx: 0, vy: 0, angle: 0 };
+        let isSprinting = false;
         let walls = [];
         let guards = [];
         let exitZone = { x: 0, y: 0, w: 60, h: 60 };
 
-        // Level Design
-        const levels = [
-            // Level 1: The Rotating Sentry
+        // --- EXODUS LEVELS (Maze-like ruins, tight corners) ---
+        const levelsExodus = [
+            // Level 1: The Slave Quarters
             {
-                start: { x: 50, y: 300 },
-                exit: { x: 700, y: 270, w: 60, h: 60 },
-                walls: [
-                    {x: 200, y: 0, w: 40, h: 250},
-                    {x: 200, y: 350, w: 40, h: 250},
-                    {x: 550, y: 150, w: 40, h: 300}
-                ],
-                guards: [
-                    { type: 'spin', x: 400, y: 300, angle: 0, spinSpeed: 0.02, range: 250, fov: Math.PI / 2.5 }
-                ]
-            },
-            // Level 2: The Patrol Gap
-            {
-                start: { x: 50, y: 500 },
+                name: "The Slave Quarters",
+                start: { x: 50, y: 550 },
                 exit: { x: 700, y: 50, w: 60, h: 60 },
                 walls: [
-                    {x: 150, y: 150, w: 500, h: 40},
-                    {x: 150, y: 400, w: 500, h: 40}
+                    {x: 120, y: 150, w: 40, h: 450},
+                    {x: 300, y: 0, w: 40, h: 450},
+                    {x: 480, y: 150, w: 40, h: 450}
                 ],
                 guards: [
-                    { type: 'patrol', x: 200, y: 275, angle: Math.PI/2, speed: 2, range: 200, fov: Math.PI/2.5, 
-                      path: [{x: 200, y: 275}, {x: 600, y: 275}], targetIdx: 1 }
+                    { type: 'spin', x: 210, y: 300, angle: 0, spinSpeed: 0.02, range: 200, fov: Math.PI/2 },
+                    { type: 'spin', x: 390, y: 300, angle: Math.PI, spinSpeed: -0.02, range: 200, fov: Math.PI/2 },
+                    { type: 'spin', x: 570, y: 300, angle: 0, spinSpeed: 0.02, range: 200, fov: Math.PI/2 }
                 ]
             },
-            // Level 3: Corridor of Sight
+            // Level 2: The Supply Lines (Requires Sprinting)
             {
-                start: { x: 50, y: 50 },
-                exit: { x: 50, y: 500, w: 60, h: 60 },
+                name: "The Supply Lines",
+                start: { x: 50, y: 300 },
+                exit: { x: 700, y: 300, w: 60, h: 60 },
                 walls: [
-                    {x: 120, y: 0, w: 40, h: 450},
-                    {x: 280, y: 150, w: 40, h: 450},
-                    {x: 440, y: 0, w: 40, h: 450},
-                    {x: 600, y: 150, w: 40, h: 450}
+                    {x: 200, y: 0, w: 100, h: 200}, {x: 200, y: 400, w: 100, h: 200},
+                    {x: 450, y: 0, w: 100, h: 200}, {x: 450, y: 400, w: 100, h: 200}
                 ],
                 guards: [
-                    { type: 'spin', x: 200, y: 50, angle: Math.PI/2, spinSpeed: 0.015, range: 300, fov: Math.PI/3 },
-                    { type: 'spin', x: 360, y: 550, angle: -Math.PI/2, spinSpeed: -0.015, range: 300, fov: Math.PI/3 },
-                    { type: 'spin', x: 520, y: 50, angle: Math.PI/2, spinSpeed: 0.015, range: 300, fov: Math.PI/3 },
-                    { type: 'spin', x: 680, y: 550, angle: -Math.PI/2, spinSpeed: -0.015, range: 300, fov: Math.PI/3 }
+                    { type: 'patrol', x: 375, y: 50, angle: Math.PI/2, speed: 3.5, range: 250, fov: Math.PI/2, path: [{x:375, y:50}, {x:375, y:550}], targetIdx: 1 },
+                    { type: 'patrol', x: 625, y: 550, angle: -Math.PI/2, speed: 3.5, range: 250, fov: Math.PI/2, path: [{x:625, y:550}, {x:625, y:50}], targetIdx: 1 }
+                ]
+            },
+            // Level 3: Pharaoh's Gate
+            {
+                name: "Pharaoh's Gate",
+                start: { x: 400, y: 550 },
+                exit: { x: 400, y: 20, w: 60, h: 60 },
+                walls: [
+                    {x: 100, y: 150, w: 250, h: 40}, {x: 450, y: 150, w: 250, h: 40},
+                    {x: 100, y: 400, w: 250, h: 40}, {x: 450, y: 400, w: 250, h: 40}
+                ],
+                guards: [
+                    { type: 'spin', x: 400, y: 275, angle: 0, spinSpeed: 0.03, range: 350, fov: Math.PI/2.5 },
+                    { type: 'patrol', x: 150, y: 275, angle: 0, speed: 2, range: 200, fov: Math.PI/2, path: [{x:150, y:275}, {x:300, y:275}], targetIdx: 1 },
+                    { type: 'patrol', x: 650, y: 275, angle: Math.PI, speed: 2, range: 200, fov: Math.PI/2, path: [{x:650, y:275}, {x:500, y:275}], targetIdx: 1 }
                 ]
             }
         ];
 
-        // --- Thematic Styling Engine --- //
+        // --- REVOLUTION LEVELS (Open docks, heavily guarded crates) ---
+        const levelsRevolution = [
+            // Level 1: The Harbor Crates
+            {
+                name: "The Harbor Crates",
+                start: { x: 50, y: 550 },
+                exit: { x: 700, y: 50, w: 60, h: 60 },
+                walls: [
+                    {x: 150, y: 400, w: 100, h: 100}, {x: 350, y: 250, w: 100, h: 100},
+                    {x: 550, y: 100, w: 100, h: 100}, {x: 150, y: 100, w: 100, h: 100}
+                ],
+                guards: [
+                    { type: 'patrol', x: 200, y: 350, angle: -Math.PI/2, speed: 1.5, range: 200, fov: Math.PI/2.5, path: [{x:200, y:350}, {x:200, y:150}, {x:400, y:150}, {x:400, y:350}], targetIdx: 1 },
+                    { type: 'patrol', x: 600, y: 250, angle: Math.PI/2, speed: 1.5, range: 200, fov: Math.PI/2.5, path: [{x:600, y:250}, {x:600, y:450}, {x:400, y:450}, {x:400, y:250}], targetIdx: 1 }
+                ]
+            },
+            // Level 2: The Powder Magazine (Circle the structure)
+            {
+                name: "The Powder Magazine",
+                start: { x: 400, y: 550 },
+                exit: { x: 400, y: 20, w: 60, h: 60 },
+                walls: [
+                    {x: 250, y: 200, w: 300, h: 200} // Massive center building
+                ],
+                guards: [
+                    { type: 'patrol', x: 150, y: 500, angle: -Math.PI/2, speed: 2.5, range: 250, fov: Math.PI/2, path: [{x:150, y:500}, {x:150, y:100}], targetIdx: 1 },
+                    { type: 'patrol', x: 650, y: 100, angle: Math.PI/2, speed: 2.5, range: 250, fov: Math.PI/2, path: [{x:650, y:100}, {x:650, y:500}], targetIdx: 1 },
+                    { type: 'spin', x: 400, y: 150, angle: -Math.PI/2, spinSpeed: 0.04, range: 200, fov: Math.PI/2 }
+                ]
+            },
+            // Level 3: Midnight Checkpoint
+            {
+                name: "Midnight Checkpoint",
+                start: { x: 50, y: 300 },
+                exit: { x: 720, y: 300, w: 60, h: 60 },
+                walls: [
+                    {x: 250, y: 0, w: 40, h: 250}, {x: 250, y: 350, w: 40, h: 250},
+                    {x: 500, y: 0, w: 40, h: 250}, {x: 500, y: 350, w: 40, h: 250}
+                ],
+                guards: [
+                    { type: 'spin', x: 270, y: 300, angle: 0, spinSpeed: 0.05, range: 300, fov: Math.PI/3 }, // Fast spinners
+                    { type: 'spin', x: 520, y: 300, angle: Math.PI, spinSpeed: 0.05, range: 300, fov: Math.PI/3 },
+                    { type: 'patrol', x: 385, y: 50, angle: Math.PI/2, speed: 4, range: 150, fov: Math.PI/2, path: [{x:385, y:50}, {x:385, y:550}], targetIdx: 1 } // Super fast patrol
+                ]
+            }
+        ];
+
         const themes = {
             exodus: {
-                floor: '#a16207', // Dark sand
-                gridLine: 'rgba(253, 230, 138, 0.1)',
-                wallBase: '#b45309', // Sandstone
-                wallEdge: '#d97706',
-                exitLight: 'rgba(250, 204, 21, 0.3)',
-                playerCloak: '#d97706', // Tan Israelite scout cloak
-                playerSkin: '#fcd34d',
-                guardCoat: '#fef08a', // Egyptian Gold/White
-                guardSkin: '#fcd34d',
-                weapon: '#fbbf24', // Gold spear
-                lightBeam: 'rgba(253, 186, 116, 0.3)', // Torch light
-                hudName: "GOSHEN BORDER"
+                floor: '#a16207', gridLine: 'rgba(253, 230, 138, 0.1)', wallBase: '#b45309', wallEdge: '#d97706',
+                exitLight: 'rgba(250, 204, 21, 0.3)', playerCloak: '#d97706', playerSkin: '#fcd34d',
+                guardCoat: '#fef08a', guardSkin: '#fcd34d', weapon: '#fbbf24', lightBeam: 'rgba(253, 186, 116, 0.3)'
             },
             revolution: {
-                floor: '#1e293b', // Dark cobblestone
-                gridLine: 'rgba(255, 255, 255, 0.05)',
-                wallBase: '#3f3f46', // Grey/Wood crate
-                wallEdge: '#71717a',
-                exitLight: 'rgba(52, 211, 153, 0.2)',
-                playerCloak: '#2563eb', // Continental Blue
-                playerSkin: '#fca5a5',
-                guardCoat: '#ef4444', // British Redcoat
-                guardSkin: '#fca5a5',
-                weapon: '#78716c', // Musket barrel
-                lightBeam: 'rgba(252, 211, 77, 0.25)', // Lantern light
-                hudName: "BOSTON HARBOR"
+                floor: '#1e293b', gridLine: 'rgba(255, 255, 255, 0.05)', wallBase: '#3f3f46', wallEdge: '#71717a',
+                exitLight: 'rgba(52, 211, 153, 0.2)', playerCloak: '#2563eb', playerSkin: '#fca5a5',
+                guardCoat: '#ef4444', guardSkin: '#fca5a5', weapon: '#78716c', lightBeam: 'rgba(252, 211, 77, 0.25)'
             }
         };
 
@@ -234,10 +276,12 @@
 
         function loadLevel(idx) {
             currentLevel = idx;
-            document.getElementById('level-indicator').innerText = `LEVEL ${idx + 1}`;
-            document.getElementById('theme-indicator').innerText = themes[currentTheme].hudName;
+            let themeLevels = currentTheme === 'exodus' ? levelsExodus : levelsRevolution;
+            let lvl = themeLevels[idx];
             
-            let lvl = levels[idx];
+            document.getElementById('level-indicator').innerText = `LEVEL ${idx + 1}`;
+            document.getElementById('theme-indicator').innerText = lvl.name;
+            
             player.x = lvl.start.x; player.y = lvl.start.y;
             player.vx = 0; player.vy = 0; player.angle = 0;
             
@@ -249,10 +293,7 @@
         function triggerDeath() {
             state = 'dead';
             screenShake = 20;
-            setTimeout(() => {
-                state = 'playing';
-                loadLevel(currentLevel); 
-            }, 1000);
+            setTimeout(() => { state = 'playing'; loadLevel(currentLevel); }, 1000);
         }
 
         function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
@@ -260,39 +301,29 @@
         function resolveWallCollision(p, w) {
             let closestX = clamp(p.x, w.x, w.x + w.w);
             let closestY = clamp(p.y, w.y, w.y + w.h);
-            let dx = p.x - closestX;
-            let dy = p.y - closestY;
+            let dx = p.x - closestX; let dy = p.y - closestY;
             let distance = Math.sqrt(dx * dx + dy * dy);
 
             if (distance < PLAYER_RADIUS) {
                 let overlap = PLAYER_RADIUS - distance;
-                if (distance === 0) { 
-                    p.y -= overlap; 
-                } else {
-                    p.x += (dx / distance) * overlap;
-                    p.y += (dy / distance) * overlap;
-                }
+                if (distance === 0) { p.y -= overlap; } 
+                else { p.x += (dx / distance) * overlap; p.y += (dy / distance) * overlap; }
             }
         }
 
         function lineIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
             let dist = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
             let steps = dist / 10; 
-            let dx = (x2 - x1) / steps;
-            let dy = (y2 - y1) / steps;
-            
+            let dx = (x2 - x1) / steps; let dy = (y2 - y1) / steps;
             for(let i=0; i<=steps; i++) {
-                let px = x1 + dx * i;
-                let py = y1 + dy * i;
-                if (px >= rx && px <= rx + rw && py >= ry && py <= ry + rh) {
-                    return true;
-                }
+                let px = x1 + dx * i; let py = y1 + dy * i;
+                if (px >= rx && px <= rx + rw && py >= ry && py <= ry + rh) return true;
             }
             return false;
         }
 
         function update() {
-            pulseTimer += 0.1; // Progress flickering
+            pulseTimer += 0.1; 
 
             if (state !== 'playing') {
                 if (screenShake > 0) screenShake *= 0.8;
@@ -300,49 +331,57 @@
                 return;
             }
 
+            // Apply Sprint Speed
+            let speed = keys.Shift ? SPRINT_SPEED : WALK_SPEED;
+            
             player.vx = 0; player.vy = 0;
-            if (keys.ArrowUp) player.vy = -PLAYER_SPEED;
-            if (keys.ArrowDown) player.vy = PLAYER_SPEED;
-            if (keys.ArrowLeft) player.vx = -PLAYER_SPEED;
-            if (keys.ArrowRight) player.vx = PLAYER_SPEED;
+            if (keys.ArrowUp) player.vy = -speed;
+            if (keys.ArrowDown) player.vy = speed;
+            if (keys.ArrowLeft) player.vx = -speed;
+            if (keys.ArrowRight) player.vx = speed;
 
-            // Normalize diagonal speed and update player facing angle
+            // Normalize and determine sprint state
+            isSprinting = false;
             if (player.vx !== 0 || player.vy !== 0) {
                 let len = Math.sqrt(player.vx*player.vx + player.vy*player.vy);
-                player.vx = (player.vx / len) * PLAYER_SPEED;
-                player.vy = (player.vy / len) * PLAYER_SPEED;
+                player.vx = (player.vx / len) * speed;
+                player.vy = (player.vy / len) * speed;
                 player.angle = Math.atan2(player.vy, player.vx);
+                if (keys.Shift) isSprinting = true; // Actively moving and holding shift
             }
 
-            player.x += player.vx;
-            player.y += player.vy;
-
+            player.x += player.vx; player.y += player.vy;
             player.x = clamp(player.x, PLAYER_RADIUS, canvas.width - PLAYER_RADIUS);
             player.y = clamp(player.y, PLAYER_RADIUS, canvas.height - PLAYER_RADIUS);
-
             walls.forEach(w => resolveWallCollision(player, w));
 
+            // Guard Logic (Sight & Sound)
             for (let g of guards) {
                 if (g.type === 'spin') {
                     g.angle += g.spinSpeed;
                 } else if (g.type === 'patrol') {
                     let target = g.path[g.targetIdx];
-                    let dx = target.x - g.x;
-                    let dy = target.y - g.y;
+                    let dx = target.x - g.x; let dy = target.y - g.y;
                     let dist = Math.sqrt(dx*dx + dy*dy);
                     
                     if (dist < 2) {
                         g.targetIdx = (g.targetIdx + 1) % g.path.length;
                     } else {
-                        g.x += (dx/dist) * g.speed;
-                        g.y += (dy/dist) * g.speed;
+                        g.x += (dx/dist) * g.speed; g.y += (dy/dist) * g.speed;
                         g.angle = Math.atan2(dy, dx);
                     }
                 }
 
-                // Vision Cone Collision
-                let pdx = player.x - g.x;
-                let pdy = player.y - g.y;
+                // 1. Check Sound (If sprinting, guard hears you in radius)
+                if (isSprinting) {
+                    let sDist = Math.sqrt((player.x - g.x)**2 + (player.y - g.y)**2);
+                    if (sDist < NOISE_RADIUS) {
+                        triggerDeath(); // Busted by noise!
+                    }
+                }
+
+                // 2. Check Vision
+                let pdx = player.x - g.x; let pdy = player.y - g.y;
                 let pDist = Math.sqrt(pdx*pdx + pdy*pdy);
 
                 if (pDist < g.range + PLAYER_RADIUS) {
@@ -352,12 +391,9 @@
                     if (angleDiff < g.fov / 2) {
                         let blocked = false;
                         for (let w of walls) {
-                            if (lineIntersectsRect(g.x, g.y, player.x, player.y, w.x, w.y, w.w, w.h)) {
-                                blocked = true;
-                                break;
-                            }
+                            if (lineIntersectsRect(g.x, g.y, player.x, player.y, w.x, w.y, w.w, w.h)) { blocked = true; break; }
                         }
-                        if (!blocked) triggerDeath();
+                        if (!blocked) triggerDeath(); // Busted by sight!
                     }
                 }
             }
@@ -365,11 +401,11 @@
             if (player.x > exitZone.x && player.x < exitZone.x + exitZone.w &&
                 player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
                 
-                if (currentLevel + 1 < levels.length) {
+                let themeLevels = currentTheme === 'exodus' ? levelsExodus : levelsRevolution;
+                if (currentLevel + 1 < themeLevels.length) {
                     loadLevel(currentLevel + 1);
                 } else {
-                    state = 'won';
-                    document.getElementById('end-screen').style.display = 'flex';
+                    state = 'won'; document.getElementById('end-screen').style.display = 'flex';
                 }
             }
 
@@ -377,41 +413,25 @@
             if (screenShake < 0.5) screenShake = 0;
         }
 
-        // --- DRAWING FUNCTIONS --- //
-        
         function drawTopDownCharacter(ctx, x, y, angle, coatColor, skinColor, hasWeapon, t) {
             ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(angle);
+            ctx.translate(x, y); ctx.rotate(angle);
             
-            // Shoulders/Coat
-            ctx.fillStyle = coatColor;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI*2);
-            ctx.fill();
+            ctx.fillStyle = coatColor; ctx.beginPath();
+            ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI*2); ctx.fill();
 
-            // Head
-            ctx.fillStyle = skinColor;
-            ctx.beginPath();
-            ctx.arc(4, 0, 8, 0, Math.PI*2);
-            ctx.fill();
+            ctx.fillStyle = skinColor; ctx.beginPath();
+            ctx.arc(4, 0, 8, 0, Math.PI*2); ctx.fill();
             
-            // Detail (Hat/Headdress band)
-            ctx.fillStyle = '#000';
-            ctx.globalAlpha = 0.3;
-            ctx.fillRect(-2, -6, 4, 12);
-            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = '#000'; ctx.globalAlpha = 0.3;
+            ctx.fillRect(-2, -6, 4, 12); ctx.globalAlpha = 1.0;
 
-            // Weapon (Musket or Spear)
             if (hasWeapon) {
-                ctx.fillStyle = t.weapon;
-                ctx.fillRect(5, 8, 25, 3); // Weapon barrel
+                ctx.fillStyle = t.weapon; ctx.fillRect(5, 8, 25, 3);
                 if (currentTheme === 'revolution') {
-                    ctx.fillStyle = '#cbd5e1'; // Bayonet
-                    ctx.fillRect(30, 8, 10, 2);
+                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(30, 8, 10, 2);
                 }
             }
-            
             ctx.restore();
         }
 
@@ -419,99 +439,68 @@
             let t = themes[currentTheme];
             ctx.save();
             
-            if (screenShake > 0) {
-                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-            }
+            if (screenShake > 0) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
 
-            // Floor
-            ctx.fillStyle = t.floor;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // Floor Texture (Grid)
-            ctx.strokeStyle = t.gridLine;
-            ctx.lineWidth = 1;
+            ctx.fillStyle = t.floor; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = t.gridLine; ctx.lineWidth = 1;
             for(let i=0; i<800; i+=40) { ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,600); ctx.stroke(); }
             for(let i=0; i<600; i+=40) { ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(800,i); ctx.stroke(); }
 
-            // Exit Zone
             let exitFlicker = 0.8 + (Math.sin(pulseTimer * 2) * 0.2);
-            ctx.globalAlpha = exitFlicker;
-            ctx.fillStyle = t.exitLight;
+            ctx.globalAlpha = exitFlicker; ctx.fillStyle = t.exitLight;
             ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-            ctx.globalAlpha = 1.0;
-            ctx.fillStyle = '#fff';
-            ctx.font = '12px Arial';
-            ctx.textAlign = 'center';
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
+            ctx.globalAlpha = 1.0; ctx.fillStyle = '#fff'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
             ctx.fillText('ESCAPE', exitZone.x + exitZone.w/2, exitZone.y + exitZone.h/2 + 4);
 
-            // Walls (Thematic textured boxes)
             walls.forEach(w => {
-                ctx.fillStyle = t.wallBase;
-                ctx.fillRect(w.x, w.y, w.w, w.h);
-                ctx.strokeStyle = t.wallEdge;
-                ctx.lineWidth = 4;
-                ctx.strokeRect(w.x, w.y, w.w, w.h);
+                ctx.fillStyle = t.wallBase; ctx.fillRect(w.x, w.y, w.w, w.h);
+                ctx.strokeStyle = t.wallEdge; ctx.lineWidth = 4; ctx.strokeRect(w.x, w.y, w.w, w.h);
                 
-                // Add texture lines
-                ctx.lineWidth = 2;
-                ctx.beginPath();
+                ctx.lineWidth = 2; ctx.beginPath();
                 if (currentTheme === 'revolution') {
-                    // Wooden crate X pattern
                     ctx.moveTo(w.x, w.y); ctx.lineTo(w.x + w.w, w.y + w.h);
                     ctx.moveTo(w.x + w.w, w.y); ctx.lineTo(w.x, w.y + w.h);
                 } else {
-                    // Sandstone blocks pattern
-                    for(let iy=w.y+20; iy<w.y+w.h; iy+=20) {
-                        ctx.moveTo(w.x, iy); ctx.lineTo(w.x+w.w, iy);
-                    }
+                    for(let iy=w.y+20; iy<w.y+w.h; iy+=20) { ctx.moveTo(w.x, iy); ctx.lineTo(w.x+w.w, iy); }
                 }
                 ctx.stroke();
             });
 
-            // Vision Cones (Dynamic Lighting effect)
-            let flicker = 0.9 + (Math.sin(pulseTimer * 5) * 0.1); // Fast torch flicker
-            guards.forEach(g => {
+            // Draw Noise Radius if sprinting
+            if (isSprinting && (state !== 'dead' || screenShake < 15)) {
+                let pulseRing = 1.0 + (Math.sin(pulseTimer * 10) * 0.1); // Fast throb
                 ctx.beginPath();
-                ctx.moveTo(g.x, g.y);
-                ctx.arc(g.x, g.y, g.range, g.angle - g.fov/2, g.angle + g.fov/2);
-                ctx.closePath();
-                
-                let grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.range);
-                grad.addColorStop(0, t.lightBeam);
-                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = grad;
-                ctx.globalAlpha = flicker;
+                ctx.arc(player.x, player.y, NOISE_RADIUS * pulseRing, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.1)';
                 ctx.fill();
-                ctx.globalAlpha = 1.0;
-            });
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
 
-            // Draw Guards
+            let flicker = 0.9 + (Math.sin(pulseTimer * 5) * 0.1); 
             guards.forEach(g => {
-                drawTopDownCharacter(ctx, g.x, g.y, g.angle, t.guardCoat, t.guardSkin, true, t);
+                ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.arc(g.x, g.y, g.range, g.angle - g.fov/2, g.angle + g.fov/2); ctx.closePath();
+                let grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.range);
+                grad.addColorStop(0, t.lightBeam); grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = grad; ctx.globalAlpha = flicker; ctx.fill(); ctx.globalAlpha = 1.0;
             });
 
-            // Draw Player
+            guards.forEach(g => drawTopDownCharacter(ctx, g.x, g.y, g.angle, t.guardCoat, t.guardSkin, true, t));
+
             if (state !== 'dead' || screenShake < 15) {
                 drawTopDownCharacter(ctx, player.x, player.y, player.angle, t.playerCloak, t.playerSkin, false, t);
             }
 
-            // Death overlay
             if (state === 'dead') {
-                ctx.fillStyle = 'rgba(220, 38, 38, 0.5)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(220, 38, 38, 0.5)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
 
             ctx.restore();
         }
 
-        function gameLoop() {
-            update();
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
+        function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
     </script>
 </body>
 </html>
