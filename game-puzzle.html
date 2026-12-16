@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Echoes of History - Two Roads to Freedom</title>
+    <title>Echoes of History - Puzzle</title>
     <style>
         body {
             background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
@@ -13,480 +13,317 @@
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 1rem;
             background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.6); position: relative; z-index: 100;
-            border-bottom: 2px solid #8b5cf6;
+            border-bottom: 2px solid #38bdf8; position: relative; z-index: 10;
         }
-
         nav a {
             color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
             background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.2s;
         }
-        nav a:hover { background: #8b5cf6; color: #fff; transform: translateY(-2px); }
+        nav a:hover { background: #38bdf8; color: #000; }
 
-        main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; position: relative; }
+        main { flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
 
-        /* Setup Screen */
-        #setup-ui {
-            background: rgba(0,0,0,0.85); padding: 3rem; border-radius: 20px; text-align: center;
-            border: 2px solid #8b5cf6; box-shadow: 0 0 40px rgba(139, 92, 246, 0.4); z-index: 10;
-            backdrop-filter: blur(15px);
-        }
-        #setup-ui h1 { color: #fff; font-size: 3rem; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 5px; }
-        .subtitle { color: #94a3b8; margin-bottom: 2rem; font-size: 1.1rem; max-width: 500px; line-height: 1.5; margin-left: auto; margin-right: auto; }
-        
-        .action-btn {
-            border: none; padding: 1rem 2.5rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; transition: 0.2s; color: #fff;
-            background: linear-gradient(45deg, #7c3aed, #a855f7); box-shadow: 0 5px 20px rgba(124, 58, 237, 0.5);
-        }
-        .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .header-ui { text-align: center; margin-bottom: 1rem; }
+        .header-ui h1 { margin: 0; font-size: 2.5rem; text-transform: uppercase; letter-spacing: 5px; color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        .header-ui p { color: #94a3b8; font-weight: bold; margin-top: 5px; }
 
-        /* Game UI */
-        #game-container { 
-            position: relative; display: none; box-shadow: 0 10px 50px rgba(0,0,0,0.8); 
-            border-radius: 15px; overflow: hidden; border: 4px solid #334155; 
-            background: #000;
-        }
-        canvas { display: block; }
-        
-        .hud {
-            position: absolute; top: 0; left: 0; width: 100%; padding: 10px 25px; box-sizing: border-box;
-            display: flex; justify-content: space-between; align-items: center; z-index: 5;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent); pointer-events: none;
-        }
-        .hud-text { font-weight: bold; color: #fff; font-size: 1.1rem; text-shadow: 2px 2px 4px #000; letter-spacing: 1px; }
-        #level-indicator { color: #a78bfa; font-size: 1.5rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 0 15px #8b5cf6; }
-
-        /* Divider Line */
-        .divider {
-            position: absolute; top: 0; left: 50%; width: 4px; height: 100%;
-            background: #8b5cf6; box-shadow: 0 0 15px #8b5cf6; transform: translateX(-50%); z-index: 4;
+        .game-wrapper {
+            display: flex; gap: 20px; background: rgba(0,0,0,0.5); padding: 20px;
+            border-radius: 20px; border: 2px solid #334155; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
         }
 
-        /* Banner Overlay */
-        #level-banner {
-            position: absolute; top: 40%; left: 0; width: 100%; text-align: center;
-            font-size: 3rem; font-weight: bold; color: #fff; text-shadow: 0 0 20px #a78bfa;
-            pointer-events: none; opacity: 0; transition: opacity 0.5s; z-index: 10; text-transform: uppercase;
+        .board-container { text-align: center; position: relative; }
+        .board-title { 
+            font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .title-exodus { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
+        .title-rev { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.5); }
+
+        canvas {
+            background: rgba(15, 23, 42, 0.8); border-radius: 10px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
         }
 
-        /* End Screen */
-        #end-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        /* Overlays */
+        #victory-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.9); display: none; flex-direction: column;
-            align-items: center; justify-content: center; z-index: 20; text-align: center;
+            align-items: center; justify-content: center; z-index: 100;
         }
-        #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; color: #34d399; }
-        #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2.5rem 0; }
-        .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); }
-
+        #victory-screen h2 { font-size: 4rem; color: #34d399; margin: 0; text-transform: uppercase; text-shadow: 0 0 30px #34d399; }
+        .next-btn {
+            margin-top: 2rem; background: #38bdf8; border: none; padding: 1rem 3rem;
+            font-size: 1.5rem; font-weight: bold; border-radius: 30px; cursor: pointer; color: #000;
+        }
+        
+        .controls-hint { color: #64748b; margin-top: 1rem; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
     </style>
 </head>
 <body>
 
     <nav>
         <a href="index.html">Home</a>
-        <a href="game.html">Back to Arcade</a>
     </nav>
 
     <main>
-        <div id="setup-ui">
+        <div class="header-ui">
             <h1>Echoes of History</h1>
-            <p class="subtitle">Control Moshe (Left) and Washington (Right) simultaneously using the <strong>Arrow Keys</strong>.<br><br>Use walls to stall one leader while moving the other. Grab Keys (🗝️) to open Gates (🚧). Avoid Traps (🌊/🧊). Both must reach the Golden Doors at the exact same time.</p>
-            <button class="action-btn" onclick="startGame()">Enter the Timelines</button>
+            <p id="level-display">LEVEL 1 // SYNCHRONIZE PATHS</p>
         </div>
 
-        <div id="game-container">
-            <div class="hud">
-                <div class="hud-text" style="color: #fbbf24;">YAM SUPH</div>
-                <div id="level-indicator">LEVEL 1 / 5</div>
-                <div class="hud-text" style="color: #60a5fa;">DELAWARE</div>
+        <div class="game-wrapper">
+            <div class="board-container">
+                <div class="board-title title-exodus">Exodus (Goshen)</div>
+                <canvas id="canvasExodus" width="350" height="350"></canvas>
             </div>
-            
-            <div id="level-banner">LEVEL 1</div>
-            <div class="divider"></div>
-            
-            <canvas id="gameCanvas" width="800" height="400"></canvas>
-            
-            <div id="end-screen">
-                <h2 id="end-title">HISTORY ALIGNED</h2>
-                <p id="end-desc">You synchronized the timelines and cleared all 5 puzzles!</p>
-                <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
+            <div class="board-container">
+                <div class="board-title title-rev">Revolution (Boston)</div>
+                <canvas id="canvasRev" width="350" height="350"></canvas>
             </div>
         </div>
+        
+        <div class="controls-hint">Arrow Keys move both characters simultaneously. Both must reach the extraction point to advance.</div>
     </main>
 
+    <div id="victory-screen">
+        <h2 id="victory-text">SYNC ESTABLISHED</h2>
+        <button class="next-btn" onclick="nextLevel()">Next Level</button>
+    </div>
+
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        let state = 'menu';
-        let currentLevel = 0;
-        let isMoving = false; 
-        let screenShake = 0;
-
+        const ctxExodus = document.getElementById('canvasExodus').getContext('2d');
+        const ctxRev = document.getElementById('canvasRev').getContext('2d');
         const TILE_SIZE = 50;
-        const GRID_SIZE = 8; 
-        
-        // Dynamic map instances
-        let activeMap1 = [];
-        let activeMap2 = [];
-        let particles = [];
 
-        // 0=Floor, 1=Wall, 2=Trap, 3=Exit, 4=Key, 5=Gate
-        const levelData = [
-            // Level 1: Intro to Stalling
+        // Level Design: 7x7 Grids. 
+        // 0 = Empty, 1 = Wall, 2 = Goal, 3 = Start
+        const levels = [
+            // Level 1: Basic Introduction
             {
-                name: "The Alignment",
-                moshe: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,0,0,1,3,1],
-                    [1,0,1,1,0,1,0,1],
-                    [1,0,0,1,0,0,0,1],
-                    [1,0,0,0,0,1,1,1],
-                    [1,1,1,1,0,0,0,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,1,1,1,1,1,1,1]
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,0,0,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ],
-                wash: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,1,0,0,3,1],
-                    [1,1,0,1,0,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,1,1,1,0,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,0,0,1,0,1],
-                    [1,1,1,1,1,1,1,1]
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,0,0,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 2: The Gatekeeper
+            // Level 2: The Obstacle Offset
             {
-                name: "The Gatekeeper",
-                moshe: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,1,0,0,0,1],
-                    [1,0,0,1,0,1,0,1],
-                    [1,1,5,1,0,1,0,1], 
-                    [1,0,0,0,0,1,0,1],
-                    [1,0,1,1,1,1,0,1],
-                    [1,0,0,0,0,0,3,1], 
-                    [1,1,1,1,1,1,1,1]
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,1,0,2,1],
+                    [1,1,0,1,0,1,1],
+                    [1,1,0,0,0,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ],
-                wash: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,1,1,1,4,1], 
-                    [1,0,1,0,0,0,0,1],
-                    [1,0,1,0,1,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,1,1,1,3,1], 
-                    [1,1,1,1,1,1,1,1]
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,0,0,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 3: The Minefield
+            // Level 3: Dual Dead Ends
             {
-                name: "The Minefield",
-                moshe: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,1,0,0,3,1],
-                    [1,0,2,1,0,1,0,1],
-                    [1,0,0,0,0,2,0,1],
-                    [1,0,1,1,0,0,0,1],
-                    [1,0,0,1,1,1,0,1],
-                    [1,1,0,0,0,0,0,1],
-                    [1,1,1,1,1,1,1,1]
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,0,1,1,1],
+                    [1,1,1,0,1,1,1],
+                    [1,1,1,0,0,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ],
-                wash: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,1,0,0,3,1],
-                    [1,1,0,1,0,2,0,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,1,1,1,0,1],
-                    [1,0,2,0,0,1,0,1],
-                    [1,1,0,1,0,0,0,1],
-                    [1,1,1,1,1,1,1,1]
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,0,0,2,1],
+                    [1,1,1,0,1,1,1],
+                    [1,3,0,0,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 4: Mutual Assistance
+            // Level 4: The Alignment Fix. 
+            // Exodus path is straight. Rev path has a jutting wall. 
+            // You must push Rev against the wall to let Exodus walk forward and align them to the goals.
             {
-                name: "Mutual Assistance",
-                moshe: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,0,1,1,1,1,1,1],
-                    [1,0,0,0,0,0,5,1], 
-                    [1,1,1,1,1,1,0,1],
-                    [1,0,0,0,0,0,4,1], 
-                    [1,1,1,1,1,1,3,1],
-                    [1,1,1,1,1,1,1,1]
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,0,0,0,1],
+                    [1,1,1,1,1,0,1],
+                    [1,1,1,1,1,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ],
-                wash: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,1,0,0,0,4,1], 
-                    [1,0,1,0,1,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,1,1,1,1,1,0,1],
-                    [1,0,0,0,0,0,5,1], 
-                    [1,1,1,1,1,1,3,1],
-                    [1,1,1,1,1,1,1,1]
-                ]
-            },
-            // Level 5: The Perfect Sync (NEW - 100% Mathematically Flawless)
-            {
-                name: "The Perfect Sync",
-                moshe: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,0,0,0,0,0,1],
-                    [1,1,1,1,1,1,0,1],
-                    [1,0,2,0,0,0,0,1], // Trap
-                    [1,0,1,1,1,1,1,1],
-                    [1,0,0,0,0,0,3,1], // Exit
-                    [1,1,1,1,1,1,1,1],
-                    [1,1,1,1,1,1,1,1]
-                ],
-                wash: [
-                    [1,1,1,1,1,1,1,1],
-                    [1,0,1,0,0,0,0,1],
-                    [1,0,1,0,1,1,0,1],
-                    [1,0,1,0,1,1,0,1],
-                    [1,0,1,0,1,2,0,1], // Trap
-                    [1,0,0,0,1,1,3,1], // Exit
-                    [1,1,1,1,1,1,1,1],
-                    [1,1,1,1,1,1,1,1]
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,3,0,1,0,0,1],
+                    [1,1,0,0,0,0,1],
+                    [1,1,1,1,1,2,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1],
+                    [1,1,1,1,1,1,1]
                 ]
             }
         ];
 
-        let p1 = { gridX: 1, gridY: 1, x: 50, y: 50, sprite: '🧙‍♂️' };
-        let p2 = { gridX: 1, gridY: 1, x: 50, y: 50, sprite: '🦅' };
+        let currentLevel = 0;
+        let p1 = { x: 0, y: 0 }; // Exodus player
+        let p2 = { x: 0, y: 0 }; // Rev player
+        let map1 = [];
+        let map2 = [];
+        let isMoving = false;
 
-        window.addEventListener('keydown', e => {
-            if (state !== 'playing' || isMoving) return;
-            let dx = 0, dy = 0;
-            if (e.code === 'ArrowUp') dy = -1;
-            else if (e.code === 'ArrowDown') dy = 1;
-            else if (e.code === 'ArrowLeft') dx = -1;
-            else if (e.code === 'ArrowRight') dx = 1;
-
-            if (dx !== 0 || dy !== 0) attemptMove(dx, dy);
+        function loadLevel(idx) {
+            if (idx >= levels.length) {
+                document.getElementById('victory-text').innerText = "ALL SYNCS COMPLETE";
+                document.querySelector('.next-btn').style.display = 'none';
+                document.getElementById('victory-screen').style.display = 'flex';
+                return;
+            }
             
-            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
-                e.preventDefault(); 
+            document.getElementById('level-display').innerText = `LEVEL ${idx + 1} // ALIGN THE PATHS`;
+            
+            // Deep copy maps
+            map1 = JSON.parse(JSON.stringify(levels[idx].exodus));
+            map2 = JSON.parse(JSON.stringify(levels[idx].rev));
+
+            // Find starts
+            for(let y=0; y<7; y++) {
+                for(let x=0; x<7; x++) {
+                    if (map1[y][x] === 3) { p1 = {x, y}; map1[y][x] = 0; }
+                    if (map2[y][x] === 3) { p2 = {x, y}; map2[y][x] = 0; }
+                }
+            }
+            draw();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (isMoving) return;
+            let dx = 0, dy = 0;
+            if (e.key === 'ArrowUp') dy = -1;
+            if (e.key === 'ArrowDown') dy = 1;
+            if (e.key === 'ArrowLeft') dx = -1;
+            if (e.key === 'ArrowRight') dx = 1;
+
+            if (dx !== 0 || dy !== 0) {
+                movePlayers(dx, dy);
             }
         });
 
-        function startGame() {
-            document.getElementById('setup-ui').style.display = 'none';
-            document.getElementById('game-container').style.display = 'block';
-            loadLevel(0);
-            state = 'playing';
-            requestAnimationFrame(gameLoop);
+        function movePlayers(dx, dy) {
+            // Check collisions independently
+            let canMove1 = map1[p1.y + dy][p1.x + dx] !== 1;
+            let canMove2 = map2[p2.y + dy][p2.x + dx] !== 1;
+
+            // This is the core mechanic: if one hits a wall, the other can still move.
+            // This allows the player to "desync" their positions to solve puzzles.
+            if (canMove1) { p1.x += dx; p1.y += dy; }
+            if (canMove2) { p2.x += dx; p2.y += dy; }
+
+            draw();
+            checkWin();
         }
 
-        function loadLevel(levelIndex) {
-            currentLevel = levelIndex;
-            // Deep copy maps so keys/doors reset
-            activeMap1 = JSON.parse(JSON.stringify(levelData[currentLevel].moshe));
-            activeMap2 = JSON.parse(JSON.stringify(levelData[currentLevel].wash));
-            
-            p1.gridX = 1; p1.gridY = 1; p1.x = p1.gridX * TILE_SIZE; p1.y = p1.gridY * TILE_SIZE;
-            p2.gridX = 1; p2.gridY = 1; p2.x = p2.gridX * TILE_SIZE; p2.y = p2.gridY * TILE_SIZE;
-            
-            particles = [];
-            document.getElementById('level-indicator').innerText = `LEVEL ${currentLevel + 1} / 5`;
-            
-            // Show Banner
-            const banner = document.getElementById('level-banner');
-            banner.innerText = levelData[currentLevel].name;
-            banner.style.opacity = 1;
-            setTimeout(() => banner.style.opacity = 0, 2000);
-        }
-
-        function spawnParticles(x, y, color, count) {
-            for(let i=0; i<count; i++) {
-                particles.push({
-                    x: x, y: y,
-                    vx: (Math.random() - 0.5) * 15, vy: (Math.random() - 0.5) * 15,
-                    life: 1.0, color: color
-                });
-            }
-        }
-
-        function attemptMove(dx, dy) {
-            let nextP1X = p1.gridX + dx; let nextP1Y = p1.gridY + dy;
-            let nextP2X = p2.gridX + dx; let nextP2Y = p2.gridY + dy;
-            let moved = false;
-
-            // 1 (Wall) and 5 (Gate) are solid
-            let tile1 = activeMap1[nextP1Y][nextP1X];
-            if (tile1 !== 1 && tile1 !== 5) {
-                p1.gridX = nextP1X; p1.gridY = nextP1Y; moved = true;
-            }
-            
-            let tile2 = activeMap2[nextP2Y][nextP2X];
-            if (tile2 !== 1 && tile2 !== 5) {
-                p2.gridX = nextP2X; p2.gridY = nextP2Y; moved = true;
-            }
-
-            if (moved) isMoving = true;
-        }
-
-        function triggerUnlock() {
-            screenShake = 15;
-            for(let r=0; r<GRID_SIZE; r++){
-                for(let c=0; c<GRID_SIZE; c++){
-                    if (activeMap1[r][c] === 4 || activeMap1[r][c] === 5) {
-                        spawnParticles((c * TILE_SIZE) + 25, (r * TILE_SIZE) + 25, '#fbbf24', 20);
-                        activeMap1[r][c] = 0;
-                    }
-                    if (activeMap2[r][c] === 4 || activeMap2[r][c] === 5) {
-                        spawnParticles(400 + (c * TILE_SIZE) + 25, (r * TILE_SIZE) + 25, '#fbbf24', 20);
-                        activeMap2[r][c] = 0;
-                    }
-                }
-            }
-        }
-
-        function triggerDeath() {
-            screenShake = 30;
-            state = 'restarting'; 
-            spawnParticles(p1.x + 25, p1.y + 25, '#ef4444', 30);
-            spawnParticles(400 + p2.x + 25, p2.y + 25, '#ef4444', 30);
-            setTimeout(() => { state = 'playing'; loadLevel(currentLevel); }, 800);
-        }
-
-        function update() {
-            if (state !== 'playing' && state !== 'restarting') return;
-
-            let targetP1X = p1.gridX * TILE_SIZE; let targetP1Y = p1.gridY * TILE_SIZE;
-            let targetP2X = p2.gridX * TILE_SIZE; let targetP2Y = p2.gridY * TILE_SIZE;
-
-            p1.x += (targetP1X - p1.x) * 0.3; p1.y += (targetP1Y - p1.y) * 0.3;
-            p2.x += (targetP2X - p2.x) * 0.3; p2.y += (targetP2Y - p2.y) * 0.3;
-
-            if (isMoving && Math.abs(p1.x - targetP1X) < 1 && Math.abs(p2.x - targetP2X) < 1 &&
-                Math.abs(p1.y - targetP1Y) < 1 && Math.abs(p2.y - targetP2Y) < 1) {
-                
-                p1.x = targetP1X; p1.y = targetP1Y;
-                p2.x = targetP2X; p2.y = targetP2Y;
-                isMoving = false; 
-
-                checkTileEffects();
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx; p.y += p.vy;
-                p.life -= 0.05;
-                if (p.life <= 0) particles.splice(i, 1);
-            }
-
-            if (screenShake > 0) screenShake *= 0.8;
-            if (screenShake < 0.5) screenShake = 0;
-        }
-
-        function checkTileEffects() {
-            let t1 = activeMap1[p1.gridY][p1.gridX];
-            let t2 = activeMap2[p2.gridY][p2.gridX];
-
-            if (t1 === 2 || t2 === 2) { triggerDeath(); return; }
-
-            if (t1 === 4 || t2 === 4) { triggerUnlock(); }
-
-            if (t1 === 3 && t2 === 3) {
-                screenShake = 10;
-                spawnParticles(p1.x + 25, p1.y + 25, '#34d399', 40);
-                spawnParticles(400 + p2.x + 25, p2.y + 25, '#34d399', 40);
-                
-                state = 'restarting'; 
+        function checkWin() {
+            if (map1[p1.y][p1.x] === 2 && map2[p2.y][p2.x] === 2) {
+                isMoving = true;
                 setTimeout(() => {
-                    if (currentLevel + 1 < levelData.length) {
-                        state = 'playing'; loadLevel(currentLevel + 1);
-                    } else {
-                        state = 'over';
-                        document.getElementById('end-screen').style.display = 'flex';
-                    }
-                }, 1000);
+                    document.getElementById('victory-screen').style.display = 'flex';
+                }, 300);
             }
         }
 
-        function drawGrid(mapData, theme, playerObj) {
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    let tile = mapData[r][c];
-                    let x = c * TILE_SIZE; let y = r * TILE_SIZE;
+        function nextLevel() {
+            document.getElementById('victory-screen').style.display = 'none';
+            isMoving = false;
+            currentLevel++;
+            loadLevel(currentLevel);
+        }
 
-                    ctx.fillStyle = theme === 'moshe' ? '#291b0c' : '#1e293b';
-                    if ((r + c) % 2 === 0) ctx.fillStyle = theme === 'moshe' ? '#332313' : '#273447';
-                    ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+        function drawBoard(ctx, map, p, colorWall, colorPlayer, colorGoal) {
+            ctx.clearRect(0, 0, 350, 350);
+            
+            // Draw Grid lines (Holographic effect)
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            for(let i=0; i<350; i+=TILE_SIZE) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 350); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(350, i); ctx.stroke();
+            }
 
-                    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 1.0;
-                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    let cX = x + TILE_SIZE / 2; let cY = y + TILE_SIZE / 2;
-
-                    ctx.font = '28px Arial';
-                    if (tile === 1) ctx.fillText(theme === 'moshe' ? '🧱' : '🌲', cX, cY);
-                    else if (tile === 2) ctx.fillText(theme === 'moshe' ? '🌊' : '🧊', cX, cY);
-                    else if (tile === 4) ctx.fillText('🗝️', cX, cY);
-                    else if (tile === 5) {
-                        ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
-                        ctx.fillText('🚧', cX, cY); ctx.shadowBlur = 0;
-                    }
-                    else if (tile === 3) {
-                        ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 15;
-                        ctx.fillText('🚪', cX, cY); ctx.shadowBlur = 0;
+            for(let y=0; y<7; y++) {
+                for(let x=0; x<7; x++) {
+                    let tile = map[y][x];
+                    if (tile === 1) {
+                        // Wall
+                        ctx.fillStyle = colorWall;
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = colorWall;
+                        ctx.fillRect(x * TILE_SIZE + 2, y * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+                        ctx.shadowBlur = 0;
+                    } else if (tile === 2) {
+                        // Goal
+                        ctx.strokeStyle = colorGoal;
+                        ctx.lineWidth = 3;
+                        ctx.shadowBlur = 15;
+                        ctx.shadowColor = colorGoal;
+                        ctx.strokeRect(x * TILE_SIZE + 10, y * TILE_SIZE + 10, TILE_SIZE - 20, TILE_SIZE - 20);
+                        ctx.fillStyle = colorGoal;
+                        ctx.globalAlpha = 0.2;
+                        ctx.fillRect(x * TILE_SIZE + 10, y * TILE_SIZE + 10, TILE_SIZE - 20, TILE_SIZE - 20);
+                        ctx.globalAlpha = 1.0;
+                        ctx.shadowBlur = 0;
                     }
                 }
             }
 
-            if (state !== 'restarting' || screenShake < 15) { 
-                ctx.font = '32px Arial';
-                ctx.shadowColor = 'rgba(255,255,255,0.5)'; ctx.shadowBlur = 10;
-                ctx.fillText(playerObj.sprite, playerObj.x + TILE_SIZE/2, playerObj.y + TILE_SIZE/2);
-                ctx.shadowBlur = 0;
-            }
+            // Draw Player
+            ctx.fillStyle = colorPlayer;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = colorPlayer;
+            ctx.beginPath();
+            ctx.arc(p.x * TILE_SIZE + TILE_SIZE/2, p.y * TILE_SIZE + TILE_SIZE/2, TILE_SIZE/3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Player Core
+            ctx.fillStyle = '#fff';
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.arc(p.x * TILE_SIZE + TILE_SIZE/2, p.y * TILE_SIZE + TILE_SIZE/2, TILE_SIZE/6, 0, Math.PI * 2);
+            ctx.fill();
         }
 
         function draw() {
-            ctx.save();
-            
-            if (screenShake > 0) {
-                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-            }
-            
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            ctx.save();
-            ctx.beginPath(); ctx.rect(0, 0, 400, 400); ctx.clip();
-            drawGrid(activeMap1, 'moshe', p1);
-            ctx.restore();
-
-            ctx.save();
-            ctx.beginPath(); ctx.rect(400, 0, 400, 400); ctx.clip();
-            ctx.translate(400, 0); 
-            drawGrid(activeMap2, 'wash', p2);
-            ctx.restore();
-
-            particles.forEach(p => {
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = p.life;
-                ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
-            });
-            ctx.globalAlpha = 1.0;
-
-            if (state === 'restarting' && screenShake > 15) {
-                ctx.fillStyle = 'rgba(239,68,68,0.4)';
-                ctx.fillRect(0,0,canvas.width,canvas.height);
-            }
-
-            ctx.restore();
+            // Exodus: Sandy Gold walls, Bright Orange player, Gold Goal
+            drawBoard(ctxExodus, map1, p1, '#78350f', '#f59e0b', '#fbbf24');
+            // Revolution: Navy walls, Bright Blue player, Cyan Goal
+            drawBoard(ctxRev, map2, p2, '#1e3a8a', '#3b82f6', '#38bdf8');
         }
 
-        function gameLoop() {
-            update();
-            draw();
-            requestAnimationFrame(gameLoop); 
-        }
+        // Start Game
+        loadLevel(0);
     </script>
 </body>
 </html>
