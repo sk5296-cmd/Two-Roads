@@ -85,7 +85,7 @@
     <main>
         <div id="setup-ui">
             <h1>Midnight Escape</h1>
-            <p class="subtitle">Use <strong>Arrow Keys</strong> to stay in the shadows. Dodge the guard patrols. If their light hits you, the alarm sounds.</p>
+            <p class="subtitle">Use <strong>Arrow Keys</strong> to stay in the shadows. Duck behind cover to avoid sightlines. If their light hits you, the alarm sounds.</p>
             
             <div class="theme-selector">
                 <button class="theme-btn active" id="btn-exodus" onclick="setTheme('exodus')">
@@ -139,9 +139,8 @@
             if(keys.hasOwnProperty(e.code)) keys[e.code] = false; 
         });
 
-        // Rebalanced physics
         const PLAYER_RADIUS = 12;
-        const PLAYER_SPEED = 3.2; // Slightly boosted base speed to clear gaps comfortably
+        const PLAYER_SPEED = 3.2; 
         
         let player = { x: 0, y: 0, vx: 0, vy: 0, angle: 0 };
         let walls = [];
@@ -166,16 +165,17 @@
                 ]
             },
             {
-                name: "The Supply Lines",
+                name: "The Supply Lines (Use Cover)", // REDESIGNED
                 start: { x: 50, y: 300 },
                 exit: { x: 700, y: 300, w: 60, h: 60 },
                 walls: [
-                    {x: 200, y: 0, w: 100, h: 200}, {x: 200, y: 400, w: 100, h: 200},
-                    {x: 450, y: 0, w: 100, h: 200}, {x: 450, y: 400, w: 100, h: 200}
+                    {x: 150, y: 0, w: 80, h: 200}, {x: 150, y: 400, w: 80, h: 200}, // Left gates
+                    {x: 550, y: 0, w: 80, h: 200}, {x: 550, y: 400, w: 80, h: 200}, // Right gates
+                    {x: 360, y: 220, w: 80, h: 160} // MASSIVE CENTER PILLAR for cover
                 ],
                 guards: [
-                    { type: 'patrol', x: 375, y: 50, angle: Math.PI/2, speed: 2.2, range: 250, fov: Math.PI/2, path: [{x:375, y:50}, {x:375, y:550}], targetIdx: 1 },
-                    { type: 'patrol', x: 625, y: 550, angle: -Math.PI/2, speed: 2.2, range: 250, fov: Math.PI/2, path: [{x:625, y:550}, {x:625, y:50}], targetIdx: 1 }
+                    { type: 'patrol', x: 280, y: 50, angle: Math.PI/2, speed: 2.0, range: 250, fov: Math.PI/2, path: [{x:280, y:50}, {x:280, y:550}], targetIdx: 1 },
+                    { type: 'patrol', x: 490, y: 550, angle: -Math.PI/2, speed: 2.0, range: 250, fov: Math.PI/2, path: [{x:490, y:550}, {x:490, y:50}], targetIdx: 1 }
                 ]
             },
             {
@@ -210,15 +210,17 @@
                 ]
             },
             {
-                name: "The Powder Magazine",
+                name: "The Powder Magazine (Duck in Alleys)", // REDESIGNED
                 start: { x: 400, y: 550 },
                 exit: { x: 400, y: 20, w: 60, h: 60 },
                 walls: [
-                    {x: 250, y: 200, w: 300, h: 200}
+                    // Broken up into 4 crates so player can duck in the middle alleyway
+                    {x: 250, y: 200, w: 120, h: 100}, {x: 430, y: 200, w: 120, h: 100},
+                    {x: 250, y: 340, w: 120, h: 100}, {x: 430, y: 340, w: 120, h: 100}
                 ],
                 guards: [
-                    { type: 'patrol', x: 150, y: 500, angle: -Math.PI/2, speed: 2.2, range: 250, fov: Math.PI/2, path: [{x:150, y:500}, {x:150, y:100}], targetIdx: 1 },
-                    { type: 'patrol', x: 650, y: 100, angle: Math.PI/2, speed: 2.2, range: 250, fov: Math.PI/2, path: [{x:650, y:100}, {x:650, y:500}], targetIdx: 1 },
+                    { type: 'patrol', x: 150, y: 500, angle: -Math.PI/2, speed: 1.8, range: 250, fov: Math.PI/2, path: [{x:150, y:500}, {x:150, y:100}], targetIdx: 1 },
+                    { type: 'patrol', x: 650, y: 100, angle: Math.PI/2, speed: 1.8, range: 250, fov: Math.PI/2, path: [{x:650, y:100}, {x:650, y:500}], targetIdx: 1 },
                     { type: 'spin', x: 400, y: 150, angle: -Math.PI/2, spinSpeed: 0.03, range: 200, fov: Math.PI/2 }
                 ]
             },
@@ -233,7 +235,7 @@
                 guards: [
                     { type: 'spin', x: 270, y: 300, angle: 0, spinSpeed: 0.035, range: 300, fov: Math.PI/3 },
                     { type: 'spin', x: 520, y: 300, angle: Math.PI, spinSpeed: 0.035, range: 300, fov: Math.PI/3 },
-                    { type: 'patrol', x: 385, y: 50, angle: Math.PI/2, speed: 2.5, range: 150, fov: Math.PI/2, path: [{x:385, y:50}, {x:385, y:550}], targetIdx: 1 }
+                    { type: 'patrol', x: 385, y: 50, angle: Math.PI/2, speed: 2.0, range: 150, fov: Math.PI/2, path: [{x:385, y:50}, {x:385, y:550}], targetIdx: 1 } // Slowed down slightly for fairness
                 ]
             }
         ];
