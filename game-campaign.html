@@ -40,15 +40,17 @@
             overflow: hidden;
         }
 
-        /* Thematic Backgrounds */
+        /* Ambient Thematic Colors (Base Gradients) */
         .scene-yam-suph { background: linear-gradient(to bottom, #020617 0%, #0369a1 100%); }
-        .scene-yam-suph::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 50%; background: linear-gradient(to top, #0284c7, transparent); opacity: 0.5; }
-        
         .scene-brooklyn { background: linear-gradient(to bottom, #0f172a 0%, #475569 100%); }
-        .scene-brooklyn::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 20px); }
-        
         .scene-calf { background: radial-gradient(circle at center, #f59e0b 0%, #451a03 60%, #000 100%); }
         .scene-newburgh { background: radial-gradient(circle at center, #78350f 0%, #1e1b4b 100%); }
+
+        /* The New Environmental Background Layer */
+        #scene-background {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; opacity: 0.9;
+        }
 
         /* Character Sprite Stage */
         #character-stage {
@@ -56,7 +58,6 @@
             width: 350px; height: 400px; pointer-events: none; z-index: 2;
             transition: opacity 0.4s ease, transform 0.4s ease;
         }
-
         .sprite-hidden { opacity: 0; transform: translate(-50%, 20px) !important; }
         .sprite-active { opacity: 1; transform: translate(-50%, 0) !important; }
 
@@ -100,7 +101,6 @@
             text-transform: uppercase; letter-spacing: 2px; animation: blink 1s infinite;
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
     </style>
 </head>
 <body>
@@ -112,6 +112,10 @@
     <main>
         <div id="vn-container">
             <div id="scene-view" class="scene-yam-suph">
+                
+                <!-- NEW: The Environmental Background Layer -->
+                <div id="scene-background"></div>
+
                 <div id="character-stage" class="sprite-hidden"></div>
                 <div id="choices-container"></div>
             </div>
@@ -125,7 +129,7 @@
     </main>
 
     <script>
-        // SVG Sprites
+        // Character Assets (SVG)
         const characterAssets = {
             elder: `
                 <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
@@ -147,9 +151,71 @@
                 </div>`
         };
 
+        // NEW: Environmental Background Assets (SVG)
+        const backgroundAssets = {
+            yamSuph: `
+                <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
+                    <defs>
+                        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0284c7" />
+                            <stop offset="100%" stop-color="#082f49" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 0,500 C 100,200 300,100 400,0 L 0,0 Z" fill="url(#seaGrad)" opacity="0.9"/>
+                    <path d="M 1000,500 C 900,200 700,100 600,0 L 1000,0 Z" fill="url(#seaGrad)" opacity="0.9"/>
+                    <path d="M 0,500 C 150,250 250,200 350,50 L 0,50 Z" fill="#38bdf8" opacity="0.3"/>
+                    <path d="M 1000,500 C 850,250 750,200 650,50 L 1000,50 Z" fill="#38bdf8" opacity="0.3"/>
+                </svg>`,
+            brooklyn: `
+                <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
+                    <rect x="0" y="350" width="1000" height="150" fill="#020617"/>
+                    <path d="M 0,350 Q 500,340 1000,350 L 1000,500 L 0,500 Z" fill="#0f172a"/>
+                    <!-- Small rowboats hinting at the retreat -->
+                    <path d="M 200,400 L 300,400 L 280,420 L 220,420 Z" fill="#000"/>
+                    <path d="M 700,420 L 850,420 L 820,450 L 730,450 Z" fill="#000"/>
+                    <line x1="750" y1="410" x2="720" y2="460" stroke="#451a03" stroke-width="3"/>
+                    <line x1="800" y1="410" x2="830" y2="460" stroke="#451a03" stroke-width="3"/>
+                    <rect x="0" y="0" width="1000" height="500" fill="#cbd5e1" opacity="0.15"/>
+                </svg>`,
+            calf: `
+                <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
+                    <path d="M 0,500 L 300,200 L 600,400 L 900,150 L 1000,250 L 1000,500 Z" fill="#451a03" opacity="0.6"/>
+                    <g transform="translate(500, 300)">
+                        <ellipse cx="0" cy="-20" rx="150" ry="150" fill="#f59e0b" opacity="0.3" filter="blur(30px)"/>
+                        <path d="M -40,50 L 40,50 L 50,100 L -50,100 Z" fill="#000"/>
+                        <path d="M -30,50 L -30,20 L -40,-10 L -15,0 L 10,20 L 40,10 L 45,-10 L 55,-5 L 45,30 L 45,50 Z" fill="#fcd34d"/>
+                    </g>
+                </svg>`,
+            newburgh: `
+                <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
+                    <!-- Tent flaps opening -->
+                    <path d="M -100,0 L 400,100 L 400,500 L -100,500 Z" fill="#1e1b4b"/>
+                    <path d="M 1100,0 L 600,100 L 600,500 L 1100,500 Z" fill="#1e1b4b"/>
+                    <rect x="400" y="100" width="200" height="400" fill="#0f172a"/>
+                    <!-- Starry Night -->
+                    <circle cx="450" cy="150" r="2" fill="#fff"/>
+                    <circle cx="550" cy="200" r="1.5" fill="#fff"/>
+                    <circle cx="480" cy="300" r="1" fill="#fff"/>
+                    
+                    <!-- The Wooden Cabinet -->
+                    <path d="M 750,300 L 1000,350 L 1000,500 L 750,500 Z" fill="#451a03" stroke="#290f01" stroke-width="5"/>
+                    <path d="M 750,300 L 750,350 L 1000,400 L 1000,350 Z" fill="#78350f"/>
+                    
+                    <!-- The Glasses (Visual Hint for the player!) -->
+                    <g transform="translate(820, 320) rotate(15)">
+                        <ellipse cx="25" cy="5" rx="40" ry="20" fill="#fde047" opacity="0.2" filter="blur(10px)"/>
+                        <circle cx="10" cy="5" r="12" fill="none" stroke="#eab308" stroke-width="3"/>
+                        <circle cx="40" cy="5" r="12" fill="none" stroke="#eab308" stroke-width="3"/>
+                        <path d="M 22 5 Q 25 0 28 5" fill="none" stroke="#eab308" stroke-width="3"/>
+                        <path d="M -2 5 L -15 -5" fill="none" stroke="#eab308" stroke-width="3"/>
+                        <path d="M 52 5 L 65 -5" fill="none" stroke="#eab308" stroke-width="3"/>
+                    </g>
+                </svg>`
+        };
+
         const scenarios = [
             {
-                sceneClass: 'scene-yam-suph',
+                sceneClass: 'scene-yam-suph', bgAsset: 'yamSuph',
                 dialogue: [
                     { speaker: 'Elders of Israel', text: 'Moshe! The dust on the horizon... it is Pharaoh! His elite chariots are charging towards us!' },
                     { speaker: 'System', text: 'Like a general leading a ragtag army against an empire, the burden of their lives rests entirely on your shoulders.' },
@@ -162,7 +228,7 @@
                 ]
             },
             {
-                sceneClass: 'scene-brooklyn',
+                sceneClass: 'scene-brooklyn', bgAsset: 'brooklyn',
                 dialogue: [
                     { speaker: 'General Putnam', text: 'General Washington, the British Army has cornered us in Brooklyn. We are heavily outnumbered.' },
                     { speaker: 'System', text: 'You are trapped by an impassable water crossing and a ruthless empire. Your men look to you for a miracle.' },
@@ -175,7 +241,7 @@
                 ]
             },
             {
-                sceneClass: 'scene-calf',
+                sceneClass: 'scene-calf', bgAsset: 'calf',
                 dialogue: [
                     { speaker: 'System', text: 'You descend Sinai to find the people dancing around the Golden Calf.' },
                     { speaker: 'Hashem', text: 'They have turned from the path. Let Me destroy them, and I will make you into a great nation instead.' },
@@ -188,7 +254,7 @@
                 ]
             },
             {
-                sceneClass: 'scene-newburgh',
+                sceneClass: 'scene-newburgh', bgAsset: 'newburgh',
                 dialogue: [
                     { speaker: 'Aide-de-Camp', text: 'General Washington, Congress refuses to pay the army. The officers are planning a coup.' },
                     { speaker: 'System', text: 'Your men are offering you a crown. It is the exact same temptation of absolute power faced by leaders of old.' },
@@ -212,6 +278,7 @@
         let onSequenceComplete = null;
         
         const sceneView = document.getElementById('scene-view');
+        const sceneBackground = document.getElementById('scene-background');
         const characterStage = document.getElementById('character-stage');
         const speakerName = document.getElementById('speaker-name');
         const dialogueText = document.getElementById('dialogue-text');
@@ -226,10 +293,11 @@
             
             let s = scenarios[currentScenario];
             sceneView.className = s.sceneClass;
+            sceneBackground.innerHTML = backgroundAssets[s.bgAsset]; // Load the artwork!
+            
             choicesContainer.style.display = 'none';
             characterStage.className = 'sprite-hidden';
             
-            // Set up the main dialogue sequence
             activeSequence = s.dialogue;
             currentDialogueLine = 0;
             activeSpeaker = "";
@@ -321,11 +389,8 @@
             choicesContainer.style.display = 'flex';
         }
 
-        // The Magic happens here: seamless in-engine feedback
         function handleChoice(isCorrect, resultDialogue) {
             choicesContainer.style.display = 'none';
-            
-            // Override the sequence to play the feedback
             activeSequence = resultDialogue;
             currentDialogueLine = 0;
             
@@ -334,10 +399,9 @@
                     currentScenario++;
                     loadScenario();
                 } else {
-                    // Reset to the last line of the question so they can try again
                     activeSequence = [scenarios[currentScenario].dialogue[scenarios[currentScenario].dialogue.length - 1]];
                     currentDialogueLine = 0;
-                    activeSpeaker = ""; // force sprite update
+                    activeSpeaker = ""; 
                     onSequenceComplete = showChoices;
                     setTimeout(() => { showDialogueLine(); }, 300);
                 }
@@ -346,7 +410,6 @@
             showDialogueLine();
         }
 
-        // Start Game
         loadScenario();
     </script>
 </body>
