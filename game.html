@@ -13,108 +13,88 @@
             display: flex; flex-direction: column;
         }
 
+        /* The Exact Academic Nav */
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 2rem 1rem;
             flex-wrap: wrap; background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(10px);
             position: sticky; top: 0; z-index: 100;
             box-shadow: 0 4px 20px rgba(0,0,0,0.4); border-bottom: 2px solid #ef4444; 
         }
-
         nav a {
             color: #cbd5e1; text-decoration: none; padding: 0.8rem 1.5rem;
             background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 30px; transition: all 0.3s ease; font-weight: 600; text-transform: uppercase; font-size: 0.9rem;
         }
-        nav a:hover, nav a.active {
-            background: #ef4444; color: #fff; border-color: #ef4444; transform: translateY(-3px);
-        }
+        nav a:hover, nav a.active { background: #ef4444; color: #fff; border-color: #ef4444; transform: translateY(-3px); }
 
-        main { 
-            display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; 
-            max-width: 1200px; margin: 0 auto;
-        }
+        main { display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; max-width: 1200px; margin: 0 auto; width: 100%; }
         
-        h1 { 
-            color: #fff; font-size: 2.8rem; text-align: center; margin-bottom: 0.5rem; 
-            text-transform: uppercase; letter-spacing: 4px; 
-        }
-        .subtitle {
-            color: #cbd5e1; font-size: 1.2rem; text-align: center; margin-bottom: 3rem;
-        }
+        h1 { color: #fff; font-size: 2.8rem; text-align: center; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 4px; }
+        .subtitle { color: #cbd5e1; font-size: 1.2rem; text-align: center; margin-bottom: 3rem; }
 
-        /* 2x2 Grid for the Games */
-        .game-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 2rem;
-            width: 100%;
-        }
-
-        /* Glassmorphism Game Cards */
-        .game-card {
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 2.5rem;
-            display: flex;
-            flex-direction: column;
+        /* ========================================= */
+        /* HERO BANNER: THE BURDEN OF COMMAND        */
+        /* ========================================= */
+        .hero-campaign {
+            width: 100%; background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.9));
+            backdrop-filter: blur(10px); border: 2px solid #eab308; border-radius: 20px;
+            padding: 3rem; margin-bottom: 4rem; display: flex; flex-direction: column; align-items: center; text-align: center;
+            box-shadow: 0 15px 50px rgba(234, 179, 8, 0.2); position: relative; overflow: hidden;
             transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
-            overflow: hidden;
         }
+        .hero-campaign::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, #fbbf24, #eab308, #fbbf24);
+        }
+        .hero-campaign:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(234, 179, 8, 0.3); border-color: #fde047; }
+        
+        .hero-badge { background: #eab308; color: #000; font-weight: 900; padding: 0.5rem 1.5rem; border-radius: 30px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 1rem; }
+        .hero-campaign h2 { font-size: 3rem; color: #fff; margin: 0 0 1rem 0; text-transform: uppercase; letter-spacing: 2px; }
+        .hero-campaign p { color: #cbd5e1; font-size: 1.1rem; line-height: 1.8; max-width: 800px; margin-bottom: 2rem; }
+        
+        .play-btn-hero {
+            background: linear-gradient(45deg, #ca8a04, #eab308); color: #000;
+            padding: 1.2rem 3rem; font-size: 1.3rem; font-weight: 900; border-radius: 40px;
+            text-decoration: none; text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(234, 179, 8, 0.4);
+        }
+        .play-btn-hero:hover { transform: scale(1.05); filter: brightness(1.2); }
 
+        /* ========================================= */
+        /* ARCADE MINIGAMES (The 4 Physics Engines)  */
+        /* ========================================= */
+        .arcade-divider { width: 100%; text-align: center; margin-bottom: 2rem; }
+        .arcade-divider h3 { color: #fff; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 4px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; }
+
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; width: 100%; }
+
+        .game-card {
+            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px;
+            padding: 2.5rem; display: flex; flex-direction: column; transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden;
+        }
         .game-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
-        
-        /* New Game Accents */
-        .card-runner::before { background: #0ea5e9; } /* Cyan/Blue */
-        .card-defense::before { background: #ef4444; } /* Red */
-        .card-puzzle::before { background: #8b5cf6; } /* Purple */
-        .card-stealth::before { background: #10b981; } /* Green */
+        .card-runner::before { background: #0ea5e9; } .card-defense::before { background: #ef4444; }
+        .card-puzzle::before { background: #8b5cf6; } .card-stealth::before { background: #10b981; }
 
-        .game-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
-            border-color: rgba(255, 255, 255, 0.3);
-        }
+        .game-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.8); border-color: rgba(255, 255, 255, 0.3); }
 
-        .game-title {
-            font-size: 1.8rem; color: #fff; margin: 0 0 1rem 0; text-transform: uppercase;
-        }
-        
-        .game-genre {
-            font-size: 0.85rem; font-weight: bold; text-transform: uppercase; 
-            letter-spacing: 2px; margin-bottom: 1rem;
-        }
-        .genre-runner { color: #38bdf8; }
-        .genre-defense { color: #f87171; }
-        .genre-puzzle { color: #a78bfa; }
-        .genre-stealth { color: #34d399; }
+        .game-title { font-size: 1.8rem; color: #fff; margin: 0 0 1rem 0; text-transform: uppercase; }
+        .game-genre { font-size: 0.85rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 1rem; }
+        .genre-runner { color: #38bdf8; } .genre-defense { color: #f87171; }
+        .genre-puzzle { color: #a78bfa; } .genre-stealth { color: #34d399; }
 
-        .game-desc {
-            color: #94a3b8; line-height: 1.6; margin-bottom: 2rem; flex-grow: 1;
-        }
+        .game-desc { color: #94a3b8; line-height: 1.6; margin-bottom: 2rem; flex-grow: 1; }
 
         .play-btn {
-            display: inline-block; text-align: center;
-            padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px;
-            text-decoration: none; text-transform: uppercase; transition: all 0.2s;
-            color: #fff; border: none; cursor: pointer;
+            display: inline-block; text-align: center; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px;
+            text-decoration: none; text-transform: uppercase; transition: all 0.2s; color: #fff; border: none; cursor: pointer;
         }
-        
-        /* Button Colors */
-        .btn-runner { background: #0284c7; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); }
-        .btn-runner:hover { background: #0ea5e9; }
-        
-        .btn-defense { background: #dc2626; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4); }
-        .btn-defense:hover { background: #ef4444; }
-        
-        .btn-puzzle { background: #7c3aed; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4); }
-        .btn-puzzle:hover { background: #8b5cf6; }
-        
-        .btn-stealth { background: #059669; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); }
-        .btn-stealth:hover { background: #10b981; }
+        .btn-runner { background: #0284c7; } .btn-runner:hover { background: #0ea5e9; }
+        .btn-defense { background: #dc2626; } .btn-defense:hover { background: #ef4444; }
+        .btn-puzzle { background: #7c3aed; } .btn-puzzle:hover { background: #8b5cf6; }
+        .btn-stealth { background: #059669; } .btn-stealth:hover { background: #10b981; }
 
     </style>
 </head>
@@ -131,45 +111,51 @@
     </nav>
 
     <main>
-        <h1>The Interactive Arcade</h1>
-        <p class="subtitle">Experience the parallel history through four high-speed action games.</p>
+        <h1>Interactive Study</h1>
+        <p class="subtitle">Experience the thesis in action. Can you lead them to freedom?</p>
         
+        <!-- THE MAIN CAMPAIGN HERO BANNER -->
+        <div class="hero-campaign">
+            <div class="hero-badge">Main Story Campaign</div>
+            <h2>The Burden of Command</h2>
+            <p>Step into the minds of Moshe Rabbeinu and George Washington during their greatest crises. You will face mutinies, impassable obstacles, and freezing starvation. To succeed, you must understand the thesis: Moshe relies on complete faith in Divine Providence, while Washington must employ brilliant human strategy for the greater good. Will you make the selfless choice?</p>
+            <a href="game-campaign.html" class="play-btn-hero">Start Campaign</a>
+        </div>
+
+        <!-- THE ARCADE SECTION -->
+        <div class="arcade-divider">
+            <h3>Arcade & Tactical Training</h3>
+        </div>
+
         <div class="game-grid">
-            
-            <!-- Game 1: The Crossing (Runner) -->
             <div class="game-card card-runner">
                 <span class="game-genre genre-runner">High-Speed Dodger</span>
                 <h2 class="game-title">The Crossing</h2>
                 <p class="game-desc">Navigate the chaos. Dodge collapsing water walls and Egyptian chariots as you guide Bnei Yisrael through the Yam Suph, or weave past ice floes and cannon fire crossing the Delaware.</p>
-                <a href="game-runner.html" target="_blank" class="play-btn btn-runner">Play The Crossing</a>
+                <a href="game-runner.html" class="play-btn btn-runner">Play The Crossing</a>
             </div>
 
-            <!-- Game 2: The Labyrinth (3D Raycaster replacing Defense) -->
             <div class="game-card card-defense">
-                <span class="game-genre genre-defense">First-Person 3D Survival</span>
+                <span class="game-genre genre-defense">First-Person 3D</span>
                 <h2 class="game-title">The Labyrinth</h2>
                 <p class="game-desc">Navigate the dark, claustrophobic sandstone corridors of Pharaoh's prison crypt, or escape the damp, brick-walled dungeons of a British stronghold. Find the extraction portal.</p>
-                <a href="game-defense.html" target="_blank" class="play-btn btn-defense">Play The Labyrinth</a>
+                <a href="game-defense.html" class="play-btn btn-defense">Play The Labyrinth</a>
             </div>
 
-            <!-- Game 3: Echoes of History (Puzzle) -->
             <div class="game-card card-puzzle">
                 <span class="game-genre genre-puzzle">Split-Screen Puzzle</span>
                 <h2 class="game-title">Echoes of History</h2>
-                <p class="game-desc">Control Moshe and Washington simultaneously with one set of controls. Navigate two entirely different mazes at once. Use the environment to desync their movements and dodge deadly traps.</p>
-                <a href="game-puzzle.html" target="_blank" class="play-btn btn-puzzle">Play Echoes</a>
+                <p class="game-desc">Control Moshe and Washington simultaneously. Navigate two entirely different mazes at once. Use the environment to desync their movements and dodge deadly traps.</p>
+                <a href="game-puzzle.html" class="play-btn btn-puzzle">Play Echoes</a>
             </div>
 
-            <!-- Game 4: Midnight Escape (Stealth) -->
             <div class="game-card card-stealth">
                 <span class="game-genre genre-stealth">Top-Down Stealth</span>
                 <h2 class="game-title">Midnight Escape</h2>
-                <p class="game-desc">Sneak Bnei Yisrael out of Goshen, or guide colonial spies past Hessian encampments. Memorize patrol routes, sprint through the gaps in their vision cones, and don't trip the alarms.</p>
-                <a href="game-stealth.html" target="_blank" class="play-btn btn-stealth">Play Midnight Escape</a>
+                <p class="game-desc">Sneak Bnei Yisrael out of Goshen, or guide colonial spies past Hessian encampments. Memorize patrol routes, sprint through gaps in vision cones, and don't trip alarms.</p>
+                <a href="game-stealth.html" class="play-btn btn-stealth">Play Midnight Escape</a>
             </div>
-
         </div>
     </main>
-
 </body>
 </html>
