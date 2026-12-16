@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Burden of Command</title>
+    <title>The Burden of Command - Visual Novel</title>
     <style>
         body {
             margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif;
             min-height: 100vh; display: flex; flex-direction: column; color: #fff;
-            transition: background 0.8s ease; overflow-x: hidden;
+            background: #000; overflow-x: hidden; user-select: none;
         }
 
-        /* Nav Bar - Same as project */
+        /* Nav Bar */
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.9); position: sticky; top: 0; z-index: 100;
+            background: rgba(0, 0, 0, 0.9); position: relative; z-index: 100;
             border-bottom: 2px solid #eab308;
         }
         nav a {
@@ -23,160 +23,267 @@
         }
         nav a:hover { background: #eab308; color: #000; }
 
-        /* THEMES */
-        .theme-moshe { background: radial-gradient(circle at center, #78350f, #451a03, #000); }
-        .theme-washington { background: radial-gradient(circle at center, #1e293b, #0f172a, #000); }
-        
-        main { display: flex; justify-content: center; align-items: center; flex-grow: 1; padding: 2rem; }
+        main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; padding: 2rem; position: relative; }
 
-        /* Core Game UI */
-        #game-board {
-            max-width: 900px; width: 100%; background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(20px); border-radius: 15px; padding: 3rem;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.1);
-            text-align: center;
+        /* The Visual Novel Container */
+        #vn-container {
+            width: 100%; max-width: 1000px; height: 600px; 
+            display: flex; flex-direction: column; position: relative;
+            border-radius: 15px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 2px solid rgba(255,255,255,0.1);
         }
 
-        .leader-badge { font-size: 1rem; text-transform: uppercase; letter-spacing: 4px; font-weight: 900; margin-bottom: 1rem; padding: 5px 15px; border-radius: 20px; display: inline-block; }
-        .theme-moshe .leader-badge { color: #fef08a; background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; }
-        .theme-washington .leader-badge { color: #bae6fd; background: rgba(56, 189, 248, 0.2); border: 1px solid #38bdf8; }
+        /* Scene Graphics (Top Half) */
+        #scene-view {
+            flex-grow: 1; position: relative; transition: background 1s ease;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
 
-        h1#scenario-title { font-size: 2.5rem; margin-top: 0; text-transform: uppercase; }
-        p#scenario-text { font-size: 1.2rem; line-height: 1.8; color: #cbd5e1; margin-bottom: 3rem; text-align: left; padding: 0 2rem;}
-
-        .choices { display: flex; flex-direction: column; gap: 1rem; }
+        /* Thematic CSS Backgrounds */
+        .scene-yam-suph { background: linear-gradient(to bottom, #020617 0%, #0369a1 100%); }
+        .scene-yam-suph::after { content: ''; position: absolute; bottom: 0; width: 100%; height: 50%; background: linear-gradient(to top, #0284c7, transparent); opacity: 0.5; }
         
+        .scene-brooklyn { background: linear-gradient(to bottom, #0f172a 0%, #475569 100%); }
+        .scene-brooklyn::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.03) 10px, rgba(255,255,255,0.03) 20px); }
+        
+        .scene-calf { background: radial-gradient(circle at center, #f59e0b 0%, #451a03 60%, #000 100%); }
+        .scene-newburgh { background: radial-gradient(circle at center, #78350f 0%, #1e1b4b 100%); }
+
+        /* Choices Overlay */
+        #choices-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: none; flex-direction: column;
+            justify-content: center; align-items: center; gap: 1rem; padding: 2rem; box-sizing: border-box;
+            backdrop-filter: blur(5px); z-index: 10;
+        }
+
         .choice-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
-            color: #fff; padding: 1.5rem; font-size: 1.1rem; border-radius: 10px; cursor: pointer;
-            transition: 0.3s; text-align: left; line-height: 1.4;
+            background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.3);
+            color: #fff; padding: 1.2rem 2rem; font-size: 1.1rem; border-radius: 10px; cursor: pointer;
+            transition: 0.3s; width: 100%; max-width: 600px; text-align: left; line-height: 1.4;
         }
-        .choice-btn:hover { transform: translateX(10px); background: rgba(255,255,255,0.15); }
-        .theme-moshe .choice-btn:hover { border-left: 5px solid #eab308; }
-        .theme-washington .choice-btn:hover { border-left: 5px solid #38bdf8; }
+        .choice-btn:hover { transform: translateX(10px); background: #1e293b; border-color: #eab308; box-shadow: 0 5px 15px rgba(234, 179, 8, 0.3); }
 
-        /* Feedback Modal */
+        /* RPG Dialogue Box (Bottom Half) */
+        #dialogue-box {
+            height: 200px; background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(0, 0, 0, 1));
+            border-top: 2px solid #eab308; padding: 2rem; position: relative; cursor: pointer;
+            box-sizing: border-box; z-index: 5;
+        }
+        
+        /* Speaker Name Tag */
+        #speaker-name {
+            position: absolute; top: -20px; left: 20px; background: #eab308; color: #000;
+            padding: 5px 20px; font-weight: 900; font-size: 1.2rem; text-transform: uppercase;
+            letter-spacing: 2px; border-radius: 5px; box-shadow: 0 5px 10px rgba(0,0,0,0.5);
+        }
+
+        #dialogue-text { font-size: 1.3rem; line-height: 1.6; color: #f8fafc; }
+        
+        #click-indicator {
+            position: absolute; bottom: 15px; right: 20px; color: #eab308; font-size: 0.9rem;
+            text-transform: uppercase; letter-spacing: 2px; animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Full Screen Feedback Modal */
         #feedback-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95); display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 200; padding: 2rem;
-            text-align: center;
+            justify-content: center; align-items: center; z-index: 200; padding: 2rem; text-align: center;
         }
         #feedback-title { font-size: 4rem; text-transform: uppercase; margin: 0; }
         .success { color: #34d399; text-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
         .fail { color: #ef4444; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
-        
         #feedback-lore { max-width: 700px; font-size: 1.3rem; line-height: 1.6; color: #cbd5e1; margin: 2rem 0; }
-        
-        .next-btn {
-            padding: 1rem 3rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px;
-            cursor: pointer; text-transform: uppercase; background: #fff; color: #000; border: none;
-        }
+        .next-btn { padding: 1rem 3rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; background: #fff; color: #000; border: none; }
+
     </style>
 </head>
-<body class="theme-moshe" id="body">
+<body>
 
     <nav>
-        <a href="game.html">Back to Arcade</a>
+        <a href="game.html">Back to Arcade Hub</a>
     </nav>
 
     <main>
-        <div id="game-board">
-            <div class="leader-badge" id="leader-badge">COMMAND TENT: MOSHE RABBEINU</div>
-            <h1 id="scenario-title">The Impassable Sea</h1>
-            <p id="scenario-text">The year is 2448 from Creation. You have led Bnei Yisrael out of Egypt, but now you are trapped. The crashing waves of the Yam Suph are in front of you. The dust of Pharaoh's elite chariots is rising behind you. The people are panicking and crying out. What is your command?</p>
+        <div id="vn-container">
             
-            <div class="choices" id="choices-container">
-                <!-- Buttons injected via JS -->
+            <!-- Visual Scene Area -->
+            <div id="scene-view" class="scene-yam-suph">
+                <div id="choices-container"></div>
             </div>
+
+            <!-- Interactive Dialogue Box -->
+            <div id="dialogue-box" onclick="advanceDialogue()">
+                <div id="speaker-name">Speaker</div>
+                <div id="dialogue-text"></div>
+                <div id="click-indicator">Click to continue ▼</div>
+            </div>
+
         </div>
     </main>
 
+    <!-- Success/Fail Lore Screen -->
     <div id="feedback-modal">
         <h2 id="feedback-title"></h2>
         <p id="feedback-lore"></p>
-        <button class="next-btn" onclick="nextScenario()">Continue</button>
+        <button class="next-btn" onclick="nextScenario()">Continue Campaign</button>
     </div>
 
     <script>
         const scenarios = [
             {
-                theme: 'theme-moshe', badge: 'COMMAND TENT: MOSHE RABBEINU',
-                title: 'The Impassable Sea',
-                text: "The crashing waves of the Yam Suph are in front of you. Pharaoh's elite chariots are charging from behind. The people are panicking. What is your command?",
+                sceneClass: 'scene-yam-suph',
+                dialogue: [
+                    { speaker: 'Elders of Israel', text: 'Moshe! The dust on the horizon... it is Pharaoh! His elite chariots are charging towards us!' },
+                    { speaker: 'Elders of Israel', text: 'The crushing waves of the Yam Suph are in front of us. We are completely trapped. Were there no graves in Egypt that you brought us here to die?' },
+                    { speaker: 'System', text: 'The people are panicking. The Egyptian army is closing in. You must make a command decision.' }
+                ],
                 choices: [
-                    { text: "A) Order the men to form a defensive line and prepare for a bloody military battle against the chariots.", correct: false, lore: "Human strategy fails here. The Exodus thesis proves that Moshe's leadership was entirely dependent on Divine Providence, not human military might. Fighting would have been a massacre." },
-                    { text: "B) Negotiate with Pharaoh to return to slavery in exchange for their lives.", correct: false, lore: "A selfless leader does not surrender to tyranny out of fear. Moshe's purpose was to bring them to Sinai." },
-                    { text: "C) Tell the people to stand firm, lift your staff over the water, and trust entirely that Hashem will fight for them.", correct: true, lore: "Correct. As stated in your thesis, Moshe’s ultimate greatness was his submission to Divine Providence. By trusting Hashem completely, the sea split. (Bonus fact: Nachshon ben Aminadav jumped in first!)" }
+                    { text: "Order the men to form a defensive line and prepare for a bloody military battle.", correct: false, lore: "Human strategy fails here. The Exodus thesis proves that Moshe's leadership was entirely dependent on Divine Providence, not military might. Fighting would have been a massacre." },
+                    { text: "Tell the people to stand firm, lift your staff, and trust entirely that Hashem will fight for them.", correct: true, lore: "Correct. As stated in your thesis, Moshe’s ultimate greatness was his submission to Divine Providence. By trusting Hashem completely, the sea split. (Bonus fact: Nachshon ben Aminadav jumped in first!)" }
                 ]
             },
             {
-                theme: 'theme-washington', badge: 'HEADQUARTERS: GEORGE WASHINGTON',
-                title: 'The Midnight Trap',
-                text: "It is August 1776. The British Army has cornered your forces in Brooklyn. You are heavily outnumbered. The British fleet is blocking the harbor. If you stay, the Revolution ends tomorrow. What is your command?",
+                sceneClass: 'scene-brooklyn',
+                dialogue: [
+                    { speaker: 'General Putnam', text: 'General Washington, the British Army has cornered us in Brooklyn. We are heavily outnumbered.' },
+                    { speaker: 'General Putnam', text: 'The British fleet is blocking the harbor. If we stay here, they will crush us by morning, and the Revolution ends tomorrow.' },
+                    { speaker: 'System', text: 'You are outgunned and outmaneuvered. You must make a command decision.' }
+                ],
                 choices: [
-                    { text: "A) Pray for the river to part and wait for a miracle to destroy the British fleet.", correct: false, lore: "Unlike the Exodus, the Revolution required gritty human strategy. Waiting for a miracle here results in total capture and the end of America." },
-                    { text: "B) Charge the British lines head-on. Death is better than dishonor.", correct: false, lore: "Ego and pride destroy armies. A selfless leader knows when to swallow his pride and retreat for the 'Greater Good'." },
-                    { text: "C) Requisition every small boat you can find and execute a silent midnight retreat across the river under the cover of fog.", correct: true, lore: "Correct! Washington's genius was strategic preservation. He relied on military strategy and the 'Greater Good' to keep the army alive to fight another day." }
+                    { text: "Pray for the river to part and wait for a miracle to destroy the British fleet.", correct: false, lore: "Unlike the Exodus, the Revolution required gritty human strategy. Waiting for a miracle here results in total capture and the end of America." },
+                    { text: "Requisition every small boat you can find and execute a silent midnight retreat across the river under the cover of fog.", correct: true, lore: "Correct! Washington's genius was strategic preservation. He relied on military strategy and the 'Greater Good' to keep the army alive to fight another day." }
                 ]
             },
             {
-                theme: 'theme-moshe', badge: 'COMMAND TENT: MOSHE RABBEINU',
-                title: 'The Golden Calf',
-                text: "You descend from Mount Sinai to find the people dancing around an idol of a Golden Calf. Hashem tells you He will destroy them and start a new, great nation coming just from you. What is your response?",
+                sceneClass: 'scene-calf',
+                dialogue: [
+                    { speaker: 'System', text: 'You descend from Mount Sinai carrying the Luchos (Tablets). You hear singing and shouting.' },
+                    { speaker: 'System', text: 'In the center of the camp, the people are dancing around an idol of a Golden Calf.' },
+                    { speaker: 'Hashem', text: 'They have quickly turned from the path. Let Me destroy them, and I will make you into a great nation instead.' },
+                    { speaker: 'System', text: 'You are offered the chance to be the sole founding father of a perfect, sinless nation. What is your response?' }
+                ],
                 choices: [
-                    { text: "A) Accept the offer. You will become the founding father of a perfect, sinless nation.", correct: false, lore: "This is the ultimate test of ego, and you failed. A selfless leader does not abandon his people for personal glory." },
-                    { text: "B) Demand that Hashem spare them, and if not, erase your name from His book.", correct: true, lore: "Correct! This is the peak of Moshe's selfless leadership. He tied his entire existence to his people, refusing personal greatness at their expense." },
-                    { text: "C) Execute everyone in the camp and return to Egypt alone.", correct: false, lore: "This abandons the mission of the Exodus entirely." }
+                    { text: "Accept the offer. The people have sinned, and a new nation will be pure.", correct: false, lore: "This is the ultimate test of ego, and you failed. A selfless leader does not abandon his people for personal glory." },
+                    { text: "Demand that Hashem spare them, and if not, erase your name from His book.", correct: true, lore: "Correct! This is the peak of Moshe's selfless leadership. He tied his entire existence to his people, refusing personal greatness at their expense." }
                 ]
             },
             {
-                theme: 'theme-washington', badge: 'HEADQUARTERS: GEORGE WASHINGTON',
-                title: 'The Newburgh Conspiracy',
-                text: "It is 1783. The war is ending, but Congress has not paid the army. Your officers are furious. They are planning a military coup to overthrow Congress and want you to become King. What is your response?",
+                sceneClass: 'scene-newburgh',
+                dialogue: [
+                    { speaker: 'Aide-de-Camp', text: 'General Washington, the war is ending, but Congress has refused to pay the army.' },
+                    { speaker: 'Aide-de-Camp', text: 'Your officers are furious. They are planning a military coup to overthrow Congress. They want to install you as King.' },
+                    { speaker: 'System', text: 'You have the loyalty of the entire military. You could take the continent for yourself. What is your response?' }
+                ],
                 choices: [
-                    { text: "A) Put on your reading glasses, tell them you have grown blind in service to your country, and beg them to respect the republic.", correct: true, lore: "Correct! Washington's supreme act of selfless leadership. He voluntarily gave up ultimate power to preserve the democratic 'Greater Good'." },
-                    { text: "B) Accept the crown. The country needs a strong ruler.", correct: false, lore: "You failed. The thesis of the American Revolution is the rejection of monarchy. Taking power ruins the Greater Good." },
-                    { text: "C) Order the ringleaders executed immediately to show your absolute strength.", correct: false, lore: "This fractures the army and destroys the unity required to build a new nation." }
+                    { text: "Accept the crown. The country needs a strong ruler to survive.", correct: false, lore: "You failed. The thesis of the American Revolution is the rejection of monarchy. Taking absolute power ruins the Greater Good." },
+                    { text: "Put on your reading glasses, tell them you have grown blind in service to your country, and beg them to respect the republic.", correct: true, lore: "Correct! Washington's supreme act of selfless leadership. He voluntarily gave up ultimate power to preserve the democratic 'Greater Good'." }
                 ]
             }
         ];
 
-        let currentLevel = 0;
-        const body = document.getElementById('body');
-        const titleEl = document.getElementById('scenario-title');
-        const textEl = document.getElementById('scenario-text');
-        const badgeEl = document.getElementById('leader-badge');
-        const choicesEl = document.getElementById('choices-container');
+        let currentScenario = 0;
+        let currentDialogueLine = 0;
+        let isTyping = false;
+        let typeInterval;
+        let fullText = "";
         
+        const sceneView = document.getElementById('scene-view');
+        const speakerName = document.getElementById('speaker-name');
+        const dialogueText = document.getElementById('dialogue-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const clickIndicator = document.getElementById('click-indicator');
         const modal = document.getElementById('feedback-modal');
-        const feedbackTitle = document.getElementById('feedback-title');
-        const feedbackLore = document.getElementById('feedback-lore');
 
         function loadScenario() {
-            if (currentLevel >= scenarios.length) {
+            if (currentScenario >= scenarios.length) {
                 window.location.href = 'game.html'; // Go back to hub when done
                 return;
             }
 
-            let s = scenarios[currentLevel];
-            body.className = s.theme;
-            badgeEl.innerText = s.badge;
-            titleEl.innerText = s.title;
-            textEl.innerText = s.text;
+            let s = scenarios[currentScenario];
+            sceneView.className = s.sceneClass;
+            choicesContainer.style.display = 'none';
+            currentDialogueLine = 0;
+            
+            showDialogueLine();
+        }
 
-            choicesEl.innerHTML = '';
-            s.choices.forEach(choice => {
+        function showDialogueLine() {
+            let s = scenarios[currentScenario];
+            let line = s.dialogue[currentDialogueLine];
+            
+            speakerName.innerText = line.speaker;
+            speakerName.style.background = line.speaker === 'System' ? '#ef4444' : '#eab308';
+            speakerName.style.color = line.speaker === 'System' ? '#fff' : '#000';
+            
+            fullText = line.text;
+            dialogueText.innerHTML = '';
+            clickIndicator.style.display = 'none';
+            
+            isTyping = true;
+            let charIndex = 0;
+            
+            clearInterval(typeInterval);
+            typeInterval = setInterval(() => {
+                dialogueText.innerHTML += fullText.charAt(charIndex);
+                charIndex++;
+                if (charIndex >= fullText.length) {
+                    clearInterval(typeInterval);
+                    finishTyping();
+                }
+            }, 30); // Typing speed
+        }
+
+        function finishTyping() {
+            isTyping = false;
+            dialogueText.innerHTML = fullText;
+            
+            // If it's the last line of dialogue, show choices instead of click indicator
+            if (currentDialogueLine === scenarios[currentScenario].dialogue.length - 1) {
+                clickIndicator.style.display = 'none';
+                setTimeout(showChoices, 500); // slight delay for dramatic effect
+            } else {
+                clickIndicator.style.display = 'block';
+            }
+        }
+
+        function advanceDialogue() {
+            if (choicesContainer.style.display === 'flex') return; // Don't click through if choices are up
+
+            if (isTyping) {
+                // Skip typing effect
+                clearInterval(typeInterval);
+                finishTyping();
+            } else {
+                // Next line
+                if (currentDialogueLine < scenarios[currentScenario].dialogue.length - 1) {
+                    currentDialogueLine++;
+                    showDialogueLine();
+                }
+            }
+        }
+
+        function showChoices() {
+            choicesContainer.innerHTML = '';
+            scenarios[currentScenario].choices.forEach(choice => {
                 let btn = document.createElement('button');
                 btn.className = 'choice-btn';
                 btn.innerText = choice.text;
-                btn.onclick = () => handleChoice(choice.correct, choice.lore);
-                choicesEl.appendChild(btn);
+                // Stop the dialogue box from eating the click event
+                btn.onclick = (e) => { e.stopPropagation(); handleChoice(choice.correct, choice.lore); };
+                choicesContainer.appendChild(btn);
             });
+            choicesContainer.style.display = 'flex';
         }
 
         function handleChoice(isCorrect, lore) {
             modal.style.display = 'flex';
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackLore = document.getElementById('feedback-lore');
+
             if (isCorrect) {
                 feedbackTitle.innerText = "COMMAND SUCCESSFUL";
                 feedbackTitle.className = "success";
@@ -186,11 +293,10 @@
             }
             feedbackLore.innerText = lore;
             
-            // Only advance if they got it right, otherwise they have to try again
             modal.querySelector('.next-btn').onclick = () => {
                 modal.style.display = 'none';
                 if (isCorrect) {
-                    currentLevel++;
+                    currentScenario++;
                     loadScenario();
                 }
             };
