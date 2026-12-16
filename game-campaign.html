@@ -50,9 +50,7 @@
         .scene-calf { background: radial-gradient(circle at center, #f59e0b 0%, #451a03 60%, #000 100%); }
         .scene-newburgh { background: radial-gradient(circle at center, #78350f 0%, #1e1b4b 100%); }
 
-        /* ========================================= */
-        /* CHARACTER SPRITE STAGE                    */
-        /* ========================================= */
+        /* Character Sprite Stage */
         #character-stage {
             position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
             width: 350px; height: 400px; pointer-events: none; z-index: 2;
@@ -62,22 +60,15 @@
         .sprite-hidden { opacity: 0; transform: translate(-50%, 20px) !important; }
         .sprite-active { opacity: 1; transform: translate(-50%, 0) !important; }
 
-        /* Breathing Animation for the Characters */
-        @keyframes breathe {
-            0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(1.02) translateY(-2px); }
-        }
+        @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.02) translateY(-2px); } }
         #character-stage svg { animation: breathe 3s ease-in-out infinite; transform-origin: bottom center; filter: drop-shadow(0 -10px 20px rgba(0,0,0,0.8)); }
 
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.2); opacity: 1; }
-        }
+        @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
 
         /* Choices Overlay */
         #choices-container {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); display: none; flex-direction: column;
+            background: rgba(0,0,0,0.85); display: none; flex-direction: column;
             justify-content: center; align-items: center; gap: 1rem; padding: 2rem; box-sizing: border-box;
             backdrop-filter: blur(8px); z-index: 10;
         }
@@ -85,18 +76,17 @@
         .choice-btn {
             background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.3);
             color: #fff; padding: 1.2rem 2rem; font-size: 1.1rem; border-radius: 10px; cursor: pointer;
-            transition: 0.3s; width: 100%; max-width: 700px; text-align: left; line-height: 1.4;
+            transition: 0.3s; width: 100%; max-width: 700px; text-align: center; line-height: 1.4;
         }
-        .choice-btn:hover { transform: translateX(10px); background: #1e293b; border-color: #eab308; box-shadow: 0 5px 15px rgba(234, 179, 8, 0.3); }
+        .choice-btn:hover { transform: scale(1.02); background: #1e293b; border-color: #eab308; box-shadow: 0 5px 15px rgba(234, 179, 8, 0.3); }
 
-        /* RPG Dialogue Box (Bottom Half) */
+        /* RPG Dialogue Box */
         #dialogue-box {
             height: 220px; background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(0, 0, 0, 1));
             border-top: 2px solid #eab308; padding: 2.5rem; position: relative; cursor: pointer;
             box-sizing: border-box; z-index: 5;
         }
         
-        /* Speaker Name Tag */
         #speaker-name {
             position: absolute; top: -20px; left: 30px; background: #eab308; color: #000;
             padding: 5px 25px; font-weight: 900; font-size: 1.2rem; text-transform: uppercase;
@@ -111,18 +101,6 @@
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-        /* Full Screen Feedback Modal */
-        #feedback-modal {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95); display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 200; padding: 2rem; text-align: center;
-        }
-        #feedback-title { font-size: 4rem; text-transform: uppercase; margin: 0; }
-        .success { color: #34d399; text-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
-        .fail { color: #ef4444; text-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
-        #feedback-lore { max-width: 700px; font-size: 1.3rem; line-height: 1.6; color: #cbd5e1; margin: 2rem 0; }
-        .next-btn { padding: 1rem 3rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; background: #fff; color: #000; border: none; }
-
     </style>
 </head>
 <body>
@@ -133,60 +111,40 @@
 
     <main>
         <div id="vn-container">
-            
-            <!-- Visual Scene Area -->
             <div id="scene-view" class="scene-yam-suph">
-                
-                <!-- NEW: Dynamic Character Stage -->
                 <div id="character-stage" class="sprite-hidden"></div>
-
                 <div id="choices-container"></div>
             </div>
 
-            <!-- Interactive Dialogue Box -->
             <div id="dialogue-box" onclick="advanceDialogue()">
                 <div id="speaker-name" id="speaker-ui">Speaker</div>
                 <div id="dialogue-text"></div>
                 <div id="click-indicator">Click to continue ▼</div>
             </div>
-
         </div>
     </main>
 
-    <!-- Success/Fail Lore Screen -->
-    <div id="feedback-modal">
-        <h2 id="feedback-title"></h2>
-        <p id="feedback-lore"></p>
-        <button class="next-btn" onclick="nextScenario()">Continue Campaign</button>
-    </div>
-
     <script>
-        // Pure SVG Code for Characters (No images to download!)
+        // SVG Sprites
         const characterAssets = {
             elder: `
                 <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
                     <path d="M50 15 A 12 12 0 0 0 38 27 A 12 12 0 0 0 50 39 A 12 12 0 0 0 62 27 A 12 12 0 0 0 50 15 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
                     <path d="M38 33 Q 50 60 62 33 Q 50 45 38 33 Z" fill="#020617" stroke="#eab308" stroke-width="1.5"/>
                     <path d="M38 42 Q 15 70 5 120 L 95 120 Q 85 70 62 42 Q 50 50 38 42 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
-                    <path d="M85 30 L 85 120" stroke="#eab308" stroke-width="3"/> <!-- Wooden Staff -->
-                </svg>
-            `,
+                    <path d="M85 30 L 85 120" stroke="#eab308" stroke-width="3"/>
+                </svg>`,
             colonial: `
                 <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
-                    <!-- Tricorne Hat -->
                     <path d="M15 32 Q 50 8 85 32 L 72 40 L 28 40 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <!-- Head -->
                     <circle cx="50" cy="45" r="11" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <!-- Shoulders / Coat -->
                     <path d="M39 55 L 15 80 L 5 120 L 95 120 L 85 80 L 61 55 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <path d="M50 55 L 50 120" stroke="#38bdf8" stroke-width="2"/> <!-- Coat Lapel -->
-                </svg>
-            `,
+                    <path d="M50 55 L 50 120" stroke="#38bdf8" stroke-width="2"/>
+                </svg>`,
             divine: `
                 <div style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
                     <div style="width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #fde047 0%, transparent 70%); box-shadow: 0 0 100px #eab308; animation: pulseGlow 3s infinite;"></div>
-                </div>
-            `
+                </div>`
         };
 
         const scenarios = [
@@ -194,59 +152,64 @@
                 sceneClass: 'scene-yam-suph',
                 dialogue: [
                     { speaker: 'Elders of Israel', text: 'Moshe! The dust on the horizon... it is Pharaoh! His elite chariots are charging towards us!' },
-                    { speaker: 'Elders of Israel', text: 'The crushing waves of the Yam Suph are in front of us. We are completely trapped. Were there no graves in Egypt that you brought us here to die?' },
-                    { speaker: 'System', text: 'The people are panicking. The Egyptian army is closing in. You must make a command decision.' }
+                    { speaker: 'System', text: 'Like a general leading a ragtag army against an empire, the burden of their lives rests entirely on your shoulders.' },
+                    { speaker: 'System', text: 'The impassable sea is in front. The army is behind. You must make your command decision.' }
                 ],
                 choices: [
-                    { text: "Order the men to form a defensive line and prepare for a bloody military battle.", correct: false, lore: "Human strategy fails here. The Exodus thesis proves that Moshe's leadership was entirely dependent on Divine Providence, not military might. Fighting would have been a massacre." },
-                    { text: "Tell the people to stand firm, lift your staff, and trust entirely that Hashem will fight for them.", correct: true, lore: "Correct. As stated in your thesis, Moshe’s ultimate greatness was his submission to Divine Providence. By trusting Hashem completely, the sea split. (Bonus fact: Nachshon ben Aminadav jumped in first!)" }
+                    { text: "Form a defensive line and command the men to fight the chariots.", correct: false, result: [{speaker: 'System', text: 'Failure. That is Washington’s gritty strategy. Here, human military might leads to a massacre.'}] },
+                    { text: "Trust entirely in Hashem, raise your staff, and command the sea.", correct: true, result: [{speaker: 'System', text: 'Correct. A true leader bears the burden, but your method relies completely on Divine Providence. The sea splits.'}] },
+                    { text: "Negotiate a surrender to Pharaoh to spare the people's lives.", correct: false, result: [{speaker: 'System', text: 'Failure. A selfless leader does not surrender his people to slavery out of fear.'}] }
                 ]
             },
             {
                 sceneClass: 'scene-brooklyn',
                 dialogue: [
                     { speaker: 'General Putnam', text: 'General Washington, the British Army has cornered us in Brooklyn. We are heavily outnumbered.' },
-                    { speaker: 'General Putnam', text: 'The British fleet is blocking the harbor. If we stay here, they will crush us by morning, and the Revolution ends tomorrow.' },
-                    { speaker: 'System', text: 'You are outgunned and outmaneuvered. You must make a command decision.' }
+                    { speaker: 'System', text: 'You are trapped by an impassable water crossing and a ruthless empire. Your men look to you for a miracle.' },
+                    { speaker: 'System', text: 'If you stay, the Revolution ends tomorrow. What is your command decision?' }
                 ],
                 choices: [
-                    { text: "Pray for the river to part and wait for a miracle to destroy the British fleet.", correct: false, lore: "Unlike the Exodus, the Revolution required gritty human strategy. Waiting for a miracle here results in total capture and the end of America." },
-                    { text: "Requisition every small boat you can find and execute a silent midnight retreat across the river under the cover of fog.", correct: true, lore: "Correct! Washington's genius was strategic preservation. He relied on military strategy and the 'Greater Good' to keep the army alive to fight another day." }
+                    { text: "Order a silent midnight retreat across the river using small boats.", correct: true, result: [{speaker: 'System', text: 'Correct. You share Moshe’s burden, but you must use human strategy. The army escapes safely into the fog.'}] },
+                    { text: "Stand firm at the shore and pray for a miraculous wind to hit the fleet.", correct: false, result: [{speaker: 'System', text: 'Failure. That is Moshe’s method. Waiting for Providence here results in capture and the end of America.'}] },
+                    { text: "Launch a desperate frontal assault on the British lines for glory.", correct: false, result: [{speaker: 'System', text: 'Failure. Ego destroys armies. A true leader swallows his pride for the Greater Good.'}] }
                 ]
             },
             {
                 sceneClass: 'scene-calf',
                 dialogue: [
-                    { speaker: 'System', text: 'You descend from Mount Sinai carrying the Luchos (Tablets). You hear singing and shouting.' },
-                    { speaker: 'System', text: 'In the center of the camp, the people are dancing around an idol of a Golden Calf.' },
-                    { speaker: 'Hashem', text: 'They have quickly turned from the path. Let Me destroy them, and I will make you into a great nation instead.' },
-                    { speaker: 'System', text: 'You are offered the chance to be the sole founding father of a perfect, sinless nation. What is your response?' }
+                    { speaker: 'System', text: 'You descend Sinai to find the people dancing around the Golden Calf.' },
+                    { speaker: 'Hashem', text: 'They have turned from the path. Let Me destroy them, and I will make you into a great nation instead.' },
+                    { speaker: 'System', text: 'A new, perfect nation could start with you. Absolute power is tempting. What is your response?' }
                 ],
                 choices: [
-                    { text: "Accept the offer. The people have sinned, and a new nation will be pure.", correct: false, lore: "This is the ultimate test of ego, and you failed. A selfless leader does not abandon his people for personal glory." },
-                    { text: "Demand that Hashem spare them, and if not, erase your name from His book.", correct: true, lore: "Correct! This is the peak of Moshe's selfless leadership. He tied his entire existence to his people, refusing personal greatness at their expense." }
+                    { text: "Accept the offer and become the sole founder of a new nation.", correct: false, result: [{speaker: 'System', text: 'Failure. This is the ultimate test of ego, and you failed. A selfless leader does not abandon his people for glory.'}] },
+                    { text: "Purge the camp and return to Egypt alone to start over.", correct: false, result: [{speaker: 'System', text: 'Failure. You cannot abandon the mission. You must bear the weight of their failures too.'}] },
+                    { text: "Refuse the power. Tie your fate to the people and beg for them.", correct: true, result: [{speaker: 'System', text: 'Correct. Supreme selflessness. Like a true leader, you refused absolute power for the greater good of your people.'}] }
                 ]
             },
             {
                 sceneClass: 'scene-newburgh',
                 dialogue: [
-                    { speaker: 'Aide-de-Camp', text: 'General Washington, the war is ending, but Congress has refused to pay the army.' },
-                    { speaker: 'Aide-de-Camp', text: 'Your officers are furious. They are planning a military coup to overthrow Congress. They want to install you as King.' },
-                    { speaker: 'System', text: 'You have the loyalty of the entire military. You could take the continent for yourself. What is your response?' }
+                    { speaker: 'Aide-de-Camp', text: 'General Washington, Congress refuses to pay the army. The officers are planning a coup.' },
+                    { speaker: 'System', text: 'Your men are offering you a crown. It is the exact same temptation of absolute power faced by leaders of old.' },
+                    { speaker: 'System', text: 'You have the loyalty of the entire military. What is your response?' }
                 ],
                 choices: [
-                    { text: "Accept the crown. The country needs a strong ruler to survive.", correct: false, lore: "You failed. The thesis of the American Revolution is the rejection of monarchy. Taking absolute power ruins the Greater Good." },
-                    { text: "Put on your reading glasses, tell them you have grown blind in service to your country, and beg them to respect the republic.", correct: true, lore: "Correct! Washington's supreme act of selfless leadership. He voluntarily gave up ultimate power to preserve the democratic 'Greater Good'." }
+                    { text: "Accept the crown to maintain order and protect the new country.", correct: false, result: [{speaker: 'System', text: 'Failure. Taking absolute power ruins the Greater Good. You have become exactly what you fought against.'}] },
+                    { text: "Execute the ringleaders to prove your absolute strength and authority.", correct: false, result: [{speaker: 'System', text: 'Failure. This fractures the army and destroys the unity required to build a nation.'}] },
+                    { text: "Refuse the power. Beg them to respect the republic and lay down arms.", correct: true, result: [{speaker: 'System', text: 'Correct. Like Moshe, you rejected a crown. This sacrifice of ego secures the democratic future of the nation.'}] }
                 ]
             }
         ];
 
         let currentScenario = 0;
+        let activeSequence = [];
         let currentDialogueLine = 0;
         let isTyping = false;
         let typeInterval;
         let fullText = "";
         let activeSpeaker = "";
+        let onSequenceComplete = null;
         
         const sceneView = document.getElementById('scene-view');
         const characterStage = document.getElementById('character-stage');
@@ -254,42 +217,41 @@
         const dialogueText = document.getElementById('dialogue-text');
         const choicesContainer = document.getElementById('choices-container');
         const clickIndicator = document.getElementById('click-indicator');
-        const modal = document.getElementById('feedback-modal');
 
         function loadScenario() {
             if (currentScenario >= scenarios.length) {
-                window.location.href = 'game.html'; // Go back to hub when done
+                window.location.href = 'game.html'; // Go back to hub
                 return;
             }
-
+            
             let s = scenarios[currentScenario];
             sceneView.className = s.sceneClass;
             choicesContainer.style.display = 'none';
             characterStage.className = 'sprite-hidden';
+            
+            // Set up the main dialogue sequence
+            activeSequence = s.dialogue;
             currentDialogueLine = 0;
             activeSpeaker = "";
+            onSequenceComplete = showChoices;
             
             setTimeout(() => { showDialogueLine(); }, 300);
         }
 
         function showDialogueLine() {
-            let s = scenarios[currentScenario];
-            let line = s.dialogue[currentDialogueLine];
+            let line = activeSequence[currentDialogueLine];
             
-            // UI Color logic
-            let themeColor = '#eab308'; // Default Gold for Moshe's timeline
-            if (line.speaker === 'General Putnam' || line.speaker === 'Aide-de-Camp') themeColor = '#38bdf8'; // Blue for Washington's timeline
-            if (line.speaker === 'System') themeColor = '#ef4444'; // Red for system
+            let themeColor = '#eab308'; // Default Gold
+            if (line.speaker === 'General Putnam' || line.speaker === 'Aide-de-Camp') themeColor = '#38bdf8'; // Blue
+            if (line.speaker === 'System') themeColor = '#ef4444'; // Red
             
             speakerName.innerText = line.speaker;
             speakerName.style.background = themeColor;
             speakerName.style.color = (line.speaker === 'System') ? '#fff' : '#000';
             document.getElementById('dialogue-box').style.borderTopColor = themeColor;
             
-            // Handle Sprites (Only update if the speaker changes so we don't restart the breathing animation)
             if (activeSpeaker !== line.speaker) {
                 activeSpeaker = line.speaker;
-                
                 if (line.speaker === 'Elders of Israel') {
                     characterStage.innerHTML = characterAssets.elder;
                     characterStage.className = 'sprite-active';
@@ -300,15 +262,13 @@
                     characterStage.innerHTML = characterAssets.divine;
                     characterStage.className = 'sprite-active';
                 } else {
-                    characterStage.className = 'sprite-hidden'; // System has no sprite
+                    characterStage.className = 'sprite-hidden';
                 }
             }
 
-            // Typewriter effect
             fullText = line.text;
             dialogueText.innerHTML = '';
             clickIndicator.style.display = 'none';
-            
             isTyping = true;
             let charIndex = 0;
             
@@ -320,32 +280,29 @@
                     clearInterval(typeInterval);
                     finishTyping();
                 }
-            }, 30); // Typing speed
+            }, 25); 
         }
 
         function finishTyping() {
             isTyping = false;
             dialogueText.innerHTML = fullText;
             
-            // If it's the last line of dialogue, show choices instead of click indicator
-            if (currentDialogueLine === scenarios[currentScenario].dialogue.length - 1) {
+            if (currentDialogueLine === activeSequence.length - 1) {
                 clickIndicator.style.display = 'none';
-                setTimeout(showChoices, 500); 
+                setTimeout(() => { if(onSequenceComplete) onSequenceComplete(); }, 500); 
             } else {
                 clickIndicator.style.display = 'block';
             }
         }
 
         function advanceDialogue() {
-            if (choicesContainer.style.display === 'flex') return; // Don't click through if choices are up
+            if (choicesContainer.style.display === 'flex') return;
 
             if (isTyping) {
-                // Skip typing effect
                 clearInterval(typeInterval);
                 finishTyping();
             } else {
-                // Next line
-                if (currentDialogueLine < scenarios[currentScenario].dialogue.length - 1) {
+                if (currentDialogueLine < activeSequence.length - 1) {
                     currentDialogueLine++;
                     showDialogueLine();
                 }
@@ -358,34 +315,35 @@
                 let btn = document.createElement('button');
                 btn.className = 'choice-btn';
                 btn.innerText = choice.text;
-                // Stop the dialogue box from eating the click event
-                btn.onclick = (e) => { e.stopPropagation(); handleChoice(choice.correct, choice.lore); };
+                btn.onclick = (e) => { e.stopPropagation(); handleChoice(choice.correct, choice.result); };
                 choicesContainer.appendChild(btn);
             });
             choicesContainer.style.display = 'flex';
         }
 
-        function handleChoice(isCorrect, lore) {
-            modal.style.display = 'flex';
-            const feedbackTitle = document.getElementById('feedback-title');
-            const feedbackLore = document.getElementById('feedback-lore');
-
-            if (isCorrect) {
-                feedbackTitle.innerText = "COMMAND SUCCESSFUL";
-                feedbackTitle.className = "success";
-            } else {
-                feedbackTitle.innerText = "COMMAND FAILED";
-                feedbackTitle.className = "fail";
-            }
-            feedbackLore.innerText = lore;
+        // The Magic happens here: seamless in-engine feedback
+        function handleChoice(isCorrect, resultDialogue) {
+            choicesContainer.style.display = 'none';
             
-            modal.querySelector('.next-btn').onclick = () => {
-                modal.style.display = 'none';
+            // Override the sequence to play the feedback
+            activeSequence = resultDialogue;
+            currentDialogueLine = 0;
+            
+            onSequenceComplete = () => {
                 if (isCorrect) {
                     currentScenario++;
                     loadScenario();
+                } else {
+                    // Reset to the last line of the question so they can try again
+                    activeSequence = [scenarios[currentScenario].dialogue[scenarios[currentScenario].dialogue.length - 1]];
+                    currentDialogueLine = 0;
+                    activeSpeaker = ""; // force sprite update
+                    onSequenceComplete = showChoices;
+                    setTimeout(() => { showDialogueLine(); }, 300);
                 }
             };
+            
+            showDialogueLine();
         }
 
         // Start Game
