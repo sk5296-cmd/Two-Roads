@@ -46,16 +46,16 @@
         .scene-calf { background: radial-gradient(circle at center, #f59e0b 0%, #451a03 60%, #000 100%); }
         .scene-newburgh { background: radial-gradient(circle at center, #78350f 0%, #1e1b4b 100%); }
 
-        /* The New Environmental Background Layer */
+        /* Environmental Background Layer */
         #scene-background {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 1; opacity: 0.9;
+            z-index: 1; opacity: 1;
         }
 
         /* Character Sprite Stage */
         #character-stage {
             position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
-            width: 350px; height: 400px; pointer-events: none; z-index: 2;
+            width: 350px; height: 420px; pointer-events: none; z-index: 2;
             transition: opacity 0.4s ease, transform 0.4s ease;
         }
         .sprite-hidden { opacity: 0; transform: translate(-50%, 20px) !important; }
@@ -63,7 +63,6 @@
 
         @keyframes breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.02) translateY(-2px); } }
         #character-stage svg { animation: breathe 3s ease-in-out infinite; transform-origin: bottom center; filter: drop-shadow(0 -10px 20px rgba(0,0,0,0.8)); }
-
         @keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
 
         /* Choices Overlay */
@@ -112,14 +111,10 @@
     <main>
         <div id="vn-container">
             <div id="scene-view" class="scene-yam-suph">
-                
-                <!-- NEW: The Environmental Background Layer -->
                 <div id="scene-background"></div>
-
                 <div id="character-stage" class="sprite-hidden"></div>
                 <div id="choices-container"></div>
             </div>
-
             <div id="dialogue-box" onclick="advanceDialogue()">
                 <div id="speaker-name" id="speaker-ui">Speaker</div>
                 <div id="dialogue-text"></div>
@@ -129,21 +124,53 @@
     </main>
 
     <script>
-        // Character Assets (SVG)
+        // NEW: Detailed "Actual People" Vector Characters
         const characterAssets = {
             elder: `
-                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
-                    <path d="M50 15 A 12 12 0 0 0 38 27 A 12 12 0 0 0 50 39 A 12 12 0 0 0 62 27 A 12 12 0 0 0 50 15 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
-                    <path d="M38 33 Q 50 60 62 33 Q 50 45 38 33 Z" fill="#020617" stroke="#eab308" stroke-width="1.5"/>
-                    <path d="M38 42 Q 15 70 5 120 L 95 120 Q 85 70 62 42 Q 50 50 38 42 Z" fill="#020617" stroke="#eab308" stroke-width="2"/>
-                    <path d="M85 30 L 85 120" stroke="#eab308" stroke-width="3"/>
+                <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                    <!-- Wooden Staff -->
+                    <rect x="150" y="40" width="8" height="200" fill="#78350f" rx="4"/>
+                    <!-- Robe Back -->
+                    <path d="M 40 240 L 70 100 Q 100 80 130 100 L 160 240 Z" fill="#1e3a8a"/>
+                    <!-- Face -->
+                    <circle cx="100" cy="70" r="30" fill="#e2a76f"/>
+                    <!-- Eyes -->
+                    <circle cx="88" cy="65" r="3" fill="#000"/>
+                    <circle cx="112" cy="65" r="3" fill="#000"/>
+                    <!-- White Beard -->
+                    <path d="M 70 70 L 100 150 L 130 70 Q 100 110 70 70 Z" fill="#f8fafc"/>
+                    <!-- Turban -->
+                    <path d="M 60 50 Q 100 10 140 50 Q 100 30 60 50 Z" fill="#eab308"/>
+                    <path d="M 70 40 Q 100 0 130 40 Q 100 20 70 40 Z" fill="#fef08a"/>
+                    <!-- Robe Front / Sash -->
+                    <path d="M 70 100 L 130 100 L 120 240 L 80 240 Z" fill="#0284c7"/>
+                    <!-- Hand holding staff -->
+                    <circle cx="154" cy="140" r="12" fill="#e2a76f"/>
                 </svg>`,
             colonial: `
-                <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
-                    <path d="M15 32 Q 50 8 85 32 L 72 40 L 28 40 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <circle cx="50" cy="45" r="11" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <path d="M39 55 L 15 80 L 5 120 L 95 120 L 85 80 L 61 55 Z" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
-                    <path d="M50 55 L 50 120" stroke="#38bdf8" stroke-width="2"/>
+                <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
+                    <!-- Blue Coat -->
+                    <path d="M 30 240 L 60 110 Q 100 90 140 110 L 170 240 Z" fill="#1e3a8a"/>
+                    <!-- White Cravat & Vest -->
+                    <path d="M 70 110 L 100 240 L 130 110 Z" fill="#f8fafc"/>
+                    <path d="M 85 110 L 115 110 L 100 140 Z" fill="#e2e8f0"/> 
+                    <!-- Red Facings -->
+                    <path d="M 60 110 L 90 240 L 70 240 L 45 150 Z" fill="#b91c1c"/>
+                    <path d="M 140 110 L 110 240 L 130 240 L 155 150 Z" fill="#b91c1c"/>
+                    <!-- Face -->
+                    <circle cx="100" cy="70" r="28" fill="#fed7aa"/>
+                    <!-- Eyes -->
+                    <circle cx="88" cy="65" r="3" fill="#000"/>
+                    <circle cx="112" cy="65" r="3" fill="#000"/>
+                    <!-- White Wig Rolls -->
+                    <circle cx="65" cy="80" r="12" fill="#e2e8f0"/>
+                    <circle cx="60" cy="95" r="10" fill="#e2e8f0"/>
+                    <circle cx="135" cy="80" r="12" fill="#e2e8f0"/>
+                    <circle cx="140" cy="95" r="10" fill="#e2e8f0"/>
+                    <!-- Tricorne Hat -->
+                    <path d="M 30 50 Q 100 10 170 50 L 150 70 Q 100 40 50 70 Z" fill="#0f172a"/>
+                    <path d="M 70 55 Q 100 20 130 55 Z" fill="#0f172a"/>
+                    <path d="M 70 55 Q 100 20 130 55 Z" fill="none" stroke="#eab308" stroke-width="2"/>
                 </svg>`,
             divine: `
                 <div style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center;">
@@ -151,7 +178,7 @@
                 </div>`
         };
 
-        // NEW: Environmental Background Assets (SVG)
+        // NEW: Upgraded Backgrounds (Fixed Calf & Added Officers to Tent)
         const backgroundAssets = {
             yamSuph: `
                 <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
@@ -170,7 +197,7 @@
                 <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
                     <rect x="0" y="350" width="1000" height="150" fill="#020617"/>
                     <path d="M 0,350 Q 500,340 1000,350 L 1000,500 L 0,500 Z" fill="#0f172a"/>
-                    <!-- Small rowboats hinting at the retreat -->
+                    <!-- Rowboats hinting at retreat -->
                     <path d="M 200,400 L 300,400 L 280,420 L 220,420 Z" fill="#000"/>
                     <path d="M 700,420 L 850,420 L 820,450 L 730,450 Z" fill="#000"/>
                     <line x1="750" y1="410" x2="720" y2="460" stroke="#451a03" stroke-width="3"/>
@@ -180,35 +207,66 @@
             calf: `
                 <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
                     <path d="M 0,500 L 300,200 L 600,400 L 900,150 L 1000,250 L 1000,500 Z" fill="#451a03" opacity="0.6"/>
-                    <g transform="translate(500, 300)">
-                        <ellipse cx="0" cy="-20" rx="150" ry="150" fill="#f59e0b" opacity="0.3" filter="blur(30px)"/>
-                        <path d="M -40,50 L 40,50 L 50,100 L -50,100 Z" fill="#000"/>
-                        <path d="M -30,50 L -30,20 L -40,-10 L -15,0 L 10,20 L 40,10 L 45,-10 L 55,-5 L 45,30 L 45,50 Z" fill="#fcd34d"/>
+                    <ellipse cx="500" cy="250" rx="150" ry="150" fill="#f59e0b" opacity="0.3" filter="blur(30px)"/>
+                    
+                    <!-- Stepped Altar -->
+                    <g transform="translate(420, 320)">
+                        <path d="M 20 50 L 140 50 L 160 100 L 0 100 Z" fill="#78350f" stroke="#290f01" stroke-width="3"/>
+                        <path d="M 40 10 L 120 10 L 140 50 L 20 50 Z" fill="#92400e" stroke="#290f01" stroke-width="3"/>
+                    </g>
+                    
+                    <!-- Fixed Golden Calf Figure -->
+                    <g transform="translate(435, 230)">
+                        <rect x="30" y="50" width="10" height="40" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <rect x="50" y="50" width="10" height="40" fill="#d97706" stroke="#b45309" stroke-width="2"/>
+                        <rect x="90" y="50" width="10" height="40" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <rect x="110" y="50" width="10" height="40" fill="#d97706" stroke="#b45309" stroke-width="2"/>
+                        <ellipse cx="75" cy="40" rx="45" ry="25" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <path d="M 30 35 Q 15 30 20 60" fill="none" stroke="#fbbf24" stroke-width="4"/>
+                        <path d="M 100 20 L 130 5 L 145 25 L 115 45 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <polygon points="135,15 150,5 150,20" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                        <path d="M 125 5 Q 130 -15 140 -15 Q 135 -5 135 5 Z" fill="#fef08a"/>
+                        <path d="M 135 5 Q 140 -10 150 -10 Q 145 0 140 5 Z" fill="#fef08a" opacity="0.8"/>
                     </g>
                 </svg>`,
             newburgh: `
                 <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
-                    <!-- Tent flaps opening -->
                     <path d="M -100,0 L 400,100 L 400,500 L -100,500 Z" fill="#1e1b4b"/>
                     <path d="M 1100,0 L 600,100 L 600,500 L 1100,500 Z" fill="#1e1b4b"/>
                     <rect x="400" y="100" width="200" height="400" fill="#0f172a"/>
                     <!-- Starry Night -->
                     <circle cx="450" cy="150" r="2" fill="#fff"/>
                     <circle cx="550" cy="200" r="1.5" fill="#fff"/>
-                    <circle cx="480" cy="300" r="1" fill="#fff"/>
                     
-                    <!-- The Wooden Cabinet -->
-                    <path d="M 750,300 L 1000,350 L 1000,500 L 750,500 Z" fill="#451a03" stroke="#290f01" stroke-width="5"/>
-                    <path d="M 750,300 L 750,350 L 1000,400 L 1000,350 Z" fill="#78350f"/>
+                    <!-- NEW: Mutinous Officers in the Background Shadows -->
+                    <g opacity="0.4" transform="translate(100, 200)">
+                        <path d="M 50 150 L 80 50 Q 100 40 120 50 L 150 150 Z" fill="#1e3a8a"/>
+                        <circle cx="100" cy="30" r="20" fill="#0f172a"/>
+                        <path d="M 60 20 Q 100 0 140 20 L 130 30 Q 100 15 70 30 Z" fill="#020617"/>
+                    </g>
+                    <g opacity="0.3" transform="translate(200, 180) scale(0.9)">
+                        <path d="M 50 150 L 80 50 Q 100 40 120 50 L 150 150 Z" fill="#1e3a8a"/>
+                        <circle cx="100" cy="30" r="20" fill="#0f172a"/>
+                        <path d="M 60 20 Q 100 0 140 20 L 130 30 Q 100 15 70 30 Z" fill="#020617"/>
+                    </g>
+                    <g opacity="0.5" transform="translate(700, 220) scale(1.1)">
+                        <path d="M 50 150 L 80 50 Q 100 40 120 50 L 150 150 Z" fill="#1e3a8a"/>
+                        <circle cx="100" cy="30" r="20" fill="#0f172a"/>
+                        <path d="M 60 20 Q 100 0 140 20 L 130 30 Q 100 15 70 30 Z" fill="#020617"/>
+                    </g>
                     
-                    <!-- The Glasses (Visual Hint for the player!) -->
-                    <g transform="translate(820, 320) rotate(15)">
-                        <ellipse cx="25" cy="5" rx="40" ry="20" fill="#fde047" opacity="0.2" filter="blur(10px)"/>
-                        <circle cx="10" cy="5" r="12" fill="none" stroke="#eab308" stroke-width="3"/>
-                        <circle cx="40" cy="5" r="12" fill="none" stroke="#eab308" stroke-width="3"/>
-                        <path d="M 22 5 Q 25 0 28 5" fill="none" stroke="#eab308" stroke-width="3"/>
-                        <path d="M -2 5 L -15 -5" fill="none" stroke="#eab308" stroke-width="3"/>
-                        <path d="M 52 5 L 65 -5" fill="none" stroke="#eab308" stroke-width="3"/>
+                    <!-- Wooden Cabinet -->
+                    <path d="M 700,350 L 950,400 L 950,500 L 700,500 Z" fill="#451a03" stroke="#290f01" stroke-width="5"/>
+                    <path d="M 700,350 L 700,400 L 950,450 L 950,400 Z" fill="#78350f"/>
+                    
+                    <!-- The Reading Glasses -->
+                    <g transform="translate(780, 360) rotate(15) scale(1.5)">
+                        <ellipse cx="25" cy="5" rx="40" ry="20" fill="#fde047" opacity="0.3" filter="blur(5px)"/>
+                        <circle cx="10" cy="5" r="10" fill="rgba(255,255,255,0.2)" stroke="#fde047" stroke-width="2"/>
+                        <circle cx="35" cy="5" r="10" fill="rgba(255,255,255,0.2)" stroke="#fde047" stroke-width="2"/>
+                        <path d="M 20 5 Q 22 0 25 5" fill="none" stroke="#fde047" stroke-width="2"/>
+                        <path d="M 0 5 L -10 -5" fill="none" stroke="#fde047" stroke-width="2"/>
+                        <path d="M 45 5 L 55 -5" fill="none" stroke="#fde047" stroke-width="2"/>
                     </g>
                 </svg>`
         };
@@ -256,14 +314,14 @@
             {
                 sceneClass: 'scene-newburgh', bgAsset: 'newburgh',
                 dialogue: [
-                    { speaker: 'Aide-de-Camp', text: 'General Washington, Congress refuses to pay the army. The officers are planning a coup.' },
+                    { speaker: 'Aide-de-Camp', text: 'General Washington, Congress refuses to pay the army. The officers have gathered outside. They are planning a coup.' },
                     { speaker: 'System', text: 'Your men are offering you a crown. It is the exact same temptation of absolute power faced by leaders of old.' },
-                    { speaker: 'System', text: 'You have the loyalty of the entire military. What is your response?' }
+                    { speaker: 'Aide-de-Camp', text: 'They want to install you as King. They await your final address. I set your reading glasses on the cabinet.' }
                 ],
                 choices: [
                     { text: "Accept the crown to maintain order and protect the new country.", correct: false, result: [{speaker: 'System', text: 'Failure. Taking absolute power ruins the Greater Good. You have become exactly what you fought against.'}] },
                     { text: "Execute the ringleaders to prove your absolute strength and authority.", correct: false, result: [{speaker: 'System', text: 'Failure. This fractures the army and destroys the unity required to build a nation.'}] },
-                    { text: "Refuse the power. Beg them to respect the republic and lay down arms.", correct: true, result: [{speaker: 'System', text: 'Correct. Like Moshe, you rejected a crown. This sacrifice of ego secures the democratic future of the nation.'}] }
+                    { text: "Refuse the power. Put on your glasses and beg them to respect the republic.", correct: true, result: [{speaker: 'System', text: 'Correct. You put on your spectacles and say, "Gentlemen, permit me to put on my spectacles, for I have grown almost blind in the service of my country." The mutiny dissolves.'}] }
                 ]
             }
         ];
@@ -293,7 +351,7 @@
             
             let s = scenarios[currentScenario];
             sceneView.className = s.sceneClass;
-            sceneBackground.innerHTML = backgroundAssets[s.bgAsset]; // Load the artwork!
+            sceneBackground.innerHTML = backgroundAssets[s.bgAsset];
             
             choicesContainer.style.display = 'none';
             characterStage.className = 'sprite-hidden';
@@ -309,7 +367,7 @@
         function showDialogueLine() {
             let line = activeSequence[currentDialogueLine];
             
-            let themeColor = '#eab308'; // Default Gold
+            let themeColor = '#eab308'; // Gold
             if (line.speaker === 'General Putnam' || line.speaker === 'Aide-de-Camp') themeColor = '#38bdf8'; // Blue
             if (line.speaker === 'System') themeColor = '#ef4444'; // Red
             
