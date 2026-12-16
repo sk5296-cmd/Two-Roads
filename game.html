@@ -3,172 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Two Roads to Freedom - The Games</title>
+    <title>Two Roads to Freedom - Arcade Hub</title>
     <style>
-        /* Premium Modern Dark Theme */
         body {
-            background: radial-gradient(circle at top right, #1f1c2c, #000000);
+            margin: 0; padding: 0; min-height: 100vh;
+            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 50%, #000000 100%);
             color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
-            margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden;
-            display: flex; flex-direction: column;
+            overflow-x: hidden;
         }
 
-        nav {
-            display: flex; justify-content: center; gap: 1rem; padding: 2rem 1rem;
-            flex-wrap: wrap; background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(10px);
-            position: sticky; top: 0; z-index: 100;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4); border-bottom: 2px solid #ef4444; 
+        /* Animated Grid Background */
+        .bg-grid {
+            position: fixed; top: 0; left: 0; width: 200vw; height: 200vh;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px; z-index: -1;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            animation: gridMove 20s linear infinite;
         }
+        @keyframes gridMove { 100% { transform: perspective(500px) rotateX(60deg) translateY(0px) translateZ(-200px); } }
 
-        nav a {
-            color: #cbd5e1; text-decoration: none; padding: 0.8rem 1.5rem;
-            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 30px; transition: all 0.3s ease; font-weight: 600; text-transform: uppercase; font-size: 0.9rem;
+        header {
+            text-align: center; padding: 4rem 2rem 2rem; position: relative;
         }
-        nav a:hover, nav a.active {
-            background: #ef4444; color: #fff; border-color: #ef4444; transform: translateY(-3px);
-        }
-
-        main { 
-            display: flex; flex-direction: column; align-items: center; padding: 3rem 1rem; 
-            max-width: 1200px; margin: 0 auto;
-        }
-        
-        h1 { 
-            color: #fff; font-size: 2.8rem; text-align: center; margin-bottom: 0.5rem; 
-            text-transform: uppercase; letter-spacing: 4px; 
+        h1 {
+            font-size: 4rem; margin: 0; text-transform: uppercase; letter-spacing: 10px;
+            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text; color: transparent;
+            text-shadow: 0 0 40px rgba(129, 140, 248, 0.4);
         }
         .subtitle {
-            color: #cbd5e1; font-size: 1.2rem; text-align: center; margin-bottom: 3rem;
+            font-size: 1.2rem; color: #94a3b8; max-width: 800px; margin: 1.5rem auto 0;
+            line-height: 1.6; letter-spacing: 1px;
         }
 
-        /* 2x2 Grid for the Games */
-        .game-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 2rem;
-            width: 100%;
+        .arcade-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1px));
+            gap: 2rem; padding: 2rem; max-width: 1400px; margin: 0 auto; justify-content: center;
         }
 
-        /* Glassmorphism Game Cards */
         .game-card {
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 2.5rem;
-            display: flex;
-            flex-direction: column;
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
-            overflow: hidden;
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px;
+            padding: 2rem; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; position: relative; overflow: hidden;
         }
-
-        .game-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; }
-        
-        /* New Game Accents */
-        .card-runner::before { background: #0ea5e9; } /* Cyan/Blue */
-        .card-defense::before { background: #ef4444; } /* Red */
-        .card-puzzle::before { background: #8b5cf6; } /* Purple */
-        .card-stealth::before { background: #10b981; } /* Green */
-
+        .game-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, #818cf8, transparent);
+            opacity: 0; transition: 0.4s;
+        }
         .game-card:hover {
             transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
-            border-color: rgba(255, 255, 255, 0.3);
+            border-color: rgba(129, 140, 248, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 30px rgba(129, 140, 248, 0.2);
         }
+        .game-card:hover::before { opacity: 1; }
 
-        .game-title {
-            font-size: 1.8rem; color: #fff; margin: 0 0 1rem 0; text-transform: uppercase;
-        }
+        .game-number { font-size: 0.9rem; font-weight: bold; color: #38bdf8; letter-spacing: 3px; margin-bottom: 0.5rem; }
+        .game-title { font-size: 1.8rem; margin: 0 0 1rem 0; color: #fff; text-transform: uppercase; }
+        .game-lore { font-size: 0.95rem; color: #cbd5e1; line-height: 1.6; flex-grow: 1; margin-bottom: 2rem; }
         
-        .game-genre {
-            font-size: 0.85rem; font-weight: bold; text-transform: uppercase; 
-            letter-spacing: 2px; margin-bottom: 1rem;
-        }
-        .genre-runner { color: #38bdf8; }
-        .genre-defense { color: #f87171; }
-        .genre-puzzle { color: #a78bfa; }
-        .genre-stealth { color: #34d399; }
-
-        .game-desc {
-            color: #94a3b8; line-height: 1.6; margin-bottom: 2rem; flex-grow: 1;
-        }
-
         .play-btn {
-            display: inline-block; text-align: center;
-            padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px;
-            text-decoration: none; text-transform: uppercase; transition: all 0.2s;
-            color: #fff; border: none; cursor: pointer;
+            display: inline-block; text-align: center; text-decoration: none;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: #fff; font-weight: bold; padding: 1rem; border-radius: 10px;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
         }
-        
-        /* Button Colors */
-        .btn-runner { background: #0284c7; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4); }
-        .btn-runner:hover { background: #0ea5e9; }
-        
-        .btn-defense { background: #dc2626; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4); }
-        .btn-defense:hover { background: #ef4444; }
-        
-        .btn-puzzle { background: #7c3aed; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4); }
-        .btn-puzzle:hover { background: #8b5cf6; }
-        
-        .btn-stealth { background: #059669; box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4); }
-        .btn-stealth:hover { background: #10b981; }
+        .play-btn:hover { background: linear-gradient(45deg, #6366f1, #8b5cf6); box-shadow: 0 0 20px rgba(124, 58, 237, 0.6); transform: scale(1.05); }
 
     </style>
 </head>
 <body>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="leaders.html">The Leaders</a>
-        <a href="crossing.html">The Crossing</a>
-        <a href="journey.html">The Long Journey</a>
-        <a href="comparison.html">Where it Breaks</a>
-        <a href="game.html" class="active">The Games</a>
-        <a href="sources.html">Sources</a>
-    </nav>
+    <div class="bg-grid"></div>
 
-    <main>
-        <h1>The Interactive Arcade</h1>
-        <p class="subtitle">Experience the parallel history through four high-speed action games.</p>
+    <header>
+        <h1>Two Roads to Freedom</h1>
+        <p class="subtitle">A digital interactive study comparing the miraculous Exodus of <i>Yetzias Mitzrayim</i> under Moshe Rabbeinu, and the strategic endurance of the American Revolution of 1776 under George Washington. Select a simulation below to begin.</p>
+    </header>
+
+    <main class="arcade-grid">
         
-        <div class="game-grid">
-            
-            <!-- Game 1: The Crossing (Runner) -->
-            <div class="game-card card-runner">
-                <span class="game-genre genre-runner">High-Speed Dodger</span>
-                <h2 class="game-title">The Crossing</h2>
-                <p class="game-desc">Navigate the chaos. Dodge collapsing water walls and Egyptian chariots as you guide Bnei Yisrael through the Yam Suph, or weave past ice floes and cannon fire crossing the Delaware.</p>
-                <a href="game-runner.html" target="_blank" class="play-btn btn-runner">Play The Crossing</a>
-            </div>
-
-            <!-- Game 2: Hold the Line (Defense) -->
-            <div class="game-card card-defense">
-                <span class="game-genre genre-defense">Arcade Wave Defense</span>
-                <h2 class="game-title">Hold the Line</h2>
-                <p class="game-desc">A pure test of reflexes. Control Moshe to hold off swarms of Amalekite raiders, or command a Continental artillery battery defending Yorktown from charging British Redcoats.</p>
-                <a href="game-defense.html" target="_blank" class="play-btn btn-defense">Play Hold the Line</a>
-            </div>
-
-            <!-- Game 3: Echoes of History (Puzzle) -->
-            <div class="game-card card-puzzle">
-                <span class="game-genre genre-puzzle">Split-Screen Puzzle</span>
-                <h2 class="game-title">Echoes of History</h2>
-                <p class="game-desc">Control Moshe and Washington simultaneously with one set of controls. Navigate two entirely different mazes at once. Use the environment to desync their movements and dodge deadly traps.</p>
-                <a href="game-puzzle.html" target="_blank" class="play-btn btn-puzzle">Play Echoes</a>
-            </div>
-
-            <!-- Game 4: Midnight Escape (Stealth) -->
-            <div class="game-card card-stealth">
-                <span class="game-genre genre-stealth">Top-Down Stealth</span>
-                <h2 class="game-title">Midnight Escape</h2>
-                <p class="game-desc">Sneak Bnei Yisrael out of Goshen, or guide colonial spies past Hessian encampments. Memorize patrol routes, sprint through the gaps in their vision cones, and don't trip the alarms.</p>
-                <a href="game-stealth.html" target="_blank" class="play-btn btn-stealth">Play Midnight Escape</a>
-            </div>
-
+        <div class="game-card">
+            <div class="game-number">SIMULATION 01</div>
+            <h2 class="game-title">The Crossing</h2>
+            <p class="game-lore">Endurance under pressure. Dodge the pursuit of Pharaoh's chariots at the crashing waves of the <i>Yam Suph</i>, or navigate the treacherous ice of the Delaware River during the midnight crossing. Reflexes are everything.</p>
+            <a href="game-runner.html" class="play-btn">Launch Simulator</a>
         </div>
+
+        <div class="game-card">
+            <div class="game-number">SIMULATION 02</div>
+            <h2 class="game-title">Hold the Line</h2>
+            <p class="game-lore">Tactical defense. Strategically place resources to protect the Israelite encampment from desert hazards, or fortify the trenches of Valley Forge against the advancing British artillery. Hold your ground at all costs.</p>
+            <a href="game-defense.html" class="play-btn">Launch Simulator</a>
+        </div>
+
+        <div class="game-card">
+            <div class="game-number">SIMULATION 03</div>
+            <h2 class="game-title">Echoes of History</h2>
+            <p class="game-lore">A dual-timeline spatial puzzle. Control a Continental soldier and an Israelite scout simultaneously. Their paths are different, but their movements are linked. Use the terrain to align their steps and unlock the extraction points.</p>
+            <a href="game-puzzle.html" class="play-btn">Launch Simulator</a>
+        </div>
+
+        <div class="game-card">
+            <div class="game-number">SIMULATION 04</div>
+            <h2 class="game-title">Midnight Escape</h2>
+            <p class="game-lore">Pure stealth and sightlines. Navigate the heavily guarded ruins of Goshen or the occupied docks of Boston Harbor. Stay in the shadows, duck behind cover, and avoid the enemy lantern vision cones.</p>
+            <a href="game-stealth.html" class="play-btn">Launch Simulator</a>
+        </div>
+
     </main>
 
 </body>
