@@ -82,7 +82,6 @@
         .play-btn { background: #fff; color: #000; padding: 1rem 3rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; text-decoration: none; text-transform: uppercase; transition: 0.3s; cursor: pointer;}
         .play-btn:hover { background: #ef4444; color: #fff; }
 
-        /* Screen Shake */
         @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
         .shake-active { animation: shake 0.4s ease-in-out; }
 
@@ -100,7 +99,7 @@
     <canvas id="gameCanvas"></canvas>
 
     <div id="minimap-container">
-        <canvas id="minimap" width="160" height="110"></canvas>
+        <canvas id="minimap" width="180" height="180"></canvas>
     </div>
 
     <div id="instructions">
@@ -123,7 +122,7 @@
     <!-- The Victory UI -->
     <div id="victory-screen">
         <h1>Extraction Successful</h1>
-        <p>You have navigated the labyrinth, unlocked the truths of history, and lived to fight another day. True leadership requires bearing the burden of the people, whether through Divine Faith or Human Strategy.</p>
+        <p>You have survived the labyrinth by connecting the leaders, the crossings, and the long grueling journeys. You understand the true burden of leadership.</p>
         <a href="game.html" class="play-btn">Return to Command</a>
     </div>
 
@@ -143,51 +142,64 @@
         let gameState = 'playing'; 
         let activeGate = null; 
 
-        const player = { x: 1.5, y: 1.5, dir: 0, rotSpeed: 0.05, moveSpeed: 0.07 };
+        // SLOWED DOWN SPEED FOR ATMOSPHERE
+        const player = { x: 1.5, y: 1.5, dir: 0, rotSpeed: 0.045, moveSpeed: 0.045 };
 
-        // 0=Floor, 1=Wall, 2=Portal, 3,4,5=Gates
+        // MASSIVE 21x21 LABYRINTH
+        // 0=Floor, 1=Wall, 2=Portal, 3=Gate1, 4=Gate2, 5=Gate3
         const map = [
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,1,1,1,0,0,0,0,0,1,1,0,0,0,1], 
-            [1,0,1,1,1,0,1,1,1,0,1,1,0,1,0,1], 
-            [1,0,0,0,3,0,1,0,0,0,1,1,0,1,0,1], 
-            [1,1,1,1,1,0,1,0,1,1,1,1,0,1,0,1], 
-            [1,0,0,0,0,0,0,0,4,0,0,0,0,1,0,1], 
-            [1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1], 
-            [1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1], 
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,5,1], 
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1], 
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] 
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
+            [1,0,1,0,3,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,1], // Gate 3 (The Leaders) at x:4, y:3
+            [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0,1],
+            [1,1,1,1,1,0,1,1,1,0,1,0,1,0,1,1,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1],
+            [1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,0,0,4,0,0,0,1,0,1,0,1], // Gate 4 (The Crossing) at x:12, y:9
+            [1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1],
+            [1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,5,0,1], // Gate 5 (The Long Journey) at x:18, y:17
+            [1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,1], // Exit Portal at x:18, y:19
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] 
         ];
         const MAP_WIDTH = map[0].length;
         const MAP_HEIGHT = map.length;
 
-        // NEW: Fog of War Discovered Array
+        // Fog of War Array
         const discovered = Array.from({length: MAP_HEIGHT}, () => Array(MAP_WIDTH).fill(false));
 
+        // UPDATED CONTENT TO MATCH YOUR 3 THESIS SECTIONS
         const thesisData = {
             3: {
-                title: "Gate of Rebellion", color: "#eab308",
-                q: "Both Moshe and Washington faced overwhelming mutinies from their own people (The Golden Calf & The Newburgh Conspiracy). How did their leadership styles align to resolve them?",
+                title: "Gate of The Leaders", color: "#eab308", // Yellow
+                q: "Both Moshe and Washington were unlikely leaders chosen for an impossible task. What core leadership trait defined their success against overwhelming empires?",
                 choices: [
-                    { t: "They both rejected offers of absolute power and sacrificed their egos for the greater good of the nation.", c: true },
-                    { t: "They both used their military superiority to execute the ringleaders and instill fear.", c: false, f: "Incorrect. Execution destroys unity. A selfless leader bears the burden of the people." }
+                    { t: "They refused absolute power, constantly sacrificing their own egos for the greater good of the people.", c: true },
+                    { t: "They ruthlessly eliminated political rivals to consolidate absolute control over their fragile new nations.", c: false, f: "Incorrect. A dictator destroys unity. A true leader bears the burden of the people." }
                 ]
             },
             4: {
-                title: "Gate of The Crossing", color: "#38bdf8",
-                q: "While their ultimate goals were the same, their methods were completely opposite. At their impassable water crossings (Yam Suph & The Delaware), what was the difference?",
+                title: "Gate of The Crossing", color: "#38bdf8", // Blue
+                q: "At their impassable water crossings (Yam Suph and the Delaware River), their ultimate goals were identical, but their methods were completely opposite. What was the difference?",
                 choices: [
-                    { t: "Moshe built a fleet of ships to cross the sea, while Washington prayed for the river to freeze.", c: false, f: "Incorrect. You have it backward. Washington used strategy; Moshe used faith." },
-                    { t: "Moshe relied entirely on Divine Providence, while Washington employed gritty human strategy and deception.", c: true }
+                    { t: "Moshe utilized superior military tactics, while Washington simply waited on the shoreline for a miracle to freeze the river.", c: false, f: "Incorrect. You have it backward. Washington used human strategy; Moshe used Divine faith." },
+                    { t: "Moshe relied completely on absolute Divine Faith, while Washington employed gritty human military strategy and deception.", c: true }
                 ]
             },
             5: {
-                title: "Gate of The Thesis", color: "#c084fc",
-                q: "What is the ultimate thesis comparing the Exodus to the American Revolution?",
+                title: "Gate of The Long Journey", color: "#c084fc", // Purple
+                q: "During the grueling journey to freedom, both nations broke down and mutinied (The Golden Calf & The Newburgh Conspiracy). How did the leaders save them?",
                 choices: [
-                    { t: "They prove that a strong monarchy is the only way to keep a newly formed nation from collapsing.", c: false, f: "Incorrect. The entire point of both revolutions was the rejection of tyranny." },
-                    { t: "They are parallel stories of selfless leaders guiding a nation to freedom, requiring either absolute Divine Faith or brilliant Human Strategy.", c: true }
+                    { t: "They tied their own fate to the people, stepping down to the people's level to beg for them and remind them of their purpose.", c: true },
+                    { t: "They abandoned the mission entirely and formed a new loyalist army to violently punish the rebels.", c: false, f: "Incorrect. A selfless leader does not abandon his people when the journey breaks them." }
                 ]
             }
         };
@@ -253,13 +265,12 @@
 
         function raycast() {
             const theme = isMosheTheme ? themes.moshe : themes.washington;
-            const bobOffset = Math.sin(walkCycle) * 15;
+            const bobOffset = Math.sin(walkCycle) * 12; // Slower bob
             const horizon = (canvas.height / 2) + bobOffset;
             
             ctx.fillStyle = theme.ceiling; ctx.fillRect(0, 0, canvas.width, horizon);
             ctx.fillStyle = theme.floor; ctx.fillRect(0, horizon, canvas.width, canvas.height - horizon);
 
-            // Light up immediate 3x3 grid around player to prevent jagged rendering behind them
             const px = Math.floor(player.x), py = Math.floor(player.y);
             for(let dy=-1; dy<=1; dy++) {
                 for(let dx=-1; dx<=1; dx++) {
@@ -283,7 +294,7 @@
 
                 while (hit === 0) {
                     if(mapY >= 0 && mapY < MAP_HEIGHT && mapX >= 0 && mapX < MAP_WIDTH) {
-                        discovered[mapY][mapX] = true; // Fog of War Mapping
+                        discovered[mapY][mapX] = true; 
                     }
                     if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; } 
                     else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
@@ -293,7 +304,7 @@
                     } else { hit = -1; }
                 }
                 
-                if(hit > 0) discovered[mapY][mapX] = true; // Map the wall hit
+                if(hit > 0) discovered[mapY][mapX] = true; 
 
                 if (side === 0) perpWallDist = (mapX - player.x + (1 - stepX) / 2) / rayDirX;
                 else perpWallDist = (mapY - player.y + (1 - stepY) / 2) / rayDirY;
@@ -308,7 +319,8 @@
                 if (hit === 1) {
                     const baseColor = side === 1 ? theme.wallDark : theme.wallLight;
                     const r = parseInt(baseColor.slice(1,3), 16), g = parseInt(baseColor.slice(3,5), 16), b = parseInt(baseColor.slice(5,7), 16);
-                    const fogInt = Math.max(0, 1 - (perpWallDist / 9)); 
+                    // Increased view distance slightly for bigger maze (from 9 to 11)
+                    const fogInt = Math.max(0, 1 - (perpWallDist / 11)); 
                     color = `rgb(${Math.floor(r*fogInt + theme.fog[0]*(1-fogInt))}, ${Math.floor(g*fogInt + theme.fog[1]*(1-fogInt))}, ${Math.floor(b*fogInt + theme.fog[2]*(1-fogInt))})`;
                 } 
                 else if (hit === 2) { color = `rgb(${50 + 100*pulse}, ${200 + 55*pulse}, ${150 + 100*pulse})`; } 
@@ -327,7 +339,7 @@
 
             for (let y = 0; y < MAP_HEIGHT; y++) {
                 for (let x = 0; x < MAP_WIDTH; x++) {
-                    if (!discovered[y][x]) continue; // FOG OF WAR
+                    if (!discovered[y][x]) continue; 
 
                     if (map[y][x] === 1) minimapCtx.fillStyle = 'rgba(255,255,255,0.4)';
                     else if (map[y][x] === 2) minimapCtx.fillStyle = '#34d399';
@@ -349,14 +361,11 @@
                 if (keys['arrowright']) player.dir += player.rotSpeed;
 
                 if (keys['w'] || keys['arrowup']) { moveStepX = Math.cos(player.dir)*player.moveSpeed; moveStepY = Math.sin(player.dir)*player.moveSpeed; isMoving = true; }
-                
-                // FIXED TYPO HERE!
                 if (keys['s'] || keys['arrowdown']) { moveStepX = -Math.cos(player.dir)*player.moveSpeed; moveStepY = -Math.sin(player.dir)*player.moveSpeed; isMoving = true; }
-                
                 if (keys['a']) { moveStepX = Math.cos(player.dir - Math.PI/2)*player.moveSpeed; moveStepY = Math.sin(player.dir - Math.PI/2)*player.moveSpeed; isMoving = true; }
                 if (keys['d']) { moveStepX = Math.cos(player.dir + Math.PI/2)*player.moveSpeed; moveStepY = Math.sin(player.dir + Math.PI/2)*player.moveSpeed; isMoving = true; }
 
-                if (isMoving) walkCycle += 0.2;
+                if (isMoving) walkCycle += 0.15; // Slower bobbing
                 else if (walkCycle % (Math.PI*2) !== 0) { walkCycle += 0.1; if (Math.abs(Math.sin(walkCycle)) < 0.1) walkCycle = 0; }
 
                 const targetX = Math.floor(player.x + moveStepX + (moveStepX > 0 ? 0.2 : -0.2));
