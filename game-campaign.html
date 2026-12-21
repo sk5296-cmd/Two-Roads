@@ -11,7 +11,7 @@
             background: #000; overflow-x: hidden; user-select: none;
         }
 
-        /* Nav Bar */
+        /* Nav Bar - Updated for consistency */
         nav {
             display: flex; justify-content: center; gap: 1rem; padding: 1.5rem;
             background: rgba(0, 0, 0, 0.9); position: relative; z-index: 100;
@@ -20,8 +20,12 @@
         nav a {
             color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
             border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.3s;
+            border: 1px solid transparent;
         }
-        nav a:hover { background: #eab308; color: #000; }
+        nav a:hover, nav a.active { 
+            background: #eab308; color: #000; border-color: #eab308;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);
+        }
 
         main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; padding: 2rem; position: relative; }
 
@@ -105,7 +109,9 @@
 <body>
 
     <nav>
-        <a href="game.html">Back to Arcade Hub</a>
+        <a href="index.html">The Thesis</a>
+        <a href="game.html">Arcade Hub</a>
+        <a href="hei-teves.html">Hei Teves (Extra Credit)</a>
     </nav>
 
     <main>
@@ -124,7 +130,7 @@
     </main>
 
     <script>
-        // NEW: Detailed "Actual People" Vector Characters
+        // Detailed "Actual People" Vector Characters
         const characterAssets = {
             elder: `
                 <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:100%;">
@@ -178,7 +184,7 @@
                 </div>`
         };
 
-        // NEW: Upgraded Backgrounds (Fixed Calf & Added Officers to Tent)
+        // Upgraded Backgrounds
         const backgroundAssets = {
             yamSuph: `
                 <svg viewBox="0 0 1000 500" preserveAspectRatio="none" style="width:100%; height:100%;">
@@ -238,7 +244,7 @@
                     <circle cx="450" cy="150" r="2" fill="#fff"/>
                     <circle cx="550" cy="200" r="1.5" fill="#fff"/>
                     
-                    <!-- NEW: Mutinous Officers in the Background Shadows -->
+                    <!-- Mutinous Officers in the Background Shadows -->
                     <g opacity="0.4" transform="translate(100, 200)">
                         <path d="M 50 150 L 80 50 Q 100 40 120 50 L 150 150 Z" fill="#1e3a8a"/>
                         <circle cx="100" cy="30" r="20" fill="#0f172a"/>
