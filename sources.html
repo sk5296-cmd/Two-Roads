@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sources - Two Roads to Freedom</title>
+    <style>
+        /* Premium Modern Dark Theme - Global */
+        body {
+            background: radial-gradient(circle at top right, #1f1c2c, #000000);
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem 1rem;
+            flex-wrap: wrap;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            border-bottom: 2px solid #3b82f6;
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            background: #3b82f6;
+            color: #fff;
+            border-color: #3b82f6;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            font-weight: 900;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+        }
+
+        h1::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #f59e0b, #10b981);
+            margin: 1.5rem auto 3rem;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: 1.25rem;
+            color: #cbd5e1;
+            max-width: 800px;
+            margin: 0 auto 4rem;
+            line-height: 1.8;
+        }
+
+        /* Sources Categories Grid */
+        .sources-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .source-category {
+            background: rgba(30, 30, 35, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .source-category::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            border-radius: 16px 0 0 16px;
+        }
+
+        .cat-us::before { background: #3b82f6; }
+        .cat-israel::before { background: #f59e0b; }
+        .cat-hetex::before { background: #8b5cf6; }
+        .cat-media::before { background: #10b981; }
+
+        .source-category h2 {
+            font-size: 2rem;
+            color: #fff;
+            margin: 0 0 1.5rem 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .cat-us h2 { color: #60a5fa; }
+        .cat-israel h2 { color: #fbbf24; }
+        .cat-hetex h2 { color: #c084fc; }
+        .cat-media h2 { color: #34d399; }
+
+        ul.source-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        ul.source-list li {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        ul.source-list li:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .source-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        .source-desc {
+            font-size: 1.05rem;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .source-category {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html">The Game</a>
+        <a href="hei-teves.html">Hei Teves</a>
+        <a href="sources.html" class="active">Sources</a>
+    </nav>
+
+    <main>
+        <h1>Bibliography & Sources</h1>
+        <p class="intro-text">This project bridges historical eras and textual traditions. Below is the complete record of primary texts, scholarly works, court transcripts, and media references utilized in constructing this comparative exhibition.</p>
+        
+        <div class="sources-grid">
+            
+            <!-- American Revolution Section -->
+            <div class="source-category cat-us">
+                <h2>The American Revolution & 1776</h2>
+                <ul class="source-list">
+                    <li>
+                        <span class="source-title">McCullough, David. <em>1776</em>.</span>
+                        <p class="source-desc">Simon & Schuster, 2005. Used extensively for the psychological and logistical realities of Washington's leadership, the crossing of the Delaware River, and the hardships at Valley Forge.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">The U.S. National Archives. <em>The Declaration of Independence & The U.S. Constitution</em>.</span>
+                        <p class="source-desc">Primary political framework referencing Enlightenment philosophies, natural rights, and the establishment of a secular republic through human legislation.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">Leutze, Emanuel. <em>Washington Crossing the Delaware</em> (1851).</span>
+                        <p class="source-desc">Oil on canvas, Metropolitan Museum of Art, New York. Primary visual asset representing the iconic winter military crossing.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Biblical Exodus Section -->
+            <div class="source-category cat-israel">
+                <h2>Yetzias Mitzrayim & Torah Sources</h2>
+                <ul class="source-list">
+                    <li>
+                        <span class="source-title">The Torah (Chumash). <em>Sefer Shemot (Exodus) & Sefer Devarim (Deuteronomy)</em>.</span>
+                        <p class="source-desc">Primary spiritual text detailing the narrative of Egyptian bondage, the burning bush, the splitting of the Yam Suph, the giving of the Torah at Sinai, and the 40-year desert journey.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">Classical Commentaries (Rashi, Ramban, and Midrash).</span>
+                        <p class="source-desc">Expository frameworks detailing Moshe Rabbeinu's reluctance, the spiritual dimensions of leadership, Korach's rebellion, and the transition from physical liberation to a divine covenant.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Hei Teves Section -->
+            <div class="source-category cat-hetex">
+                <h2>Hei Teves & The Trial of the Seforim</h2>
+                <ul class="source-list">
+                    <li>
+                        <span class="source-title">U.S. District Court, Eastern District of New York. <em>Agudas Chassidei Chabad v. Gourary</em> (1987).</span>
+                        <p class="source-desc">The official 40-page federal ruling issued by Judge Charles P. Sifton on the 5th of Teves, 5747, determining ownership of the movement's library.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">Federal Court Deposition Transcripts. <em>Testimony of Rebbetzin Chaya Mushka Schneerson</em>.</span>
+                        <p class="source-desc">Historical court records capturing her pivotal testimony regarding the interconnected relationship between the Rebbe, the Chassidim, and the sacred books.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">Rabbi Menachem M. Schneerson. <em>Public Addresses (Sichos) of Hei Teves and 5747/5748</em>.</span>
+                        <p class="source-desc">Published discourses explaining the spiritual significance of the trial as a defense of the seat of leadership and the eternity of Torah study.</p>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Media & Visual Assets Section -->
+            <div class="source-category cat-media">
+                <h2>Media & Image References</h2>
+                <ul class="source-list">
+                    <li>
+                        <span class="source-title">Chabad.org Archive & Media Center.</span>
+                        <p class="source-desc">Historical portrait photography of Rabbi Yosef Yitzchak Schneersohn and Rabbi Menachem M. Schneerson used throughout the exhibition.</p>
+                    </li>
+                    <li>
+                        <span class="source-title">Wikimedia Commons & The New Yorker.</span>
+                        <p class="source-desc">Archival photography of 770 Eastern Parkway, historical paintings of the U.S. Constitutional Convention, and classical artwork of biblical events.</p>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
