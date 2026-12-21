@@ -5,102 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Labyrinth - Thesis Survival</title>
     <style>
-        body {
-            margin: 0; padding: 0; background: #000; overflow: hidden;
-            font-family: 'Segoe UI', system-ui, sans-serif; user-select: none;
-            color: #fff;
-        }
+        body { margin: 0; padding: 0; background: #000; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; color: #fff; }
 
-        /* Top Nav */
-        nav {
-            position: absolute; top: 0; width: 100%; display: flex; justify-content: space-between;
-            padding: 1.5rem 2rem; box-sizing: border-box; z-index: 100; pointer-events: none;
-        }
-        nav a, nav button {
-            pointer-events: auto; background: rgba(0, 0, 0, 0.8); color: #cbd5e1;
-            text-decoration: none; padding: 0.6rem 1.2rem; border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 30px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.3s;
-        }
+        /* Updated Game Nav */
+        nav { position: absolute; top: 0; width: 100%; display: flex; justify-content: space-between; padding: 1.5rem 2rem; box-sizing: border-box; z-index: 100; pointer-events: none; }
+        .nav-links, nav button { pointer-events: auto; display: flex; gap: 1rem; }
+        nav a, nav button { background: rgba(0, 0, 0, 0.8); color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 30px; font-weight: bold; text-transform: uppercase; cursor: pointer; transition: 0.3s; }
         nav a:hover, nav button:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+        nav a.active { background: #eab308; color: #000; border-color: #eab308; }
 
-        /* The 3D Canvas */
         #gameCanvas { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
-
-        /* HUD: Minimap */
-        #minimap-container {
-            position: absolute; bottom: 30px; right: 30px;
-            background: rgba(0,0,0,0.6); padding: 10px; border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px);
-        }
+        #minimap-container { position: absolute; bottom: 30px; right: 30px; background: rgba(0,0,0,0.6); padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); }
         #minimap { display: block; border-radius: 5px; }
-
-        /* HUD: Instructions */
-        #instructions {
-            position: absolute; bottom: 30px; left: 30px; background: rgba(0,0,0,0.6);
-            padding: 15px 25px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
-            backdrop-filter: blur(5px); font-size: 0.9rem; line-height: 1.6; color: #94a3b8;
-        }
+        #instructions { position: absolute; bottom: 30px; left: 30px; background: rgba(0,0,0,0.6); padding: 15px 25px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(5px); font-size: 0.9rem; line-height: 1.6; color: #94a3b8; }
         .key { background: #fff; color: #000; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        #theme-banner { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #fef08a; padding: 5px 20px; border-radius: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; font-size: 1rem; transition: 0.5s; text-shadow: 0 0 10px rgba(0,0,0,0.8); }
 
-        /* Theme Banner */
-        #theme-banner {
-            position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
-            background: rgba(234, 179, 8, 0.2); border: 1px solid #eab308; color: #fef08a;
-            padding: 5px 20px; border-radius: 20px; font-weight: 900; text-transform: uppercase;
-            letter-spacing: 3px; font-size: 1rem; transition: 0.5s; text-shadow: 0 0 10px rgba(0,0,0,0.8);
-        }
-
-        /* Thesis Check UI (The Gates) */
-        #quiz-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 150; backdrop-filter: blur(10px);
-        }
-        .quiz-box {
-            background: linear-gradient(135deg, rgba(30,27,75,0.9), rgba(15,23,42,0.9));
-            border: 2px solid #eab308; border-radius: 15px; padding: 3rem; max-width: 800px;
-            text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-        }
+        #quiz-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 150; backdrop-filter: blur(10px); }
+        .quiz-box { background: linear-gradient(135deg, rgba(30,27,75,0.9), rgba(15,23,42,0.9)); border: 2px solid #eab308; border-radius: 15px; padding: 3rem; max-width: 800px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
         #quiz-title { color: #eab308; font-size: 2rem; text-transform: uppercase; letter-spacing: 3px; margin-top: 0; }
         #quiz-text { font-size: 1.2rem; line-height: 1.6; margin-bottom: 2rem; color: #f8fafc; }
-        .quiz-btn {
-            display: block; width: 100%; background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 1rem; margin-bottom: 1rem;
-            font-size: 1.1rem; border-radius: 8px; cursor: pointer; transition: 0.3s; text-align: left;
-        }
+        .quiz-btn { display: block; width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 1rem; margin-bottom: 1rem; font-size: 1.1rem; border-radius: 8px; cursor: pointer; transition: 0.3s; text-align: left; }
         .quiz-btn:hover { background: rgba(255,255,255,0.1); transform: translateX(10px); border-color: #eab308; }
         #quiz-feedback { margin-top: 1.5rem; font-weight: bold; font-size: 1.1rem; min-height: 1.5rem; }
 
-        /* Victory Screen */
-        #victory-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.95); display: none; flex-direction: column;
-            justify-content: center; align-items: center; z-index: 200; text-align: center;
-        }
+        #victory-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 200; text-align: center; }
         #victory-screen h1 { font-size: 4rem; color: #34d399; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px rgba(52, 211, 153, 0.5); }
         #victory-screen p { font-size: 1.2rem; color: #cbd5e1; max-width: 700px; line-height: 1.6; margin: 1.5rem 0 3rem 0; }
         .play-btn { background: #fff; color: #000; padding: 1rem 3rem; font-size: 1.2rem; font-weight: bold; border-radius: 30px; text-decoration: none; text-transform: uppercase; transition: 0.3s; cursor: pointer;}
         .play-btn:hover { background: #ef4444; color: #fff; }
-
         @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
         .shake-active { animation: shake 0.4s ease-in-out; }
-
     </style>
 </head>
 <body>
 
     <nav>
-        <a href="game.html">← Arcade Hub</a>
+        <div class="nav-links">
+            <a href="index.html">The Thesis</a>
+            <a href="game.html">Arcade Hub</a>
+            <a href="hei-teves.html">Hei Teves (Extra Credit)</a>
+        </div>
         <button onclick="toggleTheme()">[T] Switch Timeline</button>
     </nav>
 
     <div id="theme-banner">Pharaoh's Prison Crypt</div>
-
     <canvas id="gameCanvas"></canvas>
 
-    <div id="minimap-container">
-        <canvas id="minimap" width="180" height="180"></canvas>
-    </div>
+    <div id="minimap-container"><canvas id="minimap" width="180" height="180"></canvas></div>
 
     <div id="instructions">
         <strong>CONTROLS</strong><br>
@@ -109,7 +61,6 @@
         Unlock the <span style="color:#eab308; font-weight:bold;">Thesis Gates</span> to escape.
     </div>
 
-    <!-- The Educational Gate UI -->
     <div id="quiz-screen">
         <div class="quiz-box" id="quiz-box">
             <h2 id="quiz-title">Memory Fragment</h2>
@@ -119,7 +70,6 @@
         </div>
     </div>
 
-    <!-- The Victory UI -->
     <div id="victory-screen">
         <h1>Extraction Successful</h1>
         <p>You have survived the labyrinth by connecting the leaders, the crossings, and the long grueling journeys. You understand the true burden of leadership.</p>
@@ -142,22 +92,19 @@
         let gameState = 'playing'; 
         let activeGate = null; 
 
-        // SLOWED DOWN SPEED FOR ATMOSPHERE
         const player = { x: 1.5, y: 1.5, dir: 0, rotSpeed: 0.045, moveSpeed: 0.045 };
 
-        // MASSIVE 21x21 LABYRINTH
-        // 0=Floor, 1=Wall, 2=Portal, 3=Gate1, 4=Gate2, 5=Gate3
         const map = [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
             [1,0,1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
-            [1,0,1,0,3,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,1], // Gate 3 (The Leaders) at x:4, y:3
+            [1,0,1,0,3,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,1],
             [1,0,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,0,1],
             [1,0,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0,1],
             [1,1,1,1,1,0,1,1,1,0,1,0,1,0,1,1,1,1,1,0,1],
             [1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1],
             [1,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1,0,1],
-            [1,0,1,0,0,0,0,0,1,0,0,0,4,0,0,0,1,0,1,0,1], // Gate 4 (The Crossing) at x:12, y:9
+            [1,0,1,0,0,0,0,0,1,0,0,0,4,0,0,0,1,0,1,0,1],
             [1,0,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,0,1],
             [1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,1],
             [1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1],
@@ -165,43 +112,19 @@
             [1,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1],
             [1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1],
             [1,0,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1],
-            [1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,5,0,1], // Gate 5 (The Long Journey) at x:18, y:17
+            [1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,5,0,1],
             [1,0,1,0,1,1,1,0,1,0,1,1,1,1,1,0,1,1,1,0,1],
-            [1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,1], // Exit Portal at x:18, y:19
+            [1,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] 
         ];
         const MAP_WIDTH = map[0].length;
         const MAP_HEIGHT = map.length;
-
-        // Fog of War Array
         const discovered = Array.from({length: MAP_HEIGHT}, () => Array(MAP_WIDTH).fill(false));
 
-        // UPDATED CONTENT TO MATCH YOUR 3 THESIS SECTIONS
         const thesisData = {
-            3: {
-                title: "Gate of The Leaders", color: "#eab308", // Yellow
-                q: "Both Moshe and Washington were unlikely leaders chosen for an impossible task. What core leadership trait defined their success against overwhelming empires?",
-                choices: [
-                    { t: "They refused absolute power, constantly sacrificing their own egos for the greater good of the people.", c: true },
-                    { t: "They ruthlessly eliminated political rivals to consolidate absolute control over their fragile new nations.", c: false, f: "Incorrect. A dictator destroys unity. A true leader bears the burden of the people." }
-                ]
-            },
-            4: {
-                title: "Gate of The Crossing", color: "#38bdf8", // Blue
-                q: "At their impassable water crossings (Yam Suph and the Delaware River), their ultimate goals were identical, but their methods were completely opposite. What was the difference?",
-                choices: [
-                    { t: "Moshe utilized superior military tactics, while Washington simply waited on the shoreline for a miracle to freeze the river.", c: false, f: "Incorrect. You have it backward. Washington used human strategy; Moshe used Divine faith." },
-                    { t: "Moshe relied completely on absolute Divine Faith, while Washington employed gritty human military strategy and deception.", c: true }
-                ]
-            },
-            5: {
-                title: "Gate of The Long Journey", color: "#c084fc", // Purple
-                q: "During the grueling journey to freedom, both nations broke down and mutinied (The Golden Calf & The Newburgh Conspiracy). How did the leaders save them?",
-                choices: [
-                    { t: "They tied their own fate to the people, stepping down to the people's level to beg for them and remind them of their purpose.", c: true },
-                    { t: "They abandoned the mission entirely and formed a new loyalist army to violently punish the rebels.", c: false, f: "Incorrect. A selfless leader does not abandon his people when the journey breaks them." }
-                ]
-            }
+            3: { title: "Gate of The Leaders", color: "#eab308", q: "Both Moshe and Washington were unlikely leaders chosen for an impossible task. What core leadership trait defined their success against overwhelming empires?", choices: [ { t: "They refused absolute power, constantly sacrificing their own egos for the greater good of the people.", c: true }, { t: "They ruthlessly eliminated political rivals to consolidate absolute control over their fragile new nations.", c: false, f: "Incorrect. A dictator destroys unity. A true leader bears the burden of the people." } ] },
+            4: { title: "Gate of The Crossing", color: "#38bdf8", q: "At their impassable water crossings (Yam Suph and the Delaware River), their ultimate goals were identical, but their methods were completely opposite. What was the difference?", choices: [ { t: "Moshe utilized superior military tactics, while Washington simply waited on the shoreline for a miracle to freeze the river.", c: false, f: "Incorrect. You have it backward. Washington used human strategy; Moshe used Divine faith." }, { t: "Moshe relied completely on absolute Divine Faith, while Washington employed gritty human military strategy and deception.", c: true } ] },
+            5: { title: "Gate of The Long Journey", color: "#c084fc", q: "During the grueling journey to freedom, both nations broke down and mutinied (The Golden Calf & The Newburgh Conspiracy). How did the leaders save them?", choices: [ { t: "They tied their own fate to the people, stepping down to the people's level to beg for them and remind them of their purpose.", c: true }, { t: "They abandoned the mission entirely and formed a new loyalist army to violently punish the rebels.", c: false, f: "Incorrect. A selfless leader does not abandon his people when the journey breaks them." } ] }
         };
 
         const keys = {};
@@ -226,9 +149,7 @@
         };
 
         function triggerQuiz(gateId, mapX, mapY) {
-            gameState = 'quiz';
-            document.exitPointerLock();
-            activeGate = { x: mapX, y: mapY };
+            gameState = 'quiz'; document.exitPointerLock(); activeGate = { x: mapX, y: mapY };
             const data = thesisData[gateId];
             document.getElementById('quiz-screen').style.display = 'flex';
             document.getElementById('quiz-title').innerText = data.title;
@@ -238,25 +159,17 @@
             document.getElementById('quiz-feedback').innerText = "";
             document.getElementById('quiz-feedback').style.color = "#ef4444";
             
-            const choicesDiv = document.getElementById('quiz-choices');
-            choicesDiv.innerHTML = '';
+            const choicesDiv = document.getElementById('quiz-choices'); choicesDiv.innerHTML = '';
             const shuffled = [...data.choices].sort(() => Math.random() - 0.5);
-            
             shuffled.forEach(choice => {
-                let btn = document.createElement('button');
-                btn.className = 'quiz-btn';
-                btn.innerText = choice.t;
+                let btn = document.createElement('button'); btn.className = 'quiz-btn'; btn.innerText = choice.t;
                 btn.onclick = () => {
                     if (choice.c) {
-                        map[activeGate.y][activeGate.x] = 0;
-                        document.getElementById('quiz-screen').style.display = 'none';
-                        gameState = 'playing';
-                        canvas.requestPointerLock();
+                        map[activeGate.y][activeGate.x] = 0; document.getElementById('quiz-screen').style.display = 'none';
+                        gameState = 'playing'; canvas.requestPointerLock();
                     } else {
                         document.getElementById('quiz-feedback').innerText = choice.f;
-                        const box = document.getElementById('quiz-box');
-                        box.classList.remove('shake-active'); void box.offsetWidth; 
-                        box.classList.add('shake-active');
+                        const box = document.getElementById('quiz-box'); box.classList.remove('shake-active'); void box.offsetWidth; box.classList.add('shake-active');
                     }
                 };
                 choicesDiv.appendChild(btn);
@@ -265,18 +178,14 @@
 
         function raycast() {
             const theme = isMosheTheme ? themes.moshe : themes.washington;
-            const bobOffset = Math.sin(walkCycle) * 12; // Slower bob
+            const bobOffset = Math.sin(walkCycle) * 12;
             const horizon = (canvas.height / 2) + bobOffset;
             
             ctx.fillStyle = theme.ceiling; ctx.fillRect(0, 0, canvas.width, horizon);
             ctx.fillStyle = theme.floor; ctx.fillRect(0, horizon, canvas.width, canvas.height - horizon);
 
             const px = Math.floor(player.x), py = Math.floor(player.y);
-            for(let dy=-1; dy<=1; dy++) {
-                for(let dx=-1; dx<=1; dx++) {
-                    if(py+dy >= 0 && py+dy < MAP_HEIGHT && px+dx >= 0 && px+dx < MAP_WIDTH) discovered[py+dy][px+dx] = true;
-                }
-            }
+            for(let dy=-1; dy<=1; dy++) { for(let dx=-1; dx<=1; dx++) { if(py+dy >= 0 && py+dy < MAP_HEIGHT && px+dx >= 0 && px+dx < MAP_WIDTH) discovered[py+dy][px+dx] = true; } }
 
             for (let x = 0; x < canvas.width; x += 2) {
                 const cameraX = 2 * x / canvas.width - 1;
@@ -287,39 +196,27 @@
                 let sideDistX, sideDistY, perpWallDist, stepX, stepY, hit = 0, side = 0;
                 const deltaDistX = Math.abs(1 / rayDirX), deltaDistY = Math.abs(1 / rayDirY);
 
-                if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; } 
-                else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
-                if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; } 
-                else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
+                if (rayDirX < 0) { stepX = -1; sideDistX = (player.x - mapX) * deltaDistX; } else { stepX = 1; sideDistX = (mapX + 1.0 - player.x) * deltaDistX; }
+                if (rayDirY < 0) { stepY = -1; sideDistY = (player.y - mapY) * deltaDistY; } else { stepY = 1; sideDistY = (mapY + 1.0 - player.y) * deltaDistY; }
 
                 while (hit === 0) {
-                    if(mapY >= 0 && mapY < MAP_HEIGHT && mapX >= 0 && mapX < MAP_WIDTH) {
-                        discovered[mapY][mapX] = true; 
-                    }
-                    if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; } 
-                    else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
-                    
-                    if(mapY >= 0 && mapY < MAP_HEIGHT && mapX >= 0 && mapX < MAP_WIDTH) {
-                        if (map[mapY][mapX] > 0) hit = map[mapY][mapX];
-                    } else { hit = -1; }
+                    if(mapY >= 0 && mapY < MAP_HEIGHT && mapX >= 0 && mapX < MAP_WIDTH) { discovered[mapY][mapX] = true; }
+                    if (sideDistX < sideDistY) { sideDistX += deltaDistX; mapX += stepX; side = 0; } else { sideDistY += deltaDistY; mapY += stepY; side = 1; }
+                    if(mapY >= 0 && mapY < MAP_HEIGHT && mapX >= 0 && mapX < MAP_WIDTH) { if (map[mapY][mapX] > 0) hit = map[mapY][mapX]; } else { hit = -1; }
                 }
-                
                 if(hit > 0) discovered[mapY][mapX] = true; 
 
-                if (side === 0) perpWallDist = (mapX - player.x + (1 - stepX) / 2) / rayDirX;
-                else perpWallDist = (mapY - player.y + (1 - stepY) / 2) / rayDirY;
+                if (side === 0) perpWallDist = (mapX - player.x + (1 - stepX) / 2) / rayDirX; else perpWallDist = (mapY - player.y + (1 - stepY) / 2) / rayDirY;
 
                 const lineHeight = Math.floor(canvas.height / perpWallDist);
                 const drawStart = Math.max(0, -lineHeight / 2 + horizon);
                 const drawEnd = Math.min(canvas.height - 1, lineHeight / 2 + horizon);
 
-                let color;
-                const pulse = Math.abs(Math.sin(Date.now() / 300)); 
+                let color; const pulse = Math.abs(Math.sin(Date.now() / 300)); 
                 
                 if (hit === 1) {
                     const baseColor = side === 1 ? theme.wallDark : theme.wallLight;
                     const r = parseInt(baseColor.slice(1,3), 16), g = parseInt(baseColor.slice(3,5), 16), b = parseInt(baseColor.slice(5,7), 16);
-                    // Increased view distance slightly for bigger maze (from 9 to 11)
                     const fogInt = Math.max(0, 1 - (perpWallDist / 11)); 
                     color = `rgb(${Math.floor(r*fogInt + theme.fog[0]*(1-fogInt))}, ${Math.floor(g*fogInt + theme.fog[1]*(1-fogInt))}, ${Math.floor(b*fogInt + theme.fog[2]*(1-fogInt))})`;
                 } 
@@ -336,16 +233,13 @@
         function drawMinimap() {
             minimapCtx.clearRect(0, 0, minimapCanvas.width, minimapCanvas.height);
             const cellSize = minimapCanvas.width / MAP_WIDTH;
-
             for (let y = 0; y < MAP_HEIGHT; y++) {
                 for (let x = 0; x < MAP_WIDTH; x++) {
                     if (!discovered[y][x]) continue; 
-
                     if (map[y][x] === 1) minimapCtx.fillStyle = 'rgba(255,255,255,0.4)';
                     else if (map[y][x] === 2) minimapCtx.fillStyle = '#34d399';
                     else if ([3,4,5].includes(map[y][x])) minimapCtx.fillStyle = '#ef4444'; 
                     else minimapCtx.fillStyle = 'rgba(255, 255, 255, 0.1)'; 
-                    
                     minimapCtx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
                 }
             }
@@ -356,16 +250,14 @@
         function update() {
             if (gameState === 'playing') {
                 let isMoving = false, moveStepX = 0, moveStepY = 0;
-
                 if (keys['arrowleft']) player.dir -= player.rotSpeed;
                 if (keys['arrowright']) player.dir += player.rotSpeed;
-
                 if (keys['w'] || keys['arrowup']) { moveStepX = Math.cos(player.dir)*player.moveSpeed; moveStepY = Math.sin(player.dir)*player.moveSpeed; isMoving = true; }
                 if (keys['s'] || keys['arrowdown']) { moveStepX = -Math.cos(player.dir)*player.moveSpeed; moveStepY = -Math.sin(player.dir)*player.moveSpeed; isMoving = true; }
                 if (keys['a']) { moveStepX = Math.cos(player.dir - Math.PI/2)*player.moveSpeed; moveStepY = Math.sin(player.dir - Math.PI/2)*player.moveSpeed; isMoving = true; }
                 if (keys['d']) { moveStepX = Math.cos(player.dir + Math.PI/2)*player.moveSpeed; moveStepY = Math.sin(player.dir + Math.PI/2)*player.moveSpeed; isMoving = true; }
 
-                if (isMoving) walkCycle += 0.15; // Slower bobbing
+                if (isMoving) walkCycle += 0.15; 
                 else if (walkCycle % (Math.PI*2) !== 0) { walkCycle += 0.1; if (Math.abs(Math.sin(walkCycle)) < 0.1) walkCycle = 0; }
 
                 const targetX = Math.floor(player.x + moveStepX + (moveStepX > 0 ? 0.2 : -0.2));
@@ -379,17 +271,10 @@
                 else if ([3,4,5].includes(map[targetY][Math.floor(player.x)])) { triggerQuiz(map[targetY][Math.floor(player.x)], Math.floor(player.x), targetY); }
                 else if (map[targetY][Math.floor(player.x)] === 2) { winGame(); }
             }
-
-            raycast(); drawMinimap();
-            requestAnimationFrame(update);
+            raycast(); drawMinimap(); requestAnimationFrame(update);
         }
 
-        function winGame() {
-            gameState = 'victory';
-            document.exitPointerLock();
-            document.getElementById('victory-screen').style.display = 'flex';
-        }
-
+        function winGame() { gameState = 'victory'; document.exitPointerLock(); document.getElementById('victory-screen').style.display = 'flex'; }
         update();
     </script>
 </body>
