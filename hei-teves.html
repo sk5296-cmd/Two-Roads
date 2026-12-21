@@ -153,7 +153,6 @@
             padding: 2.5rem;
             box-sizing: border-box;
             background-size: cover;
-            background-position: center;
             border: 2px solid rgba(255, 255, 255, 0.1);
         }
 
@@ -188,11 +187,23 @@
             font-weight: 400;
         }
 
-        /* Specific Front Background Images (Swapped to Chabad.org to bypass firewall) */
-        .card-1 .flip-card-front { background-image: url('https://www.chabad.org/media/images/88/Bchv00889158.jpg'); }
-        .card-2 .flip-card-front { background-image: url('https://www.chabad.org/media/images/1156/jFIt11563220.jpg'); }
-        .card-3 .flip-card-front { background-image: url('https://www.chabad.org/media/images/1090/qHco10904071.jpg'); }
-        .card-4 .flip-card-front { background-image: url('https://www.chabad.org/media/images/1126/fRoc11261771.jpg'); }
+        /* User Provided Links with CSS Auto-Cropping */
+        .card-1 .flip-card-front { 
+            background-image: url('https://w2.chabad.org/media/images/380/fTdb3804358.jpg'); 
+            background-position: center top; /* Centers the portrait on the face */
+        }
+        .card-2 .flip-card-front { 
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlPmSDboiYD8sPFmdmclDw5enOtPmtxhG6N2ieCry9CoYYG9NW8oDoyI1z&s=10'); 
+            background-position: center top; /* Centers the portrait on the face */
+        }
+        .card-3 .flip-card-front { 
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJLomjapXNA25-ESirlt1cNJRg5dHh9tNSqT-UBGXy1g&s=10'); 
+            background-position: center center; 
+        }
+        .card-4 .flip-card-front { 
+            background-image: url('https://media.newyorker.com/photos/65ab30c723be668ab6477c53/master/w_1600%2Cc_limit/240129_r43706.jpg'); 
+            background-position: center center; 
+        }
 
         /* Back of Cards */
         .flip-card-back {
