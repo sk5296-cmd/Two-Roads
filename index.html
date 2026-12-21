@@ -1,94 +1,332 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Leaders: Moshe & Washington</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 20px;
-            background-color: #f4f4f9;
-            color: #333;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-        }
-        .comparison-grid {
-            display: flex;
-            gap: 30px;
-            margin-top: 30px;
-        }
-        .leader-card {
-            flex: 1;
-            padding: 20px;
-            background: #ecf0f1;
-            border-radius: 8px;
-        }
-        .leader-card h2 {
-            text-align: center;
-            color: #2980b9;
-        }
-        ul {
-            padding-left: 20px;
-        }
-        .back-btn {
-            display: inline-block;
-            margin-bottom: 20px;
-            text-decoration: none;
-            background: #34495e;
-            color: white;
-            padding: 10px 15px;
-            border-radius: 5px;
-        }
-        .back-btn:hover {
-            background: #2c3e50;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two Roads to Freedom</title>
+  <style>
+    /* Premium Modern Dark Theme */
+    body {
+      background: radial-gradient(circle at top left, #1f1c2c, #000000);
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    header {
+      position: relative;
+      padding: 4rem 2rem;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-bottom: 4px solid #f59e0b;
+      min-height: 400px;
+    }
+
+    /* Left side - Delaware Crossing */
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0; width: 50%;
+      background-image: url('https://upload.wikimedia.org/wikipedia/commons/9/95/Washington_Crossing_the_Delaware_by_Emanuel_Leutze%2C_MMA-NYC%2C_1851.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.5;
+    }
+
+    /* Right side - Parting the Red Sea */
+    header::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0; width: 50%;
+      background-image: url('https://israelicenterofjudaica.com/wp-content/uploads/2024/05/YCPE03-3.jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.5;
+    }
+
+    /* Overlay line down the middle */
+    .header-divider {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 4px;
+      background: #f59e0b;
+      z-index: 1;
+      transform: translateX(-50%);
+      box-shadow: 0 0 15px #f59e0b;
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      background: rgba(15, 15, 20, 0.85);
+      padding: 2rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(5px);
+    }
+
+    .portraits {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .portraits img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      margin: 0 0 1rem 0;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-weight: 900;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.8);
+    }
+
+    p.intro {
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin: 0 auto;
+      font-weight: 500;
+      line-height: 1.6;
+      color: #fca5a5;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem 1rem;
+      flex-wrap: wrap;
+      background: rgba(26, 26, 26, 0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      padding: 0.8rem 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 30px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    nav a:hover {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 4rem auto;
+      padding: 0 2rem;
+    }
+    
+    h2 {
+      color: #fff;
+      font-size: 2.8rem;
+      text-align: center;
+      margin-bottom: 3rem;
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 4px;
+      background: #f59e0b;
+      margin: 1rem auto 0;
+      border-radius: 2px;
+    }
+
+    /* Interactive Flip Cards Grid */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .flip-card {
+      background-color: transparent;
+      height: 320px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border-radius: 16px;
+    }
+
+    .flip-card:hover .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      box-sizing: border-box;
+    }
+
+    .flip-card-front {
+      background: rgba(30, 30, 35, 0.8);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-top: 4px solid #ef4444;
+    }
+
+    .flip-card:nth-child(2) .flip-card-front { border-top-color: #f59e0b; }
+    .flip-card:nth-child(3) .flip-card-front { border-top-color: #3b82f6; }
+
+    .flip-card-back {
+      background: linear-gradient(135deg, #1e1e1e, #2d2d2d);
+      color: #fff;
+      transform: rotateY(180deg);
+      border: 1px solid #444;
+    }
+
+    .icon {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .flip-card-front h3 {
+      color: #f59e0b;
+      font-size: 1.8rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .flip-card-front p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .flip-card-back p {
+      line-height: 1.6;
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      margin: 0;
+      text-align: left;
+    }
+  </style>
 </head>
 <body>
 
-    <div class="container">
-        <a href="index.html" class="back-btn">&larr; Back to Home</a>
-        <a href="leaders.html" class="button">The Leaders</a>
-        <a href="hei-teves.html" class="button">Hei Teves</a>
-        
-        <h1>Parallels in Leadership</h1>
-        <p>Moshe (Moses) and George Washington lived thousands of years apart, yet their journeys as foundational leaders share striking similarities.</p>
-
-        <div class="comparison-grid">
-            <div class="leader-card">
-                <h2>Moshe (Moses)</h2>
-                <ul>
-                    <li><strong>The Liberator:</strong> Led the Israelites out of slavery in Egypt against a massive empire.</li>
-                    <li><strong>Reluctant Leader:</strong> Initially argued with God at the burning bush, doubting his own ability to speak and lead.</li>
-                    <li><strong>The Lawgiver:</strong> Brought down the Ten Commandments and the Torah, establishing the legal and moral foundation for his people.</li>
-                    <li><strong>The Final Sacrifice:</strong> Led his people for 40 years but was not allowed to enter the Promised Land himself.</li>
-                </ul>
-            </div>
-
-            <div class="leader-card">
-                <h2>George Washington</h2>
-                <ul>
-                    <li><strong>The Liberator:</strong> Led the Continental Army to independence against the British Empire.</li>
-                    <li><strong>Reluctant Leader:</strong> Expressed deep hesitation about becoming the first President and sought to retire to his farm.</li>
-                    <li><strong>The Founder:</strong> Presided over the Constitutional Convention, helping establish the legal framework for the new nation.</li>
-                    <li><strong>Stepping Down:</strong> Voluntarily relinquished power after two terms, ensuring the nation outlived his individual leadership.</li>
-                </ul>
-            </div>
-        </div>
+  <header>
+    <div class="header-divider"></div>
+    <div class="header-content">
+      <div class="portraits">
+        <!-- George Washington -->
+        <img src="https://mtv-main-assets.mountvernon.org/files/styles/original/s3/callouts/1--washington_1772-charles-willson-peale.jpg.webp" alt="George Washington Portrait">
+        <!-- Moshe Rabbeinu (Rembrandt) -->
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Rembrandt_Harmensz._van_Rijn_079.jpg" alt="Moshe Rabbeinu Portrait">
+      </div>
+      <h1>Two Roads to Freedom</h1>
+      <p class="intro">Two peoples walked out of bondage. One crossed a sea, the other crossed a river in a storm.</p>
     </div>
+  </header>
+  
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="leaders.html">The Leaders</a>
+    <a href="crossing.html">The Crossing</a>
+    <a href="journey.html">The Long Journey</a>
+    <a href="comparison.html">Where it Breaks</a>
+    <a href="game.html">The Game</a>
+    <a href="sources.html">Sources</a>
+  </nav>
+
+  <main>
+    <h2>Project Introduction</h2>
+    
+    <div class="grid-container">
+      
+      <!-- Card 1 -->
+      <div class="flip-card">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="icon">📜</div>
+            <h3>Two Epics</h3>
+            <p>Hover to reveal the historical connection.</p>
+          </div>
+          <div class="flip-card-back">
+            <p><strong>The Core Parallel:</strong> The American Revolution (detailed in McCullough's <em>1776</em>) and the narrative of <em>Yetzias Mitzrayim</em> (the Exodus) in the Torah both center on an oppressed populace successfully defying an established, dominant empire to forge a sovereign identity.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="flip-card">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="icon">🌊</div>
+            <h3>The Crossings</h3>
+            <p>Hover to reveal the pivotal moments.</p>
+          </div>
+          <div class="flip-card-back">
+            <p><strong>Defying the Elements:</strong> <em>Bnei Yisrael's</em> miraculous parting of the <em>Yam Suph</em> mirrors Washington's daring, icy crossing of the Delaware River. Both were desperate, pivotal maneuvers requiring immense faith and resolute leadership against insurmountable odds.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="flip-card">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="icon">🧭</div>
+            <h3>The Exhibit</h3>
+            <p>Hover to reveal the site structure.</p>
+          </div>
+          <div class="flip-card-back">
+            <p><strong>Explore the Comparison:</strong> Utilize the navigation menu to examine the respective leaders—George Washington and Moshe Rabbeinu—the hazardous crossings, the enduring journeys toward liberation, and critically analyze the historical limitations of this comparative framework.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
 
 </body>
 </html>
