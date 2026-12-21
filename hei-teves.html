@@ -3,75 +3,347 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hei Teves - Didan Netzach</title>
+    <title>Hei Teves - Two Roads to Freedom</title>
     <style>
-        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #000; color: #f8fafc; overflow-x: hidden; }
-        
-        /* Universal Nav Bar */
-        nav { display: flex; justify-content: center; gap: 1rem; padding: 1.5rem; background: rgba(0, 0, 0, 0.9); position: sticky; top: 0; z-index: 100; border-bottom: 2px solid #eab308; backdrop-filter: blur(10px); }
-        nav a { color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.3s; border: 1px solid transparent; }
-        nav a:hover, nav a.active { background: #eab308; color: #000; border-color: #eab308; box-shadow: 0 0 15px rgba(234, 179, 8, 0.4); }
-        
-        header { text-align: center; padding: 6rem 2rem 4rem 2rem; background: radial-gradient(circle at center, #1e1b4b 0%, #000 80%); border-bottom: 1px solid rgba(234, 179, 8, 0.2); position: relative; overflow: hidden; }
-        .bg-graphic { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 15rem; color: rgba(255, 255, 255, 0.02); z-index: 0; pointer-events: none; }
-        h1 { color: #eab308; font-size: 4rem; text-transform: uppercase; letter-spacing: 5px; margin: 0 0 1rem 0; position: relative; z-index: 1; text-shadow: 0 0 30px rgba(234, 179, 8, 0.5); }
-        h2 { color: #38bdf8; font-size: 1.5rem; font-weight: 400; letter-spacing: 3px; margin: 0; position: relative; z-index: 1; }
-        
-        .content-container { max-width: 900px; margin: 4rem auto; padding: 0 2rem; line-height: 1.8; font-size: 1.2rem; }
-        .card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 3rem; margin-bottom: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(5px); border-left: 5px solid #eab308; transition: transform 0.3s ease; }
-        .card:hover { transform: translateY(-5px); border-left-color: #38bdf8; }
-        .card.breakdown-card { border-left-color: #ef4444; }
-        .card.breakdown-card:hover { border-left-color: #f87171; }
-        .card h3 { color: #fde047; margin-top: 0; font-size: 1.8rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; margin-bottom: 1.5rem; }
-        .breakdown-card h3 { color: #fca5a5; }
-        .highlight { color: #34d399; font-weight: bold; }
-        
-        .verified-quote { background: rgba(0,0,0,0.5); border-left: 4px solid #38bdf8; padding: 2rem; margin: 2rem 0; border-radius: 0 10px 10px 0; font-style: italic; font-size: 1.4rem; color: #bae6fd; position: relative; }
-        .verified-quote::before { content: '"'; position: absolute; top: -10px; left: 10px; font-size: 4rem; color: rgba(56, 189, 248, 0.2); font-family: serif; }
-        .quote-author { display: block; margin-top: 1rem; font-size: 1rem; font-weight: bold; color: #94a3b8; font-style: normal; text-transform: uppercase; letter-spacing: 1px; }
+        /* Premium Modern Dark Theme - Global */
+        body {
+            background: radial-gradient(circle at top center, #1e1b4b, #000000);
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem 1rem;
+            flex-wrap: wrap;
+            background: rgba(26, 26, 26, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            border-bottom: 2px solid #3b82f6; /* Royal Blue accent for Hei Teves */
+        }
+
+        nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        nav a:hover, nav a.active {
+            background: #3b82f6;
+            color: #fff;
+            border-color: #3b82f6;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            font-weight: 900;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+        }
+
+        h1::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa, #fbbf24);
+            margin: 1.5rem auto 3rem;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #cbd5e1;
+            max-width: 800px;
+            margin: 0 auto 5rem;
+            line-height: 1.8;
+            font-weight: 500;
+        }
+
+        .hebrew-highlight {
+            color: #fbbf24;
+            font-weight: 800;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+        }
+
+        /* Image-Based Flip Cards Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 3rem;
+            width: 100%;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 450px;
+            perspective: 1500px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        /* Front of Cards */
+        .flip-card-front {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Dark overlay to make front text readable */
+        .flip-card-front::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.1) 100%);
+            z-index: 1;
+        }
+
+        .flip-card-front h2, .flip-card-front h3 {
+            position: relative;
+            z-index: 2;
+            margin: 0;
+        }
+
+        .flip-card-front h2 {
+            color: #fbbf24;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.8);
+        }
+
+        .flip-card-front h3 {
+            color: #e2e8f0;
+            font-size: 1.2rem;
+            font-style: italic;
+            font-weight: 400;
+        }
+
+        /* Specific Front Background Images */
+        .card-1 .flip-card-front { background-image: url('https://upload.wikimedia.org/wikipedia/commons/d/df/Rabbi_Yosef_Yitzchak_Schneersohn.jpg'); }
+        .card-2 .flip-card-front { background-image: url('https://upload.wikimedia.org/wikipedia/commons/2/23/Rabbi_Menachem_Mendel_Schneerson.jpg'); }
+        .card-3 .flip-card-front { background-image: url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&q=80&w=800'); }
+        .card-4 .flip-card-front { background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/770_Eastern_Parkway_2.jpg/800px-770_Eastern_Parkway_2.jpg'); }
+
+        /* Back of Cards */
+        .flip-card-back {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #fff;
+            transform: rotateY(180deg);
+            border: 2px solid #3b82f6;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.5rem;
+            box-sizing: border-box;
+            text-align: left;
+        }
+
+        .flip-card-back p {
+            line-height: 1.7;
+            font-size: 1.15rem;
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+        }
+
+        .quote-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-left: 4px solid #fbbf24;
+            padding: 1.2rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: auto;
+        }
+
+        .quote-box p {
+            margin: 0;
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .quote-source {
+            display: block;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 968px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
+
     <nav>
-        <a href="index.html">The Thesis</a>
-        <a href="game.html">Arcade Hub</a>
-        <a href="hei-teves.html" class="active">Hei Teves (Extra Credit)</a>
+        <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html">The Game</a>
+        <a href="hei-teves.html" class="active">Hei Teves</a>
+        <a href="sources.html">Sources</a>
     </nav>
 
-    <header>
-        <div class="bg-graphic">📖</div>
-        <h1>Hei Teves</h1>
-        <h2>Didan Netzach • The Victory of the Books</h2>
-    </header>
+    <main>
+        <h1>The Trial of the Seforim</h1>
+        <p class="subtitle">
+            <span class="hebrew-highlight">Didan Netzah - "Victory is Ours"</span>
+            Hover over the cards to explore the historic federal court case that affirmed a fundamental spiritual truth: the Rebbe, the Chassidim, and the sacred books are an inseparable, eternal entity.
+        </p>
 
-    <div class="content-container">
-        <!-- Thread 2: Purpose and Ownership -->
-        <div class="card">
-            <h3>A Question of Ownership & Purpose</h3>
-            <p>The U.S. Federal Court case regarding the Agudas Chasidei Chabad Library was never truly about the monetary value of rare manuscripts. It turned on a single, profound idea: a Rebbe is not a private citizen; he belongs to his people.</p>
-            <p>This concept of <em>belonging</em> is the bedrock of all three historic redemptions. In the Exodus, the Israelites did not belong to Pharaoh. Hashem commanded Moshe to say, <span class="highlight">"Let My people go, that they may serve Me."</span> They were freed for a specific Divine purpose. Similarly, in the American Revolution, the Declaration of Independence claimed that unalienable rights are endowed by a Creator, not a King. The colonists were freed from the British Empire not just to escape taxes, but for the higher purpose of liberty and self-governance.</p>
-            <p>In the civil trial, Rebbetzin Chaya Mushka Schneerson famously testified:</p>
-            <blockquote class="verified-quote">
-                "My father belonged to the Chassidim, and therefore, the books belong to the Chassidim."
-                <span class="quote-author">— Rebbetzin Chaya Mushka (1985 Deposition)</span>
-            </blockquote>
-        </div>
+        <div class="grid-container">
 
-        <!-- Thread 1: How it Connects and Breaks -->
-        <div class="card breakdown-card">
-            <h3>The Anatomy of Liberation</h3>
-            <p>How is a library of "captive" <em>seforim</em> being set free similar to a nation leaving Egypt or thirteen colonies leaving an empire?</p>
-            <p>In all three cases, captivity meant being denied their ultimate purpose. The Israelites could not serve Hashem in Egypt; the colonies could not govern themselves under a monarch; and the sacred books were locked away in a private archive, unable to be studied. Their liberation was a return to their true function.</p>
-            <p><strong>Where the comparison breaks:</strong> A nation of humans can walk out of Egypt, and an army of men can march on Yorktown. Books, however, are inanimate. The "exodus" of the library relies entirely on the action of the people. The books are only truly freed when the Chassidim actively open them, buy them, and learn from them.</p>
-        </div>
+            <!-- Card 1: Previous Rebbe -->
+            <div class="flip-card card-1">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <h2>The Founder</h2>
+                        <h3>Rabbi Yosef Yitzchak Schneersohn</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>The Previous Rebbe amassed a priceless library of tens of thousands of sacred texts and manuscripts, rescuing them from the fires of Soviet Russia and Nazi Europe.</p>
+                        <p>During the trial over the library's ownership, the core argument hinged on whether these books were his private property or the collective soul of the Chabad-Lubavitch movement.</p>
+                        <div class="quote-box">
+                            <p>"I, and everything I have, belongs to the Chassidim."</p>
+                            <span class="quote-source">— The Previous Rebbe (Letter submitted as evidence)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        <!-- Thread 3: Providence and Washington's Promise -->
-        <div class="card">
-            <h3>Providence & Washington's Promise</h3>
-            <p>To fully grasp the magnitude of Hei Teves, one must look at the timeline of the Previous Rebbe, Rabbi Yosef Yitzchak Schneersohn. In 1927, he was arrested by the Soviet regime and faced a death sentence for spreading Judaism. He survived, and in 1940, miraculously escaped war-torn Europe to arrive on the shores of America.</p>
-            <p>Decades later, in 1987, a United States federal judge ruled to protect his sacred library and spiritual heritage. It is impossible to look at this arc and not see the clear <span class="highlight">Hand of Hashem (Hashgacha Pratis)</span> guiding the survival of the Torah.</p>
-            <p>Furthermore, this civil ruling is the ultimate realization of the country George Washington envisioned. In 1790, Washington wrote a famous letter to the Hebrew Congregation in Newport, promising a government that <strong>"gives to bigotry no sanction, to persecution no assistance."</strong> After facing the brutal persecution of the Soviets and the Nazis, seeing a U.S. federal court use secular American law to protect and uphold the spiritual heritage of a Jewish movement proves that Washington's promise to the Jews of his day was kept.</p>
+            <!-- Card 2: The Rebbe -->
+            <div class="flip-card card-2">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <h2>The Defender</h2>
+                        <h3>Rabbi Menachem Mendel Schneerson</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>When the Previous Rebbe's grandson removed books to sell them, the Rebbe experienced deep anguish. He framed the trial not as a mere property dispute, but as an attack on the continuity and lifeblood of the movement.</p>
+                        <p>He urged the community to view the library as a living entity, indivisible from the Chassidim who study from it.</p>
+                        <div class="quote-box">
+                            <p>"The seforim belong to the Chassidim, because the Rebbe belongs to the Chassidim."</p>
+                            <span class="quote-source">— The Rebbe</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: The Seforim -->
+            <div class="flip-card card-3">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <h2>The Sacred Texts</h2>
+                        <h3>The Living Soul of the Movement</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>The books in the Agudas Chassidei Chabad library were not just paper and ink; they represented generations of Torah study, sacrifice, and survival. </p>
+                        <p>Following the victory, the Rebbe instituted a new custom: every year on the 5th of Teves, Jewish people around the world should expand their own personal libraries by purchasing new Torah books.</p>
+                        <div class="quote-box">
+                            <p>"Let this day be marked by the purchase of new seforim in every Jewish home."</p>
+                            <span class="quote-source">— The Rebbe's Directive</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: The Verdict -->
+            <div class="flip-card card-4">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <h2>The Verdict</h2>
+                        <h3>5th of Teves, 5747 (1987)</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>On Hei Teves, Federal Judge Charles P. Sifton issued a 40-page ruling determining that the library was handed over to Agudas Chassidei Chabad for the benefit of the community.</p>
+                        <p>When the news reached 770 Eastern Parkway, the community erupted into joyous singing and dancing that lasted for seven days, immortalizing the phrase <em>Didan Netzah</em>.</p>
+                        <div class="quote-box">
+                            <p>"The library was delivered to Agudas Chassidei Chabad for the benefit of the community."</p>
+                            <span class="quote-source">— U.S. Federal Court Ruling</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
-    </div>
+    </main>
+
 </body>
 </html>
