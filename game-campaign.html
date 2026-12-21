@@ -104,22 +104,52 @@
             text-transform: uppercase; letter-spacing: 2px; animation: blink 1s infinite;
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+            nav { flex-wrap: wrap; row-gap: 0.4rem; gap: 0.5rem !important; padding: 0.7rem !important; }
+        nav a { font-size: 0.75rem; padding: 0.4rem 0.8rem !important; }
+        nav a { font-weight: bold; }
+        main { padding: 1rem 0.5rem; }
+        #vn-container { height: min(650px, calc(100vh - 110px)); min-height: 520px; }
+        #choices-container { overflow-y: auto; justify-content: safe center; }
+        .choice-btn { flex-shrink: 0; }
+        #end-card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1rem; padding: 2rem; background: #05070f; z-index: 20; }
+        #end-card h2 { color: #eab308; font-size: 2.2rem; margin: 0; text-transform: uppercase; letter-spacing: 3px; }
+        #end-card p { max-width: 600px; line-height: 1.6; color: #cbd5e1; margin: 0; }
+        #end-card .choice-btn { max-width: 300px; text-decoration: none; }
+        @media (max-width: 700px) { #dialogue-text { font-size: 1.05rem; } #dialogue-box { padding: 1.75rem 1rem 1rem; height: 240px; } .choice-btn { font-size: 0.95rem; padding: 0.8rem; } }
+        #dialogue-box { z-index: 11; }
+        #trust { position: absolute; top: 10px; left: 14px; z-index: 12; font-size: 1.1rem; letter-spacing: 2px; background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 20px; }
+        @keyframes jolt { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+        @keyframes glow { 30% { box-shadow: 0 0 60px 18px rgba(52,211,153,0.7); } }
+        .jolt { animation: jolt 0.45s; } .glow { animation: glow 0.9s; }
     </style>
 </head>
 <body>
 
     <nav>
-        <a href="index.html">The Thesis</a>
-        <a href="game.html">Arcade Hub</a>
-        <a href="hei-teves.html">Hei Teves (Extra Credit)</a>
+        <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html" class="active">The Games</a>
+        <a href="hei-teves.html">Hei Teves</a>
+        <a href="sources.html">Sources</a>
     </nav>
 
     <main>
         <div id="vn-container">
+            <div id="trust"></div>
             <div id="scene-view" class="scene-yam-suph">
                 <div id="scene-background"></div>
                 <div id="character-stage" class="sprite-hidden"></div>
                 <div id="choices-container"></div>
+            </div>
+            <div id="end-card">
+                <h2>Campaign Complete</h2>
+                <p id="end-score"></p>
+                <p>Two leaders, two roads. One rested on Divine Providence, the other on human strategy, and both refused to put themselves before their people.</p>
+                <button class="choice-btn" onclick="location.reload()">Play Again</button>
+                <a class="choice-btn" href="game.html">Back to the Games</a>
             </div>
             <div id="dialogue-box" onclick="advanceDialogue()">
                 <div id="speaker-name" id="speaker-ui">Speaker</div>
@@ -128,6 +158,48 @@
             </div>
         </div>
     </main>
+
+    <button id="mute-btn" style="position:fixed;top:auto;bottom:8px;left:8px;z-index:300;background:rgba(0,0,0,0.7);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 10px;cursor:pointer;pointer-events:auto" aria-label="Sound on or off">🔊</button>
+    <script>
+    const FX = (() => {
+        let ac, muted = false;
+        const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        muted = get('tworoads-muted') === '1';
+        const btn = document.getElementById('mute-btn');
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.onclick = e => { muted = !muted; set('tworoads-muted', muted ? '1' : '0'); btn.textContent = muted ? '🔇' : '🔊'; btn.blur(); };
+        function tone(freq, dur, type, when = 0, slide = 0, vol = 0.12) {
+            if (muted) return;
+            const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+            const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+        }
+        const sounds = {
+            pick: () => { tone(660, 0.1, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
+            hit: () => tone(160, 0.25, 'sawtooth', 0, 50),
+            step: () => tone(220, 0.06, 'square', 0, 180, 0.04),
+            good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09)),
+            bad: () => { tone(200, 0.2, 'square', 0, 120); tone(140, 0.35, 'square', 0.15, 80); },
+            win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.13)),
+            alarm: () => tone(880, 0.09, 'square', 0, 700, 0.07)
+        };
+        return {
+            play: n => sounds[n](),
+            // saves the best result on this device and returns it
+            best(key, value, lowerIsBetter) {
+                const old = parseFloat(get('tworoads-' + key));
+                const better = isNaN(old) || (lowerIsBetter ? value < old : value > old);
+                if (better) set('tworoads-' + key, value);
+                return better ? value : old;
+            }
+        };
+    })();
+    </script>
 
     <script>
         // Detailed "Actual People" Vector Characters
@@ -286,9 +358,9 @@
                     { speaker: 'System', text: 'The impassable sea is in front. The army is behind. You must make your command decision.' }
                 ],
                 choices: [
-                    { text: "Form a defensive line and command the men to fight the chariots.", correct: false, result: [{speaker: 'System', text: 'Failure. That is Washington’s gritty strategy. Here, human military might leads to a massacre.'}] },
-                    { text: "Trust entirely in Hashem, raise your staff, and command the sea.", correct: true, result: [{speaker: 'System', text: 'Correct. A true leader bears the burden, but your method relies completely on Divine Providence. The sea splits.'}] },
-                    { text: "Negotiate a surrender to Pharaoh to spare the people's lives.", correct: false, result: [{speaker: 'System', text: 'Failure. A selfless leader does not surrender his people to slavery out of fear.'}] }
+                    { text: "Stay on the shore and keep davening until help comes.", correct: false, result: [{speaker: 'System', text: 'Not yet. Hashem tells Moshe: why do you cry out to Me? Speak to the people and let them travel. (Shemot 14:15)'}] },
+                    { text: "Tell the people to travel forward, and raise your staff over the sea.", correct: true, result: [{speaker: 'System', text: 'Correct. You act on complete trust in Hashem, and the sea splits.'}] },
+                    { text: "Arm the men and turn to face the chariots.", correct: false, result: [{speaker: 'System', text: 'Not this time. You were told that Hashem will fight for you. (Shemot 14:14)'}] }
                 ]
             },
             {
@@ -299,9 +371,9 @@
                     { speaker: 'System', text: 'If you stay, the Revolution ends tomorrow. What is your command decision?' }
                 ],
                 choices: [
-                    { text: "Order a silent midnight retreat across the river using small boats.", correct: true, result: [{speaker: 'System', text: 'Correct. You share Moshe’s burden, but you must use human strategy. The army escapes safely into the fog.'}] },
-                    { text: "Stand firm at the shore and pray for a miraculous wind to hit the fleet.", correct: false, result: [{speaker: 'System', text: 'Failure. That is Moshe’s method. Waiting for Providence here results in capture and the end of America.'}] },
-                    { text: "Launch a desperate frontal assault on the British lines for glory.", correct: false, result: [{speaker: 'System', text: 'Failure. Ego destroys armies. A true leader swallows his pride for the Greater Good.'}] }
+                    { text: "Order a silent night retreat across the river in small boats.", correct: true, result: [{speaker: 'System', text: 'Correct. Using human strategy, the army slips away, helped by a morning fog.'}] },
+                    { text: "Dig in deeper and hold the high ground, as your men did at Bunker Hill.", correct: false, result: [{speaker: 'System', text: 'Too risky. If British ships control the river, your whole army is trapped.'}] },
+                    { text: "Strike first with a night attack while the British are resting.", correct: false, result: [{speaker: 'System', text: 'Bold, but you are badly outnumbered. Losing the army means losing the Revolution.'}] }
                 ]
             },
             {
@@ -312,27 +384,29 @@
                     { speaker: 'System', text: 'A new, perfect nation could start with you. Absolute power is tempting. What is your response?' }
                 ],
                 choices: [
-                    { text: "Accept the offer and become the sole founder of a new nation.", correct: false, result: [{speaker: 'System', text: 'Failure. This is the ultimate test of ego, and you failed. A selfless leader does not abandon his people for glory.'}] },
-                    { text: "Purge the camp and return to Egypt alone to start over.", correct: false, result: [{speaker: 'System', text: 'Failure. You cannot abandon the mission. You must bear the weight of their failures too.'}] },
-                    { text: "Refuse the power. Tie your fate to the people and beg for them.", correct: true, result: [{speaker: 'System', text: 'Correct. Supreme selflessness. Like a true leader, you refused absolute power for the greater good of your people.'}] }
+                    { text: "Ask that only the guilty be destroyed, and agree to begin again with your own family.", correct: false, result: [{speaker: 'System', text: 'Not quite. Moshe would not accept a new nation built from himself. He pleaded for the people.'}] },
+                    { text: "Step down, since the people have shown they will not follow you.", correct: false, result: [{speaker: 'System', text: 'A leader does not walk away when his people fail.'}] },
+                    { text: "Refuse the offer, tie your fate to the people, and plead for them.", correct: true, result: [{speaker: 'System', text: 'Correct. Moshe asks to be erased from the Book rather than go on without them. (Shemot 32:32)'}] }
                 ]
             },
             {
                 sceneClass: 'scene-newburgh', bgAsset: 'newburgh',
                 dialogue: [
                     { speaker: 'Aide-de-Camp', text: 'General Washington, Congress refuses to pay the army. The officers have gathered outside. They are planning a coup.' },
-                    { speaker: 'System', text: 'Your men are offering you a crown. It is the exact same temptation of absolute power faced by leaders of old.' },
-                    { speaker: 'Aide-de-Camp', text: 'They want to install you as King. They await your final address. I set your reading glasses on the cabinet.' }
+                    { speaker: 'System', text: 'An army that marches on its own government could make you its ruler. It is the temptation of power faced by leaders of old.' },
+                    { speaker: 'Aide-de-Camp', text: 'They are weighing whether to defy Congress by force. They are meeting now. I set your reading glasses on the cabinet.' }
                 ],
                 choices: [
-                    { text: "Accept the crown to maintain order and protect the new country.", correct: false, result: [{speaker: 'System', text: 'Failure. Taking absolute power ruins the Greater Good. You have become exactly what you fought against.'}] },
-                    { text: "Execute the ringleaders to prove your absolute strength and authority.", correct: false, result: [{speaker: 'System', text: 'Failure. This fractures the army and destroys the unity required to build a nation.'}] },
-                    { text: "Refuse the power. Put on your glasses and beg them to respect the republic.", correct: true, result: [{speaker: 'System', text: 'Correct. You put on your spectacles and say, "Gentlemen, permit me to put on my spectacles, for I have grown almost blind in the service of my country." The mutiny dissolves.'}] }
+                    { text: "Back the officers in pressuring Congress, since their complaint is just.", correct: false, result: [{speaker: 'System', text: 'Their pay really was owed, but an army that forces the government would rule it.'}] },
+                    { text: "Have the ringleaders arrested before the meeting can grow.", correct: false, result: [{speaker: 'System', text: 'This could split the army and turn a grievance into a revolt.'}] },
+                    { text: "Go to them yourself and ask them to remain loyal to the republic.", correct: true, result: [{speaker: 'System', text: 'Correct. You put on your spectacles, saying you have grown gray and almost blind in the service of your country. The mutiny dissolves.'}] }
                 ]
             }
         ];
 
         let currentScenario = 0;
+        let mistakes = 0;
+        let waitForClick = false;
         let activeSequence = [];
         let currentDialogueLine = 0;
         let isTyping = false;
@@ -349,9 +423,19 @@
         const choicesContainer = document.getElementById('choices-container');
         const clickIndicator = document.getElementById('click-indicator');
 
+        function showTrust() {
+            const hearts = Math.max(0, 3 - mistakes);
+            document.getElementById('trust').innerText = `Crisis ${Math.min(currentScenario + 1, 4)} / 4   Trust ${'❤'.repeat(hearts)}${'♡'.repeat(3 - hearts)}`;
+        }
+
         function loadScenario() {
+            showTrust();
             if (currentScenario >= scenarios.length) {
-                window.location.href = 'game.html'; // Go back to hub
+                document.getElementById('end-score').innerText = mistakes === 0 ? 'A perfect command: every decision right the first time.' : `You completed all four decisions with ${mistakes} wrong turn(s).`;
+                FX.play('win');
+                const titles = ['Leader of the Generation', 'Trusted Commander', 'Learning to Lead'];
+                document.querySelector('#end-card h2').innerText = titles[Math.min(mistakes, 2)];
+                document.getElementById('end-card').style.display = 'flex';
                 return;
             }
             
@@ -420,8 +504,11 @@
             dialogueText.innerHTML = fullText;
             
             if (currentDialogueLine === activeSequence.length - 1) {
-                clickIndicator.style.display = 'none';
-                setTimeout(() => { if(onSequenceComplete) onSequenceComplete(); }, 500); 
+                if (waitForClick) { clickIndicator.style.display = 'block'; }
+                else {
+                    clickIndicator.style.display = 'none';
+                    setTimeout(() => { if(onSequenceComplete) onSequenceComplete(); }, 500);
+                }
             } else {
                 clickIndicator.style.display = 'block';
             }
@@ -437,13 +524,16 @@
                 if (currentDialogueLine < activeSequence.length - 1) {
                     currentDialogueLine++;
                     showDialogueLine();
+                } else if (waitForClick) {
+                    waitForClick = false;
+                    onSequenceComplete();
                 }
             }
         }
 
         function showChoices() {
             choicesContainer.innerHTML = '';
-            scenarios[currentScenario].choices.forEach(choice => {
+            [...scenarios[currentScenario].choices].sort(() => Math.random() - 0.5).forEach(choice => {
                 let btn = document.createElement('button');
                 btn.className = 'choice-btn';
                 btn.innerText = choice.text;
@@ -456,6 +546,12 @@
         function handleChoice(isCorrect, resultDialogue) {
             choicesContainer.style.display = 'none';
             activeSequence = resultDialogue;
+            waitForClick = true;
+            if (!isCorrect) mistakes++;
+            showTrust();
+            FX.play(isCorrect ? 'good' : 'bad');
+            const box = document.getElementById('vn-container');
+            box.classList.remove('jolt', 'glow'); void box.offsetWidth; box.classList.add(isCorrect ? 'glow' : 'jolt');
             currentDialogueLine = 0;
             
             onSequenceComplete = () => {

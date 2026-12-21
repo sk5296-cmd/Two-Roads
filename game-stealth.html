@@ -73,19 +73,36 @@
         #end-title { font-size: 4rem; margin: 0; text-transform: uppercase; text-shadow: 0 0 20px currentColor; color: #34d399; }
         .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); margin-top: 2rem;}
 
+            nav { flex-wrap: wrap; row-gap: 0.4rem; gap: 0.5rem !important; padding: 0.7rem !important; }
+        nav a { font-size: 0.75rem; padding: 0.4rem 0.8rem !important; }
+        .touch-pad { display: none; gap: 0.5rem; justify-content: center; margin: 0.75rem 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .touch-pad button { width: 64px; height: 54px; font-size: 1.5rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.7); color: #fff; touch-action: none; }
+        @media (pointer: coarse) { .touch-pad.show { display: flex; } }
+        body { overflow: auto; }
+        #gameCanvas { width: min(800px, calc(100vw - 16px), calc((100vh - 130px) * 4 / 3)); height: auto; }
+        @media (pointer: coarse) { #gameCanvas { width: min(800px, calc(100vw - 16px), calc((100vh - 260px) * 4 / 3)); } }
+        #setup-ui { margin: 1rem; }
+        .theme-selector { flex-wrap: wrap; gap: 1rem; }
+        @media (max-width: 700px) { .hud { padding: 6px 10px; } #level-indicator { font-size: 0.9rem; } #theme-indicator { font-size: 0.75rem; } #setup-ui { padding: 1.5rem; } #setup-ui h1 { font-size: 2rem; } }
     </style>
 </head>
 <body>
 
     <nav>
         <a href="index.html">Home</a>
-        <a href="game.html">Back to Arcade</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html" class="active">The Games</a>
+        <a href="hei-teves.html">Hei Teves</a>
+        <a href="sources.html">Sources</a>
     </nav>
 
     <main>
         <div id="setup-ui">
             <h1>Midnight Escape</h1>
-            <p class="subtitle">Use <strong>Arrow Keys</strong> to stay in the shadows. Duck behind cover to avoid sightlines. If their light hits you, the alarm sounds.</p>
+            <p class="subtitle">Use <strong>Arrow Keys</strong> to stay in the shadows. Duck behind cover to avoid sightlines. If a light catches you, a red meter fills: get out before it is full and the guards will lose you. Grab the glowing scrolls on your way.</p>
             
             <div class="theme-selector">
                 <button class="theme-btn active" id="btn-exodus" onclick="setTheme('exodus')">
@@ -109,10 +126,54 @@
             
             <div id="end-screen">
                 <h2 id="end-title">EXTRACTION SUCCESSFUL</h2>
+                <p id="end-stats" style="font-size:1.2rem;line-height:1.8"></p>
                 <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
             </div>
         </div>
+        <div class="touch-pad" id="pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
     </main>
+
+    <button id="mute-btn" style="position:fixed;top:auto;bottom:8px;left:8px;z-index:300;background:rgba(0,0,0,0.7);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 10px;cursor:pointer;pointer-events:auto" aria-label="Sound on or off">🔊</button>
+    <script>
+    const FX = (() => {
+        let ac, muted = false;
+        const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        muted = get('tworoads-muted') === '1';
+        const btn = document.getElementById('mute-btn');
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.onclick = e => { muted = !muted; set('tworoads-muted', muted ? '1' : '0'); btn.textContent = muted ? '🔇' : '🔊'; btn.blur(); };
+        function tone(freq, dur, type, when = 0, slide = 0, vol = 0.12) {
+            if (muted) return;
+            const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+            const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+        }
+        const sounds = {
+            pick: () => { tone(660, 0.1, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
+            hit: () => tone(160, 0.25, 'sawtooth', 0, 50),
+            step: () => tone(220, 0.06, 'square', 0, 180, 0.04),
+            good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09)),
+            bad: () => { tone(200, 0.2, 'square', 0, 120); tone(140, 0.35, 'square', 0.15, 80); },
+            win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.13)),
+            alarm: () => tone(880, 0.09, 'square', 0, 700, 0.07)
+        };
+        return {
+            play: n => sounds[n](),
+            // saves the best result on this device and returns it
+            best(key, value, lowerIsBetter) {
+                const old = parseFloat(get('tworoads-' + key));
+                const better = isNaN(old) || (lowerIsBetter ? value < old : value > old);
+                if (better) set('tworoads-' + key, value);
+                return better ? value : old;
+            }
+        };
+    })();
+    </script>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
@@ -157,9 +218,9 @@
                     {x: 120, y: 150, w: 40, h: 450}, {x: 300, y: 0, w: 40, h: 450}, {x: 480, y: 150, w: 40, h: 450}
                 ],
                 guards: [
-                    { type: 'spin', x: 210, y: 300, angle: 0, spinSpeed: 0.02, range: 200, fov: Math.PI/2 },
-                    { type: 'spin', x: 390, y: 300, angle: Math.PI, spinSpeed: -0.02, range: 200, fov: Math.PI/2 },
-                    { type: 'spin', x: 570, y: 300, angle: 0, spinSpeed: 0.02, range: 200, fov: Math.PI/2 }
+                    { type: 'spin', x: 210, y: 300, angle: 0, spinSpeed: 0.013, range: 140, fov: Math.PI/3 },
+                    { type: 'spin', x: 390, y: 300, angle: Math.PI, spinSpeed: -0.013, range: 140, fov: Math.PI/3 },
+                    { type: 'spin', x: 570, y: 300, angle: 0, spinSpeed: 0.013, range: 140, fov: Math.PI/3 }
                 ]
             },
             {
@@ -172,12 +233,12 @@
                     {x: 360, y: 220, w: 80, h: 160} // Central pillar
                 ],
                 guards: [
-                    { type: 'patrol', x: 280, y: 50, angle: Math.PI/2, speed: 2.0, range: 250, fov: Math.PI/2, path: [{x:280, y:50}, {x:280, y:550}], targetIdx: 1 },
-                    { type: 'patrol', x: 490, y: 550, angle: -Math.PI/2, speed: 2.0, range: 250, fov: Math.PI/2, path: [{x:490, y:550}, {x:490, y:50}], targetIdx: 1 }
+                    { type: 'patrol', x: 280, y: 50, angle: Math.PI/2, speed: 1.3, range: 175, fov: Math.PI/3, path: [{x:280, y:50}, {x:280, y:550}], targetIdx: 1 },
+                    { type: 'patrol', x: 490, y: 550, angle: -Math.PI/2, speed: 1.3, range: 175, fov: Math.PI/3, path: [{x:490, y:550}, {x:490, y:50}], targetIdx: 1 }
                 ]
             },
             {
-                name: "Pharaoh's Gate (Redesigned)",
+                name: "Pharaoh's Gate",
                 start: { x: 400, y: 550 },
                 exit: { x: 400, y: 20, w: 60, h: 60 },
                 walls: [
@@ -187,9 +248,9 @@
                     {x: 490, y: 260, w: 80, h: 80}  // Right cover pillar
                 ],
                 guards: [
-                    { type: 'spin', x: 400, y: 300, angle: 0, spinSpeed: 0.025, range: 300, fov: Math.PI/2 },
-                    { type: 'patrol', x: 150, y: 90, angle: 0, speed: 2.2, range: 200, fov: Math.PI/2, path: [{x:150, y:90}, {x:650, y:90}], targetIdx: 1 },
-                    { type: 'patrol', x: 650, y: 480, angle: Math.PI, speed: 2.2, range: 200, fov: Math.PI/2, path: [{x:650, y:480}, {x:150, y:480}], targetIdx: 1 }
+                    { type: 'spin', x: 400, y: 300, angle: 0, spinSpeed: 0.016, range: 210, fov: Math.PI/3 },
+                    { type: 'patrol', x: 150, y: 90, angle: 0, speed: 1.4, range: 140, fov: Math.PI/3, path: [{x:150, y:90}, {x:650, y:90}], targetIdx: 1 },
+                    { type: 'patrol', x: 650, y: 480, angle: Math.PI, speed: 1.4, range: 140, fov: Math.PI/3, path: [{x:650, y:480}, {x:150, y:480}], targetIdx: 1 }
                 ]
             }
         ];
@@ -205,8 +266,8 @@
                     {x: 550, y: 100, w: 100, h: 100}, {x: 150, y: 100, w: 100, h: 100}
                 ],
                 guards: [
-                    { type: 'patrol', x: 200, y: 350, angle: -Math.PI/2, speed: 1.5, range: 200, fov: Math.PI/2.5, path: [{x:200, y:350}, {x:200, y:150}, {x:400, y:150}, {x:400, y:350}], targetIdx: 1 },
-                    { type: 'patrol', x: 600, y: 250, angle: Math.PI/2, speed: 1.5, range: 200, fov: Math.PI/2.5, path: [{x:600, y:250}, {x:600, y:450}, {x:400, y:450}, {x:400, y:250}], targetIdx: 1 }
+                    { type: 'patrol', x: 200, y: 350, angle: -Math.PI/2, speed: 1.0, range: 140, fov: Math.PI/3.5, path: [{x:200, y:350}, {x:200, y:150}, {x:400, y:150}, {x:400, y:350}], targetIdx: 1 },
+                    { type: 'patrol', x: 600, y: 250, angle: Math.PI/2, speed: 1.0, range: 140, fov: Math.PI/3.5, path: [{x:600, y:250}, {x:600, y:450}, {x:400, y:450}, {x:400, y:250}], targetIdx: 1 }
                 ]
             },
             {
@@ -218,13 +279,13 @@
                     {x: 250, y: 340, w: 120, h: 100}, {x: 430, y: 340, w: 120, h: 100}
                 ],
                 guards: [
-                    { type: 'patrol', x: 150, y: 500, angle: -Math.PI/2, speed: 1.8, range: 250, fov: Math.PI/2, path: [{x:150, y:500}, {x:150, y:100}], targetIdx: 1 },
-                    { type: 'patrol', x: 650, y: 100, angle: Math.PI/2, speed: 1.8, range: 250, fov: Math.PI/2, path: [{x:650, y:100}, {x:650, y:500}], targetIdx: 1 },
-                    { type: 'spin', x: 400, y: 150, angle: -Math.PI/2, spinSpeed: 0.03, range: 200, fov: Math.PI/2 }
+                    { type: 'patrol', x: 150, y: 500, angle: -Math.PI/2, speed: 1.2, range: 175, fov: Math.PI/3, path: [{x:150, y:500}, {x:150, y:100}], targetIdx: 1 },
+                    { type: 'patrol', x: 650, y: 100, angle: Math.PI/2, speed: 1.2, range: 175, fov: Math.PI/3, path: [{x:650, y:100}, {x:650, y:500}], targetIdx: 1 },
+                    { type: 'spin', x: 400, y: 150, angle: -Math.PI/2, spinSpeed: 0.019, range: 140, fov: Math.PI/3 }
                 ]
             },
             {
-                name: "Midnight Checkpoint (Redesigned)",
+                name: "Midnight Checkpoint",
                 start: { x: 50, y: 300 },
                 exit: { x: 720, y: 270, w: 60, h: 60 },
                 walls: [
@@ -233,12 +294,15 @@
                     {x: 340, y: 240, w: 100, h: 120} // Massive Center Cover Crate
                 ],
                 guards: [
-                    { type: 'patrol', x: 120, y: 100, angle: Math.PI/2, speed: 2.2, range: 200, fov: Math.PI/2, path: [{x:120, y:100}, {x:120, y:500}], targetIdx: 1 },
-                    { type: 'spin', x: 480, y: 300, angle: Math.PI, spinSpeed: 0.03, range: 250, fov: Math.PI/2.5 },
-                    { type: 'patrol', x: 650, y: 500, angle: -Math.PI/2, speed: 2.2, range: 200, fov: Math.PI/2, path: [{x:650, y:500}, {x:650, y:100}], targetIdx: 1 }
+                    { type: 'patrol', x: 120, y: 100, angle: Math.PI/2, speed: 1.4, range: 140, fov: Math.PI/3, path: [{x:120, y:100}, {x:120, y:500}], targetIdx: 1 },
+                    { type: 'spin', x: 480, y: 300, angle: Math.PI, spinSpeed: 0.019, range: 175, fov: Math.PI/3.5 },
+                    { type: 'patrol', x: 650, y: 500, angle: -Math.PI/2, speed: 1.4, range: 140, fov: Math.PI/3, path: [{x:650, y:500}, {x:650, y:100}], targetIdx: 1 }
                 ]
             }
         ];
+
+        // scroll positions for each level (each set can be collected without being seen)
+        const SCROLLS = {"exodus":[[[40,362],[191,188],[598,231]],[[475,455],[97,551],[253,350]],[[150,73],[155,366],[362,271]]],"revolution":[[[463,202],[301,534],[68,142]],[[681,239],[177,331],[637,427]],[[282,147],[551,528],[296,417]]]};
 
         const themes = {
             exodus: {
@@ -256,12 +320,20 @@
         function startGame() {
             document.getElementById('setup-ui').style.display = 'none';
             document.getElementById('game-container').style.display = 'block';
+            document.getElementById('pad').classList.add('show');
+            got = total = frames = caught = 0;
             loadLevel(0);
             state = 'playing';
+            lastTime = performance.now(); acc = 0;
             requestAnimationFrame(gameLoop);
         }
 
+        let items = [], got = 0, total = 0, frames = 0, caught = 0;
+        const ALARM_FRAMES = 45;   // how long you can be in the light (about 3/4 second)
+        let alarm = 0;
+
         function loadLevel(idx) {
+            alarm = 0;
             currentLevel = idx;
             let themeLevels = currentTheme === 'exodus' ? levelsExodus : levelsRevolution;
             let lvl = themeLevels[idx];
@@ -274,11 +346,12 @@
             
             exitZone = { ...lvl.exit };
             walls = JSON.parse(JSON.stringify(lvl.walls));
+            items = SCROLLS[currentTheme][idx].map(([x, y]) => ({ x, y }));
             guards = JSON.parse(JSON.stringify(lvl.guards));
         }
 
         function triggerDeath() {
-            state = 'dead';
+            state = 'dead'; caught++; FX.play('bad');
             screenShake = 20;
             setTimeout(() => { state = 'playing'; loadLevel(currentLevel); }, 1000);
         }
@@ -318,6 +391,11 @@
                 return;
             }
 
+            frames++;
+            items = items.filter(s => {
+                if (Math.hypot(player.x - s.x, player.y - s.y) > 24) return true;
+                got++; FX.play('pick'); return false;
+            });
             player.vx = 0; player.vy = 0;
             if (keys.ArrowUp) player.vy = -PLAYER_SPEED;
             if (keys.ArrowDown) player.vy = PLAYER_SPEED;
@@ -336,6 +414,7 @@
             player.y = clamp(player.y, PLAYER_RADIUS, canvas.height - PLAYER_RADIUS);
             walls.forEach(w => resolveWallCollision(player, w));
 
+            let seen = false;
             for (let g of guards) {
                 if (g.type === 'spin') {
                     g.angle += g.spinSpeed;
@@ -365,19 +444,27 @@
                         for (let w of walls) {
                             if (lineIntersectsRect(g.x, g.y, player.x, player.y, w.x, w.y, w.w, w.h)) { blocked = true; break; }
                         }
-                        if (!blocked) triggerDeath(); // Busted!
+                        if (!blocked) seen = true;
                     }
                 }
             }
+
+            alarm = seen ? alarm + 1 : Math.max(0, alarm - 0.6);
+            if (seen && frames % 9 === 0) FX.play('alarm');
+            if (alarm >= ALARM_FRAMES) { triggerDeath(); return; }
 
             if (player.x > exitZone.x && player.x < exitZone.x + exitZone.w &&
                 player.y > exitZone.y && player.y < exitZone.y + exitZone.h) {
                 
                 let themeLevels = currentTheme === 'exodus' ? levelsExodus : levelsRevolution;
+                total += SCROLLS[currentTheme][currentLevel].length;
+                FX.play(currentLevel + 1 < themeLevels.length ? 'good' : 'win');
                 if (currentLevel + 1 < themeLevels.length) {
                     loadLevel(currentLevel + 1);
                 } else {
                     state = 'won'; document.getElementById('end-screen').style.display = 'flex';
+                    const secs = Math.round(frames / 60);
+                    document.getElementById('end-stats').innerText = `Scrolls: ${got} / ${total}   Time: ${secs}s   Caught: ${caught}\nBest time: ${FX.best('escape-' + currentTheme, secs, true)}s`;
                 }
             }
 
@@ -425,6 +512,12 @@
             ctx.globalAlpha = 1.0; ctx.fillStyle = '#fff'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
             ctx.fillText('ESCAPE', exitZone.x + exitZone.w/2, exitZone.y + exitZone.h/2 + 4);
 
+            items.forEach(s => {
+                const y = s.y + Math.sin(pulseTimer + s.x) * 3;
+                ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16; ctx.font = '22px Arial'; ctx.textAlign = 'center';
+                ctx.fillText('📜', s.x, y + 7); ctx.shadowBlur = 0;
+            });
+
             walls.forEach(w => {
                 ctx.fillStyle = t.wallBase; ctx.fillRect(w.x, w.y, w.w, w.h);
                 ctx.strokeStyle = t.wallEdge; ctx.lineWidth = 4; ctx.strokeRect(w.x, w.y, w.w, w.h);
@@ -441,7 +534,18 @@
 
             let flicker = 0.9 + (Math.sin(pulseTimer * 5) * 0.1); 
             guards.forEach(g => {
-                ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.arc(g.x, g.y, g.range, g.angle - g.fov/2, g.angle + g.fov/2); ctx.closePath();
+                ctx.beginPath(); ctx.moveTo(g.x, g.y);
+                for (let i = 0; i <= 40; i++) {
+                    const a = g.angle - g.fov/2 + g.fov * i / 40;
+                    let r = 0;
+                    while (r < g.range) {
+                        const px = g.x + Math.cos(a) * (r + 4), py = g.y + Math.sin(a) * (r + 4);
+                        if (walls.some(w => px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h)) break;
+                        r += 4;
+                    }
+                    ctx.lineTo(g.x + Math.cos(a) * r, g.y + Math.sin(a) * r);
+                }
+                ctx.closePath();
                 let grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.range);
                 grad.addColorStop(0, t.lightBeam); grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.fillStyle = grad; ctx.globalAlpha = flicker; ctx.fill(); ctx.globalAlpha = 1.0;
@@ -453,6 +557,11 @@
                 drawTopDownCharacter(ctx, player.x, player.y, player.angle, t.playerCloak, t.playerSkin, false, t);
             }
 
+            if (alarm > 0 && state === 'playing') {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(player.x - 22, player.y - 30, 44, 8);
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(player.x - 21, player.y - 29, 42 * alarm / ALARM_FRAMES, 6);
+            }
+
             if (state === 'dead') {
                 ctx.fillStyle = 'rgba(220, 38, 38, 0.5)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
@@ -460,7 +569,18 @@
             ctx.restore();
         }
 
-        function gameLoop() { update(); draw(); requestAnimationFrame(gameLoop); }
+        // same game speed on every screen: 60 updates per second
+        let lastTime = 0, acc = 0;
+        function gameLoop(now) {
+            acc += Math.min(100, Math.max(0, now - lastTime)); lastTime = now;
+            while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; }
+            draw(); requestAnimationFrame(gameLoop);
+        }
+        document.querySelectorAll('.touch-pad button').forEach(b => {
+            const set = v => e => { e.preventDefault(); keys[b.dataset.key] = v; };
+            b.addEventListener('pointerdown', set(true));
+            ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, set(false)));
+        });
     </script>
 </body>
 </html>

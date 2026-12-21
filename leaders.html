@@ -237,6 +237,21 @@
         }
         
         .leader-card:nth-child(1) .citation { color: #3b82f6; }
+            @media (max-width: 700px) {
+            nav { position: static; padding: 0.75rem 0.5rem; gap: 0.4rem; }
+            nav a { padding: 0.45rem 0.8rem; font-size: 0.75rem; letter-spacing: 0; }
+            main { padding-left: 1rem; padding-right: 1rem; }
+            h1 { font-size: 2.2rem; letter-spacing: 2px; overflow-wrap: anywhere; }
+            .header-content { padding: 1.5rem 1rem; margin: 0; }
+            header { padding: 2rem 0.5rem; }
+        }
+        /* cards grow to fit their text, and open by hover, tap or keyboard */
+        .flip-card { height: auto !important; }
+        .flip-card-inner { display: grid; height: auto !important; min-height: 260px; }
+        .flip-card-front, .flip-card-back { position: relative !important; grid-area: 1 / 1; height: auto !important; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card:focus-visible { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 16px; }
+        @media (hover: none) { .flip-card:hover:not(.flipped) .flip-card-inner { transform: none; } }
     </style>
 </head>
 <body>
@@ -247,7 +262,7 @@
         <a href="crossing.html">The Crossing</a>
         <a href="journey.html">The Long Journey</a>
         <a href="comparison.html">Where it Breaks</a>
-        <a href="game.html">The Game</a>
+        <a href="game.html">The Games</a>
         <a href="hei-teves.html">Hei Teves</a>
         <a href="sources.html">Sources</a>
     </nav>
@@ -269,11 +284,11 @@
                             <div class="flip-card-front">
                                 <div class="icon">⚔️</div>
                                 <h3>The Reluctant Hero</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
                                 <p>"I do not think myself equal to the Command I am honoured with." Despite arriving in uniform, Washington deeply doubted his own ability to lead the continental forces against the greatest military in the world.</p>
-                                <div class="citation">— Washington's address to Congress (McCullough, 1776)</div>
+                                <div class="citation">— Washington to Congress, June 16, 1775</div>
                             </div>
                         </div>
                     </div>
@@ -283,11 +298,11 @@
                             <div class="flip-card-front">
                                 <div class="icon">🦅</div>
                                 <h3>The Unifying Figure</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
                                 <p>"Perseverance and spirit have done wonders in all ages." He was the indispensable man, the only figure capable of holding together thirteen disparate, arguing colonies into a unified fighting force.</p>
-                                <div class="citation">— Gen. Washington's Orders (McCullough, 1776)</div>
+                                <div class="citation">— Washington to Gen. Philip Schuyler, Aug. 20, 1775</div>
                             </div>
                         </div>
                     </div>
@@ -297,11 +312,11 @@
                             <div class="flip-card-front">
                                 <div class="icon">🏛️</div>
                                 <h3>The Final Sacrifice</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
-                                <p>He stepped away from power entirely. "The time is now near at hand which must probably determine whether Americans are to be freemen or slaves." He ensured the nation outlived his individual rule.</p>
-                                <div class="citation">— Orders before Long Island (McCullough, 1776)</div>
+                                <p>He stepped away from military power when the war was won: "Having now finished the work assigned me, I retire from the great theatre of Action." He ensured the nation did not depend on one man's rule.</p>
+                                <div class="citation">— Resignation address to Congress, Dec. 23, 1783</div>
                             </div>
                         </div>
                     </div>
@@ -319,7 +334,7 @@
                             <div class="flip-card-front">
                                 <div class="icon">🔥</div>
                                 <h3>The Reluctant Prophet</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
                                 <p>At the burning bush, he repeatedly attempted to refuse the mantle of leadership, arguing with the Almighty about his own physical and social inadequacies: "Please, my Lord, I am not a man of words... for I am heavy of mouth and heavy of speech."</p>
@@ -333,7 +348,7 @@
                             <div class="flip-card-front">
                                 <div class="icon">🏔️</div>
                                 <h3>The Unifying Figure</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
                                 <p>Tasked with taking a fractured population of former slaves, prone to rebellion and despair, and forging them into a unified, covenantal nation at Sinai: "And you shall be to Me a kingdom of princes and a holy nation."</p>
@@ -347,11 +362,11 @@
                             <div class="flip-card-front">
                                 <div class="icon">🌅</div>
                                 <h3>The Final Sacrifice</h3>
-                                <p>Hover to reveal history</p>
+                                <p>Hover or tap to reveal history</p>
                             </div>
                             <div class="flip-card-back">
-                                <p>He led the Israelites for 40 grueling years through the desert, only to be denied entry himself so the people would rely on the Law, not the man. "I have let you see it with your eyes, but you shall not cross over there."</p>
-                                <div class="citation">— Devarim / Deuteronomy 34:4</div>
+                                <p>He led the Israelites for 40 grueling years through the desert, only to be denied entry himself after Mei Merivah, when he struck the rock instead of speaking to it. "I have let you see it with your eyes, but you shall not cross over there."</p>
+                                <div class="citation">— Devarim 34:4; see Bamidbar 20:12</div>
                             </div>
                         </div>
                     </div>
@@ -361,5 +376,14 @@
         </div>
     </main>
 
+<script>
+  document.querySelectorAll('.flip-card').forEach(card => {
+    card.tabIndex = 0;
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('flipped'); }
+    });
+  });
+</script>
 </body>
 </html>

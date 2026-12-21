@@ -250,7 +250,23 @@
       margin: 0;
       text-align: left;
     }
-  </style>
+          @media (max-width: 700px) {
+            nav { position: static; padding: 0.75rem 0.5rem; gap: 0.4rem; }
+            nav a { padding: 0.45rem 0.8rem; font-size: 0.75rem; letter-spacing: 0; }
+            main { padding-left: 1rem; padding-right: 1rem; }
+            h1 { font-size: 2.2rem; letter-spacing: 2px; overflow-wrap: anywhere; }
+            .header-content { padding: 1.5rem 1rem; margin: 0; }
+            header { padding: 2rem 0.5rem; }
+        }
+        /* cards grow to fit their text, and open by hover, tap or keyboard */
+        .flip-card { height: auto !important; }
+        .flip-card-inner { display: grid; height: auto !important; min-height: 320px; }
+        .flip-card-front, .flip-card-back { position: relative !important; grid-area: 1 / 1; height: auto !important; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card:focus-visible { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 16px; }
+        @media (hover: none) { .flip-card:hover:not(.flipped) .flip-card-inner { transform: none; } }
+        .grid-container { grid-template-columns: repeat(auto-fit, minmax(min(320px,100%),1fr)); }
+    </style>
 </head>
 <body>
 
@@ -274,7 +290,7 @@
     <a href="crossing.html">The Crossing</a>
     <a href="journey.html">The Long Journey</a>
     <a href="comparison.html">Where it Breaks</a>
-    <a href="game.html">The Game</a>
+    <a href="game.html">The Games</a>
     <a href="hei-teves.html">Hei Teves</a>
     <a href="sources.html">Sources</a>
   </nav>
@@ -290,7 +306,7 @@
           <div class="flip-card-front">
             <div class="icon">📜</div>
             <h3>Two Epics</h3>
-            <p>Hover to reveal the historical connection.</p>
+            <p>Hover or tap to reveal the historical connection.</p>
           </div>
           <div class="flip-card-back">
             <p><strong>The Core Parallel:</strong> The American Revolution (detailed in McCullough's <em>1776</em>) and the narrative of <em>Yetzias Mitzrayim</em> (the Exodus) in the Torah both center on an oppressed populace successfully defying an established, dominant empire to forge a sovereign identity.</p>
@@ -304,7 +320,7 @@
           <div class="flip-card-front">
             <div class="icon">🌊</div>
             <h3>The Crossings</h3>
-            <p>Hover to reveal the pivotal moments.</p>
+            <p>Hover or tap to reveal the pivotal moments.</p>
           </div>
           <div class="flip-card-back">
             <p><strong>Defying the Elements:</strong> <em>Bnei Yisrael's</em> miraculous parting of the <em>Yam Suph</em> mirrors Washington's daring, icy crossing of the Delaware River. Both were desperate, pivotal maneuvers requiring immense faith and resolute leadership against insurmountable odds.</p>
@@ -318,7 +334,7 @@
           <div class="flip-card-front">
             <div class="icon">🧭</div>
             <h3>The Exhibit</h3>
-            <p>Hover to reveal the site structure.</p>
+            <p>Hover or tap to reveal the site structure.</p>
           </div>
           <div class="flip-card-back">
             <p><strong>Explore the Comparison:</strong> Utilize the navigation menu to examine the respective leaders—George Washington and Moshe Rabbeinu—the hazardous crossings, the enduring journeys toward liberation, and critically analyze the historical limitations of this comparative framework.</p>
@@ -329,5 +345,14 @@
     </div>
   </main>
 
+<script>
+  document.querySelectorAll('.flip-card').forEach(card => {
+    card.tabIndex = 0;
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.classList.toggle('flipped'); }
+    });
+  });
+</script>
 </body>
 </html>

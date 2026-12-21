@@ -3,104 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Echoes of History - Puzzle</title>
+    <title>Echoes of History - Two Roads to Freedom</title>
     <style>
-        body {
-            background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif;
-            margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
-        }
+        body { background: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; min-height: 100vh; display: flex; flex-direction: column; }
+        nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem; background: rgba(0,0,0,0.8); border-bottom: 2px solid #8b5cf6; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+        nav a { color: #cbd5e1; text-decoration: none; font-size: 0.75rem; padding: 0.4rem 0.8rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.2s; }
+        nav a:hover, nav a.active { background: #8b5cf6; color: #fff; }
+        main { display: flex; flex-direction: column; align-items: center; justify-content: center; flex-grow: 1; padding: 1rem; }
 
-        nav {
-            display: flex; justify-content: center; gap: 1rem; padding: 1rem;
-            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px);
-            border-bottom: 2px solid #38bdf8; position: relative; z-index: 10;
-        }
-        nav a {
-            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.2s;
-        }
-        nav a:hover { background: #38bdf8; color: #000; }
+        #setup-ui, .overlay-card { background: rgba(0,0,0,0.85); padding: 2.5rem; border-radius: 20px; text-align: center; border: 2px solid #8b5cf6; box-shadow: 0 0 40px rgba(139,92,246,0.4); }
+        #setup-ui h1 { color: #fff; font-size: clamp(2rem, 7vw, 3rem); margin: 0 0 1rem; text-transform: uppercase; letter-spacing: 5px; }
+        .subtitle { color: #94a3b8; margin: 0 auto 2rem; font-size: 1.1rem; max-width: 600px; line-height: 1.6; }
+        .action-btn { display: inline-block; border: none; padding: 1rem 2.5rem; font-size: 1.1rem; font-weight: bold; border-radius: 30px; cursor: pointer; text-transform: uppercase; color: #fff; text-decoration: none; background: linear-gradient(45deg, #7c3aed, #a855f7); box-shadow: 0 5px 20px rgba(124,58,237,0.5); transition: 0.2s; }
+        .action-btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .small { padding: 0.5rem 1.2rem; font-size: 0.85rem; }
 
-        main { flex-grow: 1; display: flex; flex-direction: column; align-items: center; padding: 2rem; }
+        #game-container { display: none; flex-direction: column; align-items: center; gap: 0.75rem; }
+        .hud { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+        #level-display { font-size: 1.3rem; font-weight: 900; letter-spacing: 2px; color: #fff; text-shadow: 0 0 10px #000; }
+        .boards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+        .board { border: 4px solid #334155; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 50px rgba(0,0,0,0.8); background: #000; }
+        .board-title { text-align: center; padding: 0.5rem; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+        canvas { display: block; margin: 0 auto; width: min(350px, calc(100vw - 40px), calc(100vh - 300px)); min-width: 220px; height: auto; aspect-ratio: 1; }
+        #message { color: #94a3b8; min-height: 1.4rem; text-align: center; max-width: 700px; }
 
-        .header-ui { text-align: center; margin-bottom: 1rem; }
-        .header-ui h1 { margin: 0; font-size: 2.5rem; text-transform: uppercase; letter-spacing: 5px; color: #fff; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
-        .header-ui p { color: #94a3b8; font-weight: bold; margin-top: 5px; }
+        #victory-screen { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+        #victory-text { color: #34d399; text-transform: uppercase; font-size: clamp(1.8rem, 6vw, 3rem); margin: 0 0 1.5rem; text-shadow: 0 0 20px currentColor; }
+        #victory-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
 
-        .game-wrapper {
-            display: flex; gap: 20px; background: rgba(0,0,0,0.5); padding: 20px;
-            border-radius: 20px; border: 2px solid #334155; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
-        }
-
-        .board-container { text-align: center; position: relative; }
-        .board-title { 
-            font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        .title-exodus { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.5); }
-        .title-rev { color: #60a5fa; text-shadow: 0 0 10px rgba(96, 165, 250, 0.5); }
-
-        canvas {
-            background: rgba(15, 23, 42, 0.8); border-radius: 10px;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-        }
-
-        /* Overlays */
-        #victory-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); display: none; flex-direction: column;
-            align-items: center; justify-content: center; z-index: 100;
-        }
-        #victory-screen h2 { font-size: 4rem; color: #34d399; margin: 0; text-transform: uppercase; text-shadow: 0 0 30px #34d399; }
-        .next-btn {
-            margin-top: 2rem; background: #38bdf8; border: none; padding: 1rem 3rem;
-            font-size: 1.5rem; font-weight: bold; border-radius: 30px; cursor: pointer; color: #000;
-        }
-        
-        .controls-hint { color: #64748b; margin-top: 1rem; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .touch-pad { display: none; gap: 0.5rem; justify-content: center; }
+        .touch-pad button { width: 64px; height: 54px; font-size: 1.5rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.7); color: #fff; }
+        @media (pointer: coarse) { .touch-pad { display: flex; } canvas { width: min(350px, calc(100vw - 40px), calc((100vh - 420px) / 2)); min-width: 150px; } .board-title { font-size: 0.75rem; letter-spacing: 1px; padding: 0.3rem 0.5rem; } #message { font-size: 0.85rem; } }
     </style>
 </head>
 <body>
 
     <nav>
         <a href="index.html">Home</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html" class="active">The Games</a>
+        <a href="hei-teves.html">Hei Teves</a>
+        <a href="sources.html">Sources</a>
     </nav>
 
     <main>
-        <div class="header-ui">
+        <div id="setup-ui">
             <h1>Echoes of History</h1>
-            <p id="level-display">LEVEL 1 // SYNCHRONIZE PATHS</p>
+            <p class="subtitle">One command moves <strong>both roads at once</strong>. Use the <strong>Arrow Keys</strong> to bring Bnei Yisrael and the colonists to their exits at the same moment. Walls hold one back while the other keeps walking. Avoid the traps: the deep water and the thin ice.</p>
+            <button class="action-btn" onclick="startGame()">Commence Mission</button>
         </div>
 
-        <div class="game-wrapper">
-            <div class="board-container">
-                <div class="board-title title-exodus">Exodus (Goshen)</div>
-                <canvas id="canvasExodus" width="350" height="350"></canvas>
+        <div id="game-container">
+            <div class="hud">
+                <div id="level-display">LEVEL 1</div>
+                <div id="moves" style="font-weight:bold;color:#a78bfa"></div>
+                <button class="action-btn small" onclick="loadLevel(currentLevel)">Restart (R)</button>
             </div>
-            <div class="board-container">
-                <div class="board-title title-rev">Revolution (Boston)</div>
-                <canvas id="canvasRev" width="350" height="350"></canvas>
+            <div class="boards">
+                <div class="board">
+                    <div class="board-title" style="color:#fbbf24">Exodus: Goshen</div>
+                    <canvas id="canvasExodus" width="350" height="350"></canvas>
+                </div>
+                <div class="board">
+                    <div class="board-title" style="color:#60a5fa">Revolution: Boston</div>
+                    <canvas id="canvasRev" width="350" height="350"></canvas>
+                </div>
+            </div>
+            <div id="message"></div>
+            <div class="touch-pad">
+                <button data-d="-1,0">◀</button><button data-d="0,-1">▲</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button>
             </div>
         </div>
-        
-        <div class="controls-hint">Arrow Keys move both characters simultaneously. Both must reach the extraction point to advance.</div>
     </main>
 
     <div id="victory-screen">
-        <h2 id="victory-text">SYNC ESTABLISHED</h2>
-        <button class="next-btn" onclick="nextLevel()">Next Level</button>
+        <div class="overlay-card">
+            <h2 id="victory-text">Both Roads Crossed</h2>
+            <p id="stars" style="font-size:2rem;margin:0 0 1rem;color:#fbbf24"></p>
+            <div id="victory-buttons">
+                <button class="action-btn" id="next-btn" onclick="nextLevel()">Next Level</button>
+                <a class="action-btn" id="hub-btn" href="game.html">Back to the Games</a>
+            </div>
+        </div>
     </div>
+
+    <button id="mute-btn" style="position:fixed;top:auto;bottom:8px;left:8px;z-index:300;background:rgba(0,0,0,0.7);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 10px;cursor:pointer;pointer-events:auto" aria-label="Sound on or off">🔊</button>
+    <script>
+    const FX = (() => {
+        let ac, muted = false;
+        const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        muted = get('tworoads-muted') === '1';
+        const btn = document.getElementById('mute-btn');
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.onclick = e => { muted = !muted; set('tworoads-muted', muted ? '1' : '0'); btn.textContent = muted ? '🔇' : '🔊'; btn.blur(); };
+        function tone(freq, dur, type, when = 0, slide = 0, vol = 0.12) {
+            if (muted) return;
+            const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+            const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+        }
+        const sounds = {
+            pick: () => { tone(660, 0.1, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
+            hit: () => tone(160, 0.25, 'sawtooth', 0, 50),
+            step: () => tone(220, 0.06, 'square', 0, 180, 0.04),
+            good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09)),
+            bad: () => { tone(200, 0.2, 'square', 0, 120); tone(140, 0.35, 'square', 0.15, 80); },
+            win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.13)),
+            alarm: () => tone(880, 0.09, 'square', 0, 700, 0.07)
+        };
+        return {
+            play: n => sounds[n](),
+            // saves the best result on this device and returns it
+            best(key, value, lowerIsBetter) {
+                const old = parseFloat(get('tworoads-' + key));
+                const better = isNaN(old) || (lowerIsBetter ? value < old : value > old);
+                if (better) set('tworoads-' + key, value);
+                return better ? value : old;
+            }
+        };
+    })();
+    </script>
 
     <script>
         const ctxExodus = document.getElementById('canvasExodus').getContext('2d');
         const ctxRev = document.getElementById('canvasRev').getContext('2d');
-        const TILE_SIZE = 50;
+        const TILE = 50;
 
-        // Level Design: 7x7 Grids. 
-        // 0 = Empty, 1 = Wall, 2 = Goal, 3 = Start
+        // 7x7 grids. 0 = path, 1 = wall, 2 = exit, 3 = start, 4 = trap
         const levels = [
-            // Level 1: Basic Introduction
             {
                 exodus: [
                     [1,1,1,1,1,1,1],
@@ -121,11 +159,10 @@
                     [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 2: The Obstacle Offset
             {
                 exodus: [
                     [1,1,1,1,1,1,1],
-                    [1,3,0,1,0,2,1],
+                    [1,3,0,4,0,2,1],
                     [1,1,0,1,0,1,1],
                     [1,1,0,0,0,1,1],
                     [1,1,1,1,1,1,1],
@@ -135,18 +172,17 @@
                 rev: [
                     [1,1,1,1,1,1,1],
                     [1,3,0,0,0,2,1],
-                    [1,1,1,1,1,1,1],
+                    [1,4,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 3: Dual Dead Ends
             {
                 exodus: [
                     [1,1,1,1,1,1,1],
-                    [1,3,0,0,1,1,1],
+                    [1,3,0,0,4,1,1],
                     [1,1,1,0,1,1,1],
                     [1,1,1,0,0,2,1],
                     [1,1,1,1,1,1,1],
@@ -157,20 +193,17 @@
                     [1,1,1,1,1,1,1],
                     [1,1,1,0,0,2,1],
                     [1,1,1,0,1,1,1],
-                    [1,3,0,0,1,1,1],
+                    [1,3,0,0,4,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1]
                 ]
             },
-            // Level 4: The Alignment Fix. 
-            // Exodus path is straight. Rev path has a jutting wall. 
-            // You must push Rev against the wall to let Exodus walk forward and align them to the goals.
             {
                 exodus: [
                     [1,1,1,1,1,1,1],
                     [1,3,0,0,0,0,1],
-                    [1,1,1,1,1,0,1],
+                    [1,1,4,1,1,0,1],
                     [1,1,1,1,1,2,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
@@ -179,151 +212,196 @@
                 rev: [
                     [1,1,1,1,1,1,1],
                     [1,3,0,1,0,0,1],
-                    [1,1,0,0,0,0,1],
+                    [1,4,0,0,0,0,1],
                     [1,1,1,1,1,2,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1],
                     [1,1,1,1,1,1,1]
                 ]
+            },
+            {
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,1,4,2,0,0,1],
+                    [1,0,1,1,0,1,1],
+                    [1,0,1,0,0,0,1],
+                    [1,0,0,0,4,0,1],
+                    [1,3,0,1,0,0,1],
+                    [1,1,1,1,1,1,1]
+                ],
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,0,0,0,0,4,1],
+                    [1,0,0,0,0,1,1],
+                    [1,0,0,0,4,0,1],
+                    [1,2,3,0,0,0,1],
+                    [1,0,0,0,0,0,1],
+                    [1,1,1,1,1,1,1]
+                ]
+            },
+            {
+                exodus: [
+                    [1,1,1,1,1,1,1],
+                    [1,0,4,1,1,0,1],
+                    [1,0,0,0,1,0,1],
+                    [1,0,4,0,0,0,1],
+                    [1,0,1,1,1,0,1],
+                    [1,0,2,0,1,3,1],
+                    [1,1,1,1,1,1,1]
+                ],
+                rev: [
+                    [1,1,1,1,1,1,1],
+                    [1,0,0,1,0,1,1],
+                    [1,0,3,0,0,0,1],
+                    [1,0,1,4,0,1,1],
+                    [1,2,0,0,0,0,1],
+                    [1,1,0,4,0,0,1],
+                    [1,1,1,1,1,1,1]
+                ]
             }
         ];
 
-        let currentLevel = 0;
-        let p1 = { x: 0, y: 0 }; // Exodus player
-        let p2 = { x: 0, y: 0 }; // Rev player
-        let map1 = [];
-        let map2 = [];
-        let isMoving = false;
+        const themes = {
+            exodus: { floor: '#a16207', grid: 'rgba(253,230,138,0.15)', wall: '#b45309', edge: '#d97706', exit: 'rgba(250,204,21,0.45)', trap: '#0369a1', trapMark: '#7dd3fc', cloak: '#d97706', skin: '#fcd34d' },
+            revolution: { floor: '#1e293b', grid: 'rgba(255,255,255,0.08)', wall: '#3f3f46', edge: '#71717a', exit: 'rgba(52,211,153,0.35)', trap: '#bae6fd', trapMark: '#0369a1', cloak: '#2563eb', skin: '#fca5a5' }
+        };
 
-        function loadLevel(idx) {
-            if (idx >= levels.length) {
-                document.getElementById('victory-text').innerText = "ALL SYNCS COMPLETE";
-                document.querySelector('.next-btn').style.display = 'none';
-                document.getElementById('victory-screen').style.display = 'flex';
-                return;
+        let currentLevel = 0, p1, p2, map1, map2, locked = true, moves = 0, par = 0;
+
+        // fewest possible moves for a level, used for the star rating
+        function fewest(a, b) {
+            const start = m => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) if (m[y][x] === 3) return [x, y]; };
+            let layer = [[...start(a), ...start(b)]]; const seen = new Set([layer[0].join()]);
+            for (let d = 0; layer.length; d++) {
+                const next = [];
+                for (const [x, y, u, v] of layer) {
+                    if (a[y][x] === 2 && b[v][u] === 2) return d;
+                    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                        const s = [x, y, u, v];
+                        if (a[y+dy][x+dx] !== 1) { s[0] += dx; s[1] += dy; }
+                        if (b[v+dy][u+dx] !== 1) { s[2] += dx; s[3] += dy; }
+                        if (a[s[1]][s[0]] !== 4 && b[s[3]][s[2]] !== 4 && !seen.has(s.join())) { seen.add(s.join()); next.push(s); }
+                    }
+                }
+                layer = next;
             }
-            
-            document.getElementById('level-display').innerText = `LEVEL ${idx + 1} // ALIGN THE PATHS`;
-            
-            // Deep copy maps
+            return 0;
+        }
+
+        function startGame() {
+            document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+            loadLevel(0);
+        }
+
+        function loadLevel(idx, note) {
+            currentLevel = idx;
             map1 = JSON.parse(JSON.stringify(levels[idx].exodus));
             map2 = JSON.parse(JSON.stringify(levels[idx].rev));
-
-            // Find starts
-            for(let y=0; y<7; y++) {
-                for(let x=0; x<7; x++) {
-                    if (map1[y][x] === 3) { p1 = {x, y}; map1[y][x] = 0; }
-                    if (map2[y][x] === 3) { p2 = {x, y}; map2[y][x] = 0; }
-                }
+            for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+                if (map1[y][x] === 3) { p1 = {x, y}; map1[y][x] = 0; }
+                if (map2[y][x] === 3) { p2 = {x, y}; map2[y][x] = 0; }
             }
+            document.getElementById('level-display').innerText = `LEVEL ${idx + 1} / ${levels.length}`;
+            document.getElementById('message').innerText = note || 'Both must stand on their exits together.';
+            moves = 0; par = fewest(levels[idx].exodus, levels[idx].rev);
+            document.getElementById('moves').innerText = `Moves: 0 / Best: ${par}`;
+            locked = false;
             draw();
         }
 
-        window.addEventListener('keydown', (e) => {
-            if (isMoving) return;
-            let dx = 0, dy = 0;
-            if (e.key === 'ArrowUp') dy = -1;
-            if (e.key === 'ArrowDown') dy = 1;
-            if (e.key === 'ArrowLeft') dx = -1;
-            if (e.key === 'ArrowRight') dx = 1;
-
-            if (dx !== 0 || dy !== 0) {
-                movePlayers(dx, dy);
-            }
-        });
-
-        function movePlayers(dx, dy) {
-            // Check collisions independently
-            let canMove1 = map1[p1.y + dy][p1.x + dx] !== 1;
-            let canMove2 = map2[p2.y + dy][p2.x + dx] !== 1;
-
-            // This is the core mechanic: if one hits a wall, the other can still move.
-            // This allows the player to "desync" their positions to solve puzzles.
-            if (canMove1) { p1.x += dx; p1.y += dy; }
-            if (canMove2) { p2.x += dx; p2.y += dy; }
-
+        function move(dx, dy) {
+            if (locked) return;
+            // each road is checked on its own, so a wall can hold one back while the other walks
+            if (map1[p1.y + dy][p1.x + dx] !== 1) { p1.x += dx; p1.y += dy; }
+            if (map2[p2.y + dy][p2.x + dx] !== 1) { p2.x += dx; p2.y += dy; }
             draw();
-            checkWin();
-        }
+            moves++; document.getElementById('moves').innerText = `Moves: ${moves} / Best: ${par}`; FX.play('step');
 
-        function checkWin() {
-            if (map1[p1.y][p1.x] === 2 && map2[p2.y][p2.x] === 2) {
-                isMoving = true;
-                setTimeout(() => {
-                    document.getElementById('victory-screen').style.display = 'flex';
-                }, 300);
+            if (map1[p1.y][p1.x] === 4 || map2[p2.y][p2.x] === 4) {
+                locked = true; FX.play('bad');
+                const where = map1[p1.y][p1.x] === 4 ? 'Lost in the deep water.' : 'Fell through the ice.';
+                document.getElementById('message').innerText = where + ' Starting the level again...';
+                setTimeout(() => loadLevel(currentLevel, where + ' Try another route.'), 900);
+            } else if (map1[p1.y][p1.x] === 2 && map2[p2.y][p2.x] === 2) {
+                locked = true; FX.play(currentLevel === levels.length - 1 ? 'win' : 'good');
+                document.getElementById('stars').innerText = moves <= par ? '★★★' : moves <= par + 4 ? '★★☆' : '★☆☆';
+                const last = currentLevel === levels.length - 1;
+                document.getElementById('victory-text').innerText = last ? 'Both Peoples Are Free' : 'Both Roads Crossed';
+                document.getElementById('next-btn').innerText = last ? 'Play Again' : 'Next Level';
+                setTimeout(() => document.getElementById('victory-screen').style.display = 'flex', 300);
             }
         }
 
         function nextLevel() {
             document.getElementById('victory-screen').style.display = 'none';
-            isMoving = false;
-            currentLevel++;
-            loadLevel(currentLevel);
+            loadLevel((currentLevel + 1) % levels.length);
         }
 
-        function drawBoard(ctx, map, p, colorWall, colorPlayer, colorGoal) {
-            ctx.clearRect(0, 0, 350, 350);
-            
-            // Draw Grid lines (Holographic effect)
-            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-            ctx.lineWidth = 1;
-            for(let i=0; i<350; i+=TILE_SIZE) {
+        window.addEventListener('keydown', e => {
+            const d = { ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0] }[e.key];
+            const playing = document.getElementById('game-container').style.display === 'flex';
+            if (d && playing) { e.preventDefault(); move(...d); }
+            if (e.key.toLowerCase() === 'r' && playing && !locked) loadLevel(currentLevel);
+        });
+        document.querySelectorAll('.touch-pad button').forEach(b => b.addEventListener('click', () => move(...b.dataset.d.split(',').map(Number))));
+
+        function drawBoard(ctx, map, p, t, isExodus) {
+            ctx.fillStyle = t.floor; ctx.fillRect(0, 0, 350, 350);
+            ctx.strokeStyle = t.grid; ctx.lineWidth = 1;
+            for (let i = 0; i <= 350; i += TILE) {
                 ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 350); ctx.stroke();
                 ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(350, i); ctx.stroke();
             }
-
-            for(let y=0; y<7; y++) {
-                for(let x=0; x<7; x++) {
-                    let tile = map[y][x];
-                    if (tile === 1) {
-                        // Wall
-                        ctx.fillStyle = colorWall;
-                        ctx.shadowBlur = 10;
-                        ctx.shadowColor = colorWall;
-                        ctx.fillRect(x * TILE_SIZE + 2, y * TILE_SIZE + 2, TILE_SIZE - 4, TILE_SIZE - 4);
-                        ctx.shadowBlur = 0;
-                    } else if (tile === 2) {
-                        // Goal
-                        ctx.strokeStyle = colorGoal;
-                        ctx.lineWidth = 3;
-                        ctx.shadowBlur = 15;
-                        ctx.shadowColor = colorGoal;
-                        ctx.strokeRect(x * TILE_SIZE + 10, y * TILE_SIZE + 10, TILE_SIZE - 20, TILE_SIZE - 20);
-                        ctx.fillStyle = colorGoal;
-                        ctx.globalAlpha = 0.2;
-                        ctx.fillRect(x * TILE_SIZE + 10, y * TILE_SIZE + 10, TILE_SIZE - 20, TILE_SIZE - 20);
-                        ctx.globalAlpha = 1.0;
-                        ctx.shadowBlur = 0;
+            for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+                const X = x * TILE, Y = y * TILE;
+                if (map[y][x] === 1) {
+                    // sandstone blocks for Goshen, crates for Boston (same look as Midnight Escape)
+                    ctx.fillStyle = t.wall; ctx.fillRect(X + 1, Y + 1, TILE - 2, TILE - 2);
+                    ctx.strokeStyle = t.edge; ctx.lineWidth = 3; ctx.strokeRect(X + 3, Y + 3, TILE - 6, TILE - 6);
+                    ctx.lineWidth = 2; ctx.beginPath();
+                    if (isExodus) { ctx.moveTo(X + 3, Y + 18); ctx.lineTo(X + 47, Y + 18); ctx.moveTo(X + 3, Y + 33); ctx.lineTo(X + 47, Y + 33); }
+                    else { ctx.moveTo(X + 3, Y + 3); ctx.lineTo(X + 47, Y + 47); ctx.moveTo(X + 47, Y + 3); ctx.lineTo(X + 3, Y + 47); }
+                    ctx.stroke();
+                } else if (map[y][x] === 2) {
+                    ctx.fillStyle = t.exit; ctx.fillRect(X + 3, Y + 3, TILE - 6, TILE - 6);
+                    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(X + 3, Y + 3, TILE - 6, TILE - 6);
+                    ctx.fillStyle = '#fff'; ctx.font = '10px Arial'; ctx.textAlign = 'center'; ctx.fillText('ESCAPE', X + 25, Y + 28);
+                } else if (map[y][x] === 4) {
+                    ctx.fillStyle = t.trap; ctx.fillRect(X + 1, Y + 1, TILE - 2, TILE - 2);
+                    ctx.strokeStyle = t.trapMark; ctx.lineWidth = 2;
+                    for (const off of [15, 27, 39]) {
+                        const drift = isExodus ? Math.sin(Date.now() / 250 + off) * 3 : 0;
+                        ctx.beginPath(); ctx.moveTo(X + 8, Y + off + drift);
+                        if (isExodus) { ctx.quadraticCurveTo(X + 17, Y + off - 8, X + 25, Y + off); ctx.quadraticCurveTo(X + 33, Y + off + 8, X + 42, Y + off); }
+                        else { ctx.lineTo(X + 20, Y + off - 6); ctx.lineTo(X + 29, Y + off + 3); ctx.lineTo(X + 42, Y + off - 4); }
+                        ctx.stroke();
                     }
                 }
             }
-
-            // Draw Player
-            ctx.fillStyle = colorPlayer;
-            ctx.shadowBlur = 20;
-            ctx.shadowColor = colorPlayer;
-            ctx.beginPath();
-            ctx.arc(p.x * TILE_SIZE + TILE_SIZE/2, p.y * TILE_SIZE + TILE_SIZE/2, TILE_SIZE/3, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Player Core
-            ctx.fillStyle = '#fff';
-            ctx.shadowBlur = 0;
-            ctx.beginPath();
-            ctx.arc(p.x * TILE_SIZE + TILE_SIZE/2, p.y * TILE_SIZE + TILE_SIZE/2, TILE_SIZE/6, 0, Math.PI * 2);
-            ctx.fill();
+            drawCharacter(ctx, p.x * TILE + 25, p.y * TILE + 25, t, isExodus);
         }
+
+        function drawCharacter(ctx, x, y, t, isExodus) {
+            const circle = (cx, cy, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); };
+            circle(x, y, 19, 'rgba(0,0,0,0.35)');
+            circle(x, y, 16, t.cloak);
+            circle(x, y - 2, 8, t.skin);
+            if (isExodus) {
+                ctx.fillStyle = '#78350f'; ctx.fillRect(x + 11, y - 18, 4, 36);      // staff
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(x - 9, y - 12, 18, 5);       // head covering
+            } else {
+                ctx.fillStyle = '#020617'; ctx.beginPath();                          // tricorne
+                ctx.moveTo(x - 15, y - 5); ctx.lineTo(x, y - 17); ctx.lineTo(x + 15, y - 5); ctx.closePath(); ctx.fill();
+            }
+        }
+
+        setInterval(() => { if (map1) draw(); }, 80);
 
         function draw() {
-            // Exodus: Sandy Gold walls, Bright Orange player, Gold Goal
-            drawBoard(ctxExodus, map1, p1, '#78350f', '#f59e0b', '#fbbf24');
-            // Revolution: Navy walls, Bright Blue player, Cyan Goal
-            drawBoard(ctxRev, map2, p2, '#1e3a8a', '#3b82f6', '#38bdf8');
+            drawBoard(ctxExodus, map1, p1, themes.exodus, true);
+            drawBoard(ctxRev, map2, p2, themes.revolution, false);
         }
-
-        // Start Game
-        loadLevel(0);
     </script>
 </body>
 </html>

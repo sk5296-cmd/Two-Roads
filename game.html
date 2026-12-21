@@ -66,7 +66,7 @@
         .arcade-divider { width: 100%; text-align: center; margin-bottom: 2rem; }
         .arcade-divider h3 { color: #fff; font-size: 1.8rem; text-transform: uppercase; letter-spacing: 4px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; }
 
-        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem; width: 100%; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px,100%), 1fr)); gap: 2rem; width: 100%; }
 
         .game-card {
             background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px);
@@ -96,6 +96,16 @@
         .btn-puzzle { background: #7c3aed; } .btn-puzzle:hover { background: #8b5cf6; }
         .btn-stealth { background: #059669; } .btn-stealth:hover { background: #10b981; }
 
+            @media (max-width: 700px) {
+            nav { position: static; padding: 0.75rem 0.5rem; gap: 0.4rem; }
+            nav a { padding: 0.45rem 0.8rem; font-size: 0.75rem; letter-spacing: 0; }
+            main { padding-left: 1rem; padding-right: 1rem; }
+            h1 { font-size: 2.2rem; letter-spacing: 2px; overflow-wrap: anywhere; }
+            .header-content { padding: 1.5rem 1rem; margin: 0; }
+            header { padding: 2rem 0.5rem; }
+        }
+        @media (max-width: 700px) { .hero-campaign, .game-card { padding: 1.75rem 1rem; box-sizing: border-box; } .hero-campaign h2 { font-size: 2rem; } .game-grid { grid-template-columns: 1fr; } .arcade-divider h3 { font-size: 1.3rem; letter-spacing: 2px; } .play-btn-hero { font-size: 1rem; padding: 1rem 2rem; } }
+        main { box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -119,7 +129,7 @@
         <div class="hero-campaign">
             <div class="hero-badge">Main Story Campaign</div>
             <h2>The Burden of Command</h2>
-            <p>Step into the minds of Moshe Rabbeinu and George Washington during their greatest crises. You will face mutinies, impassable obstacles, and freezing starvation. To succeed, you must understand the thesis: Moshe relies on complete faith in Divine Providence, while Washington must employ brilliant human strategy for the greater good. Will you make the selfless choice?</p>
+            <p>Step into the minds of Moshe Rabbeinu and George Washington during their greatest crises. You will face mutinies, impassable obstacles, and the temptation of power. To succeed, you must understand the thesis: Moshe relies on complete faith in Divine Providence, while Washington must employ brilliant human strategy for the greater good. Will you make the selfless choice?</p>
             <a href="game-campaign.html" class="play-btn-hero">Start Campaign</a>
         </div>
 
@@ -153,7 +163,7 @@
             <div class="game-card card-stealth">
                 <span class="game-genre genre-stealth">Top-Down Stealth</span>
                 <h2 class="game-title">Midnight Escape</h2>
-                <p class="game-desc">Sneak Bnei Yisrael out of Goshen, or guide colonial spies past Hessian encampments. Memorize patrol routes, sprint through gaps in vision cones, and don't trip alarms.</p>
+                <p class="game-desc">Sneak Bnei Yisrael out of Goshen, or guide colonial spies past British sentries. Memorize patrol routes, sprint through gaps in vision cones, and don't trip alarms.</p>
                 <a href="game-stealth.html" class="play-btn btn-stealth">Play Midnight Escape</a>
             </div>
         </div>

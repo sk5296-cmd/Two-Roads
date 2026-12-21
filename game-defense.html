@@ -36,15 +36,31 @@
         .play-btn:hover { background: #ef4444; color: #fff; }
         @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
         .shake-active { animation: shake 0.4s ease-in-out; }
+            .touch-pad { display: none; gap: 0.5rem; justify-content: center; margin: 0.75rem 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .touch-pad button { width: 64px; height: 54px; font-size: 1.5rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.7); color: #fff; touch-action: none; }
+        @media (pointer: coarse) { .touch-pad.show { display: flex; } }
+        nav { flex-wrap: wrap; gap: 0.5rem; padding: 0.7rem !important; }
+        .nav-links { flex-wrap: wrap; gap: 0.4rem !important; max-width: 75%; }
+        nav a, nav button { font-size: 0.7rem; padding: 0.4rem 0.7rem; }
+        #theme-banner { top: 110px; white-space: nowrap; }
+        .quiz-box { max-height: 90vh; overflow-y: auto; box-sizing: border-box; margin: 0 0.75rem; }
+        #pad { position: absolute; bottom: 12px; left: 0; width: 100%; z-index: 60; }
+        @media (pointer: coarse) { #instructions { display: none !important; } #minimap-container { bottom: 80px; right: 10px; } #minimap { width: 120px; height: 120px; } }
+        @media (max-width: 700px) { .quiz-box { padding: 1.5rem; } #theme-banner { font-size: 0.7rem; letter-spacing: 1px; top: 200px; } #victory-screen h1 { font-size: 2rem; } }
     </style>
 </head>
 <body>
 
     <nav>
         <div class="nav-links">
-            <a href="index.html">The Thesis</a>
-            <a href="game.html">Arcade Hub</a>
-            <a href="hei-teves.html">Hei Teves (Extra Credit)</a>
+            <a href="index.html">Home</a>
+            <a href="leaders.html">The Leaders</a>
+            <a href="crossing.html">The Crossing</a>
+            <a href="journey.html">The Long Journey</a>
+            <a href="comparison.html">Where it Breaks</a>
+            <a href="game.html" class="active">The Games</a>
+            <a href="hei-teves.html">Hei Teves</a>
+            <a href="sources.html">Sources</a>
         </div>
         <button onclick="toggleTheme()">[T] Switch Timeline</button>
     </nav>
@@ -58,8 +74,10 @@
         <strong>CONTROLS</strong><br>
         <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> to Move<br>
         <span class="key">Click</span> to lock Mouse Look<br>
-        Unlock the <span style="color:#eab308; font-weight:bold;">Thesis Gates</span> to escape.
+        Unlock all <span style="color:#eab308; font-weight:bold;">3 Thesis Gates</span>, then find the green portal.<br><span id="gate-count" style="color:#fef08a; font-weight:bold;">Gates opened: 0 / 3</span><br><span id="timer">Time: 0s</span>
     </div>
+
+    <div class="touch-pad show" id="pad"><button data-key="arrowleft">⟲</button><button data-key="w">▲</button><button data-key="s">▼</button><button data-key="arrowright">⟳</button></div>
 
     <div id="quiz-screen">
         <div class="quiz-box" id="quiz-box">
@@ -76,6 +94,48 @@
         <a href="game.html" class="play-btn">Return to Command</a>
     </div>
 
+    <button id="mute-btn" style="position:fixed;top:auto;bottom:8px;left:8px;z-index:300;background:rgba(0,0,0,0.7);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 10px;cursor:pointer;pointer-events:auto" aria-label="Sound on or off">🔊</button>
+    <script>
+    const FX = (() => {
+        let ac, muted = false;
+        const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        muted = get('tworoads-muted') === '1';
+        const btn = document.getElementById('mute-btn');
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.onclick = e => { muted = !muted; set('tworoads-muted', muted ? '1' : '0'); btn.textContent = muted ? '🔇' : '🔊'; btn.blur(); };
+        function tone(freq, dur, type, when = 0, slide = 0, vol = 0.12) {
+            if (muted) return;
+            const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+            const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+        }
+        const sounds = {
+            pick: () => { tone(660, 0.1, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
+            hit: () => tone(160, 0.25, 'sawtooth', 0, 50),
+            step: () => tone(220, 0.06, 'square', 0, 180, 0.04),
+            good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09)),
+            bad: () => { tone(200, 0.2, 'square', 0, 120); tone(140, 0.35, 'square', 0.15, 80); },
+            win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.13)),
+            alarm: () => tone(880, 0.09, 'square', 0, 700, 0.07)
+        };
+        return {
+            play: n => sounds[n](),
+            // saves the best result on this device and returns it
+            best(key, value, lowerIsBetter) {
+                const old = parseFloat(get('tworoads-' + key));
+                const better = isNaN(old) || (lowerIsBetter ? value < old : value > old);
+                if (better) set('tworoads-' + key, value);
+                return better ? value : old;
+            }
+        };
+    })();
+    </script>
+
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -91,6 +151,7 @@
         let walkCycle = 0;
         let gameState = 'playing'; 
         let activeGate = null; 
+        let gatesOpened = 0;
 
         const player = { x: 1.5, y: 1.5, dir: 0, rotSpeed: 0.045, moveSpeed: 0.045 };
 
@@ -122,9 +183,9 @@
         const discovered = Array.from({length: MAP_HEIGHT}, () => Array(MAP_WIDTH).fill(false));
 
         const thesisData = {
-            3: { title: "Gate of The Leaders", color: "#eab308", q: "Both Moshe and Washington were unlikely leaders chosen for an impossible task. What core leadership trait defined their success against overwhelming empires?", choices: [ { t: "They refused absolute power, constantly sacrificing their own egos for the greater good of the people.", c: true }, { t: "They ruthlessly eliminated political rivals to consolidate absolute control over their fragile new nations.", c: false, f: "Incorrect. A dictator destroys unity. A true leader bears the burden of the people." } ] },
-            4: { title: "Gate of The Crossing", color: "#38bdf8", q: "At their impassable water crossings (Yam Suph and the Delaware River), their ultimate goals were identical, but their methods were completely opposite. What was the difference?", choices: [ { t: "Moshe utilized superior military tactics, while Washington simply waited on the shoreline for a miracle to freeze the river.", c: false, f: "Incorrect. You have it backward. Washington used human strategy; Moshe used Divine faith." }, { t: "Moshe relied completely on absolute Divine Faith, while Washington employed gritty human military strategy and deception.", c: true } ] },
-            5: { title: "Gate of The Long Journey", color: "#c084fc", q: "During the grueling journey to freedom, both nations broke down and mutinied (The Golden Calf & The Newburgh Conspiracy). How did the leaders save them?", choices: [ { t: "They tied their own fate to the people, stepping down to the people's level to beg for them and remind them of their purpose.", c: true }, { t: "They abandoned the mission entirely and formed a new loyalist army to violently punish the rebels.", c: false, f: "Incorrect. A selfless leader does not abandon his people when the journey breaks them." } ] }
+            3: { title: "Gate of The Leaders", color: "#eab308", q: "Both Moshe and Washington were unlikely leaders chosen for an impossible task. What core leadership trait defined their success against overwhelming empires?", choices: [ { t: "They refused absolute power, constantly sacrificing their own egos for the greater good of the people.", c: true }, { t: "They were the most gifted speakers and most eager commanders of their generation, and confidently sought the role.", c: false, f: "Incorrect. Both doubted themselves. Moshe said he was heavy of speech." },{ t: "They ruthlessly eliminated political rivals to consolidate absolute control over their fragile new nations.", c: false, f: "Incorrect. A dictator destroys unity. A true leader bears the burden of the people." } ] },
+            4: { title: "Gate of The Crossing", color: "#38bdf8", q: "At their impassable water crossings (Yam Suph and the Delaware River), their ultimate goals were identical, but their methods were completely opposite. What was the difference?", choices: [ { t: "Moshe utilized superior military tactics, while Washington simply waited on the shoreline for a miracle to freeze the river.", c: false, f: "Incorrect. You have it backward. Washington used human strategy; Moshe used Divine faith." }, { t: "Both relied mainly on careful military planning, and the weather simply helped each of them.", c: false, f: "Incorrect. The sea did not split because of a military plan." }, { t: "Moshe relied completely on absolute Divine Faith, while Washington employed gritty human military strategy and deception.", c: true } ] },
+            5: { title: "Gate of The Long Journey", color: "#c084fc", q: "During the grueling journey to freedom, both nations broke down and mutinied (The Golden Calf & The Newburgh Conspiracy). How did the leaders save them?", choices: [ { t: "They tied their own fate to the people, stepping down to the people's level to beg for them and remind them of their purpose.", c: true }, { t: "They gave the rebels whatever they demanded so that the unrest would stop.", c: false, f: "Incorrect. Neither gave in: Moshe destroyed the Calf, and Washington held the officers to their duty." }, { t: "They abandoned the mission entirely and formed a new loyalist army to violently punish the rebels.", c: false, f: "Incorrect. A selfless leader does not abandon his people when the journey breaks them." } ] }
         };
 
         const keys = {};
@@ -165,10 +226,12 @@
                 let btn = document.createElement('button'); btn.className = 'quiz-btn'; btn.innerText = choice.t;
                 btn.onclick = () => {
                     if (choice.c) {
-                        map[activeGate.y][activeGate.x] = 0; document.getElementById('quiz-screen').style.display = 'none';
+                        FX.play("good");
+                        map[activeGate.y][activeGate.x] = 0; gatesOpened++; document.getElementById('gate-count').innerText = `Gates opened: ${gatesOpened} / 3`;
+                        for (const k in keys) keys[k] = false; document.getElementById('quiz-screen').style.display = 'none';
                         gameState = 'playing'; canvas.requestPointerLock();
                     } else {
-                        document.getElementById('quiz-feedback').innerText = choice.f;
+                        document.getElementById('quiz-feedback').innerText = choice.f; FX.play('bad');
                         const box = document.getElementById('quiz-box'); box.classList.remove('shake-active'); void box.offsetWidth; box.classList.add('shake-active');
                     }
                 };
@@ -187,6 +250,7 @@
             const px = Math.floor(player.x), py = Math.floor(player.y);
             for(let dy=-1; dy<=1; dy++) { for(let dx=-1; dx<=1; dx++) { if(py+dy >= 0 && py+dy < MAP_HEIGHT && px+dx >= 0 && px+dx < MAP_WIDTH) discovered[py+dy][px+dx] = true; } }
 
+            const torch = 10.5 + Math.sin(Date.now() / 110) * 0.35 + Math.sin(Date.now() / 47) * 0.2;
             for (let x = 0; x < canvas.width; x += 2) {
                 const cameraX = 2 * x / canvas.width - 1;
                 const rayDirX = Math.cos(player.dir) + Math.cos(player.dir + Math.PI/2) * cameraX * Math.tan(FOV/2);
@@ -217,7 +281,7 @@
                 if (hit === 1) {
                     const baseColor = side === 1 ? theme.wallDark : theme.wallLight;
                     const r = parseInt(baseColor.slice(1,3), 16), g = parseInt(baseColor.slice(3,5), 16), b = parseInt(baseColor.slice(5,7), 16);
-                    const fogInt = Math.max(0, 1 - (perpWallDist / 11)); 
+                    const fogInt = Math.max(0, 1 - (perpWallDist / torch)); 
                     color = `rgb(${Math.floor(r*fogInt + theme.fog[0]*(1-fogInt))}, ${Math.floor(g*fogInt + theme.fog[1]*(1-fogInt))}, ${Math.floor(b*fogInt + theme.fog[2]*(1-fogInt))})`;
                 } 
                 else if (hit === 2) { color = `rgb(${50 + 100*pulse}, ${200 + 55*pulse}, ${150 + 100*pulse})`; } 
@@ -227,6 +291,18 @@
 
                 ctx.fillStyle = color;
                 if(hit > 0) ctx.fillRect(x, drawStart, 2, drawEnd - drawStart);
+                if (hit > 0) {
+                    // stone or brick joints, so the walls have real texture
+                    let along = side === 0 ? player.y + perpWallDist * rayDirY : player.x + perpWallDist * rayDirX;
+                    along -= Math.floor(along);
+                    const rows = isMosheTheme ? 4 : 7, per = isMosheTheme ? 2 : 3, top = horizon - lineHeight / 2;
+                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                    for (let r = 0; r < rows; r++) {
+                        const y0 = top + lineHeight * r / rows;
+                        ctx.fillRect(x, y0, 2, Math.max(1, lineHeight / 90));
+                        if (((along * per + (r % 2) * 0.5) % 1) < 0.035) ctx.fillRect(x, y0, 2, lineHeight / rows);
+                    }
+                }
             }
         }
 
@@ -247,7 +323,20 @@
             minimapCtx.arc(player.x * cellSize, player.y * cellSize, cellSize/2, 0, Math.PI * 2); minimapCtx.fill();
         }
 
-        function update() {
+        let lastTime = performance.now(), acc = 0;
+        function update(now = lastTime) {
+            acc += Math.min(100, Math.max(0, now - lastTime)); lastTime = now;
+            while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; }
+            raycast(); drawMinimap(); requestAnimationFrame(update);
+        }
+
+        let frames = 0;
+        function step() {
+            if (gameState === "playing") {
+                frames++;
+                if (frames % 60 === 0) document.getElementById("timer").innerText = `Time: ${frames / 60}s`;
+                if (walkCycle && frames % 22 === 0 && Object.values(keys).some(Boolean)) FX.play("step");
+            }
             if (gameState === 'playing') {
                 let isMoving = false, moveStepX = 0, moveStepY = 0;
                 if (keys['arrowleft']) player.dir -= player.rotSpeed;
@@ -271,11 +360,19 @@
                 else if ([3,4,5].includes(map[targetY][Math.floor(player.x)])) { triggerQuiz(map[targetY][Math.floor(player.x)], Math.floor(player.x), targetY); }
                 else if (map[targetY][Math.floor(player.x)] === 2) { winGame(); }
             }
-            raycast(); drawMinimap(); requestAnimationFrame(update);
         }
 
-        function winGame() { gameState = 'victory'; document.exitPointerLock(); document.getElementById('victory-screen').style.display = 'flex'; }
+        function winGame() {
+            if (gatesOpened < 3) { document.getElementById('gate-count').innerText = `The portal is sealed: ${3 - gatesOpened} gate(s) still closed`; return; }
+            gameState = 'victory'; FX.play('win');
+            const secs = Math.round(frames / 60);
+            document.querySelector('#victory-screen p').insertAdjacentHTML('beforeend', `<br><br><strong>Your time: ${secs}s &nbsp; Best: ${FX.best('labyrinth', secs, true)}s</strong>`); document.exitPointerLock(); document.getElementById('victory-screen').style.display = 'flex'; }
         update();
+        document.querySelectorAll('.touch-pad button').forEach(b => {
+            const set = v => e => { e.preventDefault(); keys[b.dataset.key] = v; };
+            b.addEventListener('pointerdown', set(true));
+            ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, set(false)));
+        });
     </script>
 </body>
 </html>

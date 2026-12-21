@@ -72,20 +72,36 @@
         #end-desc { font-size: 1.2rem; color: #cbd5e1; margin: 1rem 0 2.5rem 0; }
         .btn-restart { background: #10b981; box-shadow: 0 5px 20px rgba(16, 185, 129, 0.5); }
 
+            nav { flex-wrap: wrap; row-gap: 0.4rem; gap: 0.5rem !important; padding: 0.7rem !important; }
+        nav a { font-size: 0.75rem; padding: 0.4rem 0.8rem !important; }
+        .touch-pad { display: none; gap: 0.5rem; justify-content: center; margin: 0.75rem 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .touch-pad button { width: 64px; height: 54px; font-size: 1.5rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.7); color: #fff; touch-action: none; }
+        @media (pointer: coarse) { .touch-pad.show { display: flex; } }
+        body { overflow: auto; }
+        #gameCanvas { height: min(750px, calc(100vh - 150px)); min-height: 360px; width: auto; max-width: calc(100vw - 16px); object-fit: contain; }
+        .hp-bar-bg { width: min(200px, 30vw); }
+        .progress-text { font-size: 1rem; }
+        @media (pointer: coarse) { #gameCanvas { height: min(750px, calc(100vh - 230px)); } }
     </style>
 </head>
 <body>
 
     <nav>
         <a href="index.html">Home</a>
-        <a href="game.html">Back to Arcade</a>
+        <a href="leaders.html">The Leaders</a>
+        <a href="crossing.html">The Crossing</a>
+        <a href="journey.html">The Long Journey</a>
+        <a href="comparison.html">Where it Breaks</a>
+        <a href="game.html" class="active">The Games</a>
+        <a href="hei-teves.html">Hei Teves</a>
+        <a href="sources.html">Sources</a>
     </nav>
 
     <main>
         <!-- Start Menu -->
         <div id="setup-ui">
             <h1>The Crossing</h1>
-            <p class="subtitle">A high-speed survival dodger. Use your <strong>LEFT</strong> and <strong>RIGHT</strong> arrow keys to weave through the chaos. Reach the other side before your health is destroyed.</p>
+            <p class="subtitle">A high-speed survival dodger. Use your <strong>LEFT</strong> and <strong>RIGHT</strong> arrow keys (or the on-screen buttons) to weave through the chaos. Reach the other side before your health is destroyed.</p>
             <div class="btn-group">
                 <button class="action-btn btn-moshe" onclick="startGame('moshe')">Yam Suph</button>
                 <button class="action-btn btn-wash" onclick="startGame('washington')">The Delaware</button>
@@ -110,7 +126,50 @@
                 <button class="action-btn btn-restart" onclick="window.location.reload()">Play Again</button>
             </div>
         </div>
+        <div class="touch-pad" id="pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button></div>
     </main>
+
+    <button id="mute-btn" style="position:fixed;top:auto;bottom:8px;left:8px;z-index:300;background:rgba(0,0,0,0.7);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:6px 10px;cursor:pointer;pointer-events:auto" aria-label="Sound on or off">🔊</button>
+    <script>
+    const FX = (() => {
+        let ac, muted = false;
+        const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+        const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+        muted = get('tworoads-muted') === '1';
+        const btn = document.getElementById('mute-btn');
+        btn.textContent = muted ? '🔇' : '🔊';
+        btn.onclick = e => { muted = !muted; set('tworoads-muted', muted ? '1' : '0'); btn.textContent = muted ? '🔇' : '🔊'; btn.blur(); };
+        function tone(freq, dur, type, when = 0, slide = 0, vol = 0.12) {
+            if (muted) return;
+            const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+            ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+            const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+            o.type = type; o.frequency.setValueAtTime(freq, t);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+            g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+        }
+        const sounds = {
+            pick: () => { tone(660, 0.1, 'triangle'); tone(990, 0.18, 'triangle', 0.08); },
+            hit: () => tone(160, 0.25, 'sawtooth', 0, 50),
+            step: () => tone(220, 0.06, 'square', 0, 180, 0.04),
+            good: () => [523, 659, 784].forEach((f, i) => tone(f, 0.22, 'triangle', i * 0.09)),
+            bad: () => { tone(200, 0.2, 'square', 0, 120); tone(140, 0.35, 'square', 0.15, 80); },
+            win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', i * 0.13)),
+            alarm: () => tone(880, 0.09, 'square', 0, 700, 0.07)
+        };
+        return {
+            play: n => sounds[n](),
+            // saves the best result on this device and returns it
+            best(key, value, lowerIsBetter) {
+                const old = parseFloat(get('tworoads-' + key));
+                const better = isNaN(old) || (lowerIsBetter ? value < old : value > old);
+                if (better) set('tworoads-' + key, value);
+                return better ? value : old;
+            }
+        };
+    })();
+    </script>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
@@ -123,6 +182,12 @@
         let distance = 0; 
         let baseSpeed = 6;
         let screenShake = 0;
+        let bursts = [], pickups = 0, ticks = 0, banner = "", bannerTime = 0, stage = 0;
+
+        function burst(x, y, color, n) {
+            for (let i = 0; i < n; i++) bursts.push({ x, y, vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.5) * 9, life: 30, color });
+        }
+        function say(text) { banner = text; bannerTime = 110; }
         let bgOffset = 0;
         
         // Player Physics
@@ -141,7 +206,8 @@
             mode = selectedMode;
             state = 'playing';
             hp = 100; distance = 0; obstacles = []; particles = []; screenShake = 0; bgOffset = 0;
-            
+            bursts = []; pickups = 0; ticks = 0; stage = 0;
+            say(mode === "moshe" ? "Catch the matzah!" : "Catch the supplies!");
             // Assign Sprites
             if (mode === 'moshe') {
                 player.sprite = '🏃';
@@ -150,6 +216,7 @@
             }
 
             document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('pad').classList.add('show');
             document.getElementById('game-container').style.display = 'block';
             
             // Init background particles (speed lines)
@@ -162,12 +229,17 @@
                 });
             }
             
+            lastTime = performance.now(); acc = 0;
             requestAnimationFrame(gameLoop);
         }
 
         function spawnObstacle() {
             let spawnRate = 0.05 + (distance / 1500); 
             
+            if (ticks < 90) return;   // a moment to get ready
+            if (Math.random() < 0.012) {
+                obstacles.push({ x: 70 + Math.random() * (canvas.width - 140), y: -40, size: 38, speed: baseSpeed, sprite: mode === 'moshe' ? '🫓' : '📦', damage: 0, heal: 8, hit: false });
+            }
             if (Math.random() < spawnRate) {
                 let isHeavy = Math.random() < 0.4;
                 // Keep them within the playable center area (shores take up 50px on each side)
@@ -225,7 +297,13 @@
             // Win Condition
             if (distance >= 100) { distance = 100; endGame(true); return; }
 
+            ticks++;
             spawnObstacle();
+            if (bannerTime > 0) bannerTime--;
+            if (stage === 0 && distance > 33) { stage = 1; say(mode === 'moshe' ? 'The walls of water roar!' : 'The storm grows worse!'); }
+            if (stage === 1 && distance > 70) { stage = 2; say('Almost across!'); }
+            bursts.forEach(b => { b.x += b.vx; b.y += b.vy; b.life--; });
+            bursts = bursts.filter(b => b.life > 0);
 
             // Move Background Speed Lines
             particles.forEach(p => {
@@ -245,8 +323,13 @@
                 let dist = Math.sqrt(dx*dx + dy*dy);
 
                 if (!obs.hit && dist < hitRadius + (player.size * 0.4)) {
+                    if (obs.heal) {
+                        hp = Math.min(100, hp + obs.heal); pickups++; FX.play('pick');
+                        burst(obs.x, obs.y, '#34d399', 14); obstacles.splice(i, 1); continue;
+                    }
                     obs.hit = true;
-                    hp -= obs.damage;
+                    hp -= obs.damage; FX.play('hit');
+                    burst(obs.x, obs.y, mode === 'moshe' ? '#38bdf8' : '#e2e8f0', 22);
                     screenShake = 15; // Trigger massive screen shake
                     
                     if (hp <= 0) { endGame(false); return; }
@@ -336,11 +419,20 @@
             ctx.fillText(player.sprite, player.x, player.y);
             ctx.shadowBlur = 0;
 
+            bursts.forEach(b => { ctx.globalAlpha = b.life / 30; ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); });
+            ctx.globalAlpha = 1;
+            if (bannerTime > 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 120, canvas.width, 56);
+                ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 24px Segoe UI, sans-serif'; ctx.fillText(banner, canvas.width / 2, 148);
+            }
             ctx.restore();
         }
 
-        function gameLoop() {
-            update();
+        // same game speed on every screen: 60 updates per second
+        let lastTime = 0, acc = 0;
+        function gameLoop(now) {
+            acc += Math.min(100, Math.max(0, now - lastTime)); lastTime = now;
+            while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; }
             draw();
             if (state === 'playing') requestAnimationFrame(gameLoop);
         }
@@ -352,6 +444,10 @@
             const desc = document.getElementById('end-desc');
             
             screen.style.display = 'flex';
+            FX.play(win ? 'win' : 'bad');
+            const score = Math.floor(distance) + pickups * 10 + (win ? Math.max(0, Math.ceil(hp)) : 0);
+            const best = FX.best('crossing-' + mode, score);
+            setTimeout(() => desc.innerText += `\nScore: ${score}   Best: ${best}`, 0);
             if (win) {
                 title.innerText = "SURVIVED";
                 title.style.color = "#34d399";
@@ -362,6 +458,11 @@
                 desc.innerText = "Your health reached zero. The crossing failed.";
             }
         }
+        document.querySelectorAll('.touch-pad button').forEach(b => {
+            const set = v => e => { e.preventDefault(); keys[b.dataset.key] = v; };
+            b.addEventListener('pointerdown', set(true));
+            ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, set(false)));
+        });
     </script>
 </body>
 </html>
