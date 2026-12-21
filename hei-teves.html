@@ -5,96 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hei Teves - Didan Netzach</title>
     <style>
-        body {
-            margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
-            background: #000; color: #f8fafc; overflow-x: hidden;
-        }
-
-        /* Nav Bar */
-        nav {
-            display: flex; justify-content: center; gap: 1rem; padding: 1.5rem;
-            background: rgba(0, 0, 0, 0.9); position: sticky; top: 0; z-index: 100;
-            border-bottom: 2px solid #eab308; backdrop-filter: blur(10px);
-        }
-        nav a {
-            color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem;
-            border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.3s;
-            border: 1px solid transparent;
-        }
-        nav a:hover, nav a.active {
-            background: #eab308; color: #000; border-color: #eab308;
-            box-shadow: 0 0 15px rgba(234, 179, 8, 0.4);
-        }
-
-        /* Main Header */
-        header {
-            text-align: center; padding: 6rem 2rem 4rem 2rem;
-            background: radial-gradient(circle at center, #1e1b4b 0%, #000 80%);
-            border-bottom: 1px solid rgba(234, 179, 8, 0.2);
-            position: relative; overflow: hidden;
-        }
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #000; color: #f8fafc; overflow-x: hidden; }
         
-        /* Subtle glowing background book graphic */
-        .bg-graphic {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 15rem; color: rgba(255, 255, 255, 0.02); z-index: 0; pointer-events: none;
-        }
-
-        h1 {
-            color: #eab308; font-size: 4rem; text-transform: uppercase;
-            letter-spacing: 5px; margin: 0 0 1rem 0; position: relative; z-index: 1;
-            text-shadow: 0 0 30px rgba(234, 179, 8, 0.5);
-        }
-        h2 {
-            color: #38bdf8; font-size: 1.5rem; font-weight: 400; letter-spacing: 3px;
-            margin: 0; position: relative; z-index: 1;
-        }
-
-        /* Content Layout */
-        .content-container {
-            max-width: 900px; margin: 4rem auto; padding: 0 2rem; line-height: 1.8; font-size: 1.2rem;
-        }
-
-        .card {
-            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 15px; padding: 3rem; margin-bottom: 2.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(5px);
-            border-left: 5px solid #eab308; transition: transform 0.3s ease;
-        }
+        /* Universal Nav Bar */
+        nav { display: flex; justify-content: center; gap: 1rem; padding: 1.5rem; background: rgba(0, 0, 0, 0.9); position: sticky; top: 0; z-index: 100; border-bottom: 2px solid #eab308; backdrop-filter: blur(10px); }
+        nav a { color: #cbd5e1; text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 30px; font-weight: bold; text-transform: uppercase; transition: 0.3s; border: 1px solid transparent; }
+        nav a:hover, nav a.active { background: #eab308; color: #000; border-color: #eab308; box-shadow: 0 0 15px rgba(234, 179, 8, 0.4); }
+        
+        header { text-align: center; padding: 6rem 2rem 4rem 2rem; background: radial-gradient(circle at center, #1e1b4b 0%, #000 80%); border-bottom: 1px solid rgba(234, 179, 8, 0.2); position: relative; overflow: hidden; }
+        .bg-graphic { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 15rem; color: rgba(255, 255, 255, 0.02); z-index: 0; pointer-events: none; }
+        h1 { color: #eab308; font-size: 4rem; text-transform: uppercase; letter-spacing: 5px; margin: 0 0 1rem 0; position: relative; z-index: 1; text-shadow: 0 0 30px rgba(234, 179, 8, 0.5); }
+        h2 { color: #38bdf8; font-size: 1.5rem; font-weight: 400; letter-spacing: 3px; margin: 0; position: relative; z-index: 1; }
+        
+        .content-container { max-width: 900px; margin: 4rem auto; padding: 0 2rem; line-height: 1.8; font-size: 1.2rem; }
+        .card { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 3rem; margin-bottom: 2.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(5px); border-left: 5px solid #eab308; transition: transform 0.3s ease; }
         .card:hover { transform: translateY(-5px); border-left-color: #38bdf8; }
-
         .card.breakdown-card { border-left-color: #ef4444; }
         .card.breakdown-card:hover { border-left-color: #f87171; }
-
-        .card h3 { 
-            color: #fde047; margin-top: 0; font-size: 1.8rem; text-transform: uppercase; 
-            border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; margin-bottom: 1.5rem;
-        }
-        
+        .card h3 { color: #fde047; margin-top: 0; font-size: 1.8rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; margin-bottom: 1.5rem; }
         .breakdown-card h3 { color: #fca5a5; }
         .highlight { color: #34d399; font-weight: bold; }
-
-        /* Blockquote Styling */
-        .verified-quote {
-            background: rgba(0,0,0,0.5); border-left: 4px solid #38bdf8;
-            padding: 2rem; margin: 2rem 0; border-radius: 0 10px 10px 0;
-            font-style: italic; font-size: 1.4rem; color: #bae6fd;
-            position: relative;
-        }
-        .verified-quote::before {
-            content: '"'; position: absolute; top: -10px; left: 10px;
-            font-size: 4rem; color: rgba(56, 189, 248, 0.2); font-family: serif;
-        }
-        .quote-author {
-            display: block; margin-top: 1rem; font-size: 1rem;
-            font-weight: bold; color: #94a3b8; font-style: normal; text-transform: uppercase; letter-spacing: 1px;
-        }
-
+        
+        .verified-quote { background: rgba(0,0,0,0.5); border-left: 4px solid #38bdf8; padding: 2rem; margin: 2rem 0; border-radius: 0 10px 10px 0; font-style: italic; font-size: 1.4rem; color: #bae6fd; position: relative; }
+        .verified-quote::before { content: '"'; position: absolute; top: -10px; left: 10px; font-size: 4rem; color: rgba(56, 189, 248, 0.2); font-family: serif; }
+        .quote-author { display: block; margin-top: 1rem; font-size: 1rem; font-weight: bold; color: #94a3b8; font-style: normal; text-transform: uppercase; letter-spacing: 1px; }
     </style>
 </head>
 <body>
-
-    <nav id="main-nav">
+    <nav>
         <a href="index.html">The Thesis</a>
         <a href="game.html">Arcade Hub</a>
         <a href="hei-teves.html" class="active">Hei Teves (Extra Credit)</a>
@@ -107,14 +45,11 @@
     </header>
 
     <div class="content-container">
-        
         <!-- Thread 2: Purpose and Ownership -->
         <div class="card">
             <h3>A Question of Ownership & Purpose</h3>
             <p>The U.S. Federal Court case regarding the Agudas Chasidei Chabad Library was never truly about the monetary value of rare manuscripts. It turned on a single, profound idea: a Rebbe is not a private citizen; he belongs to his people.</p>
-            
             <p>This concept of <em>belonging</em> is the bedrock of all three historic redemptions. In the Exodus, the Israelites did not belong to Pharaoh. Hashem commanded Moshe to say, <span class="highlight">"Let My people go, that they may serve Me."</span> They were freed for a specific Divine purpose. Similarly, in the American Revolution, the Declaration of Independence claimed that unalienable rights are endowed by a Creator, not a King. The colonists were freed from the British Empire not just to escape taxes, but for the higher purpose of liberty and self-governance.</p>
-
             <p>In the civil trial, Rebbetzin Chaya Mushka Schneerson famously testified:</p>
             <blockquote class="verified-quote">
                 "My father belonged to the Chassidim, and therefore, the books belong to the Chassidim."
@@ -134,13 +69,9 @@
         <div class="card">
             <h3>Providence & Washington's Promise</h3>
             <p>To fully grasp the magnitude of Hei Teves, one must look at the timeline of the Previous Rebbe, Rabbi Yosef Yitzchak Schneersohn. In 1927, he was arrested by the Soviet regime and faced a death sentence for spreading Judaism. He survived, and in 1940, miraculously escaped war-torn Europe to arrive on the shores of America.</p>
-            
             <p>Decades later, in 1987, a United States federal judge ruled to protect his sacred library and spiritual heritage. It is impossible to look at this arc and not see the clear <span class="highlight">Hand of Hashem (Hashgacha Pratis)</span> guiding the survival of the Torah.</p>
-            
             <p>Furthermore, this civil ruling is the ultimate realization of the country George Washington envisioned. In 1790, Washington wrote a famous letter to the Hebrew Congregation in Newport, promising a government that <strong>"gives to bigotry no sanction, to persecution no assistance."</strong> After facing the brutal persecution of the Soviets and the Nazis, seeing a U.S. federal court use secular American law to protect and uphold the spiritual heritage of a Jewish movement proves that Washington's promise to the Jews of his day was kept.</p>
         </div>
-
     </div>
-
 </body>
 </html>
