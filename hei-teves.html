@@ -23,7 +23,7 @@
             gap: 1rem;
             padding: 2rem 1rem;
             flex-wrap: wrap;
-            background: rgba(26, 26, 26, 0.9);
+            background: rgba(26, 26, 26, 0.8);
             backdrop-filter: blur(10px);
             position: sticky;
             top: 0;
@@ -106,7 +106,7 @@
             text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
         }
 
-        /* Image-Based Floating Flip Cards Grid */
+        /* Image-Based Flip Cards Grid */
         .grid-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
@@ -133,8 +133,7 @@
         }
 
         .flip-card:hover .flip-card-inner {
-            transform: translateY(-8px) rotateY(180deg);
-            box-shadow: 0 25px 50px rgba(59, 130, 246, 0.3);
+            transform: rotateY(180deg);
         }
 
         .flip-card-front, .flip-card-back {
@@ -146,7 +145,7 @@
             overflow: hidden;
         }
 
-        /* Front of Cards with Solid Opacity Styling */
+        /* Front of Cards */
         .flip-card-front {
             display: flex;
             flex-direction: column;
@@ -154,16 +153,15 @@
             padding: 2.5rem;
             box-sizing: border-box;
             background-size: cover;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(18, 18, 24, 0.95);
+            border: 2px solid rgba(255, 255, 255, 0.1);
         }
 
-        /* Rich, opaque overlay to ensure high contrast and readability */
+        /* Dark overlay to make front text readable */
         .flip-card-front::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(to top, rgba(15, 23, 42, 0.98) 0%, rgba(15, 23, 42, 0.75) 60%, rgba(15, 23, 42, 0.4) 100%);
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.1) 100%);
             z-index: 1;
         }
 
@@ -179,7 +177,7 @@
             text-transform: uppercase;
             letter-spacing: 2px;
             margin-bottom: 0.5rem;
-            text-shadow: 0 4px 8px rgba(0,0,0,0.9);
+            text-shadow: 0 4px 8px rgba(0,0,0,0.8);
         }
 
         .flip-card-front h3 {
@@ -189,25 +187,21 @@
             font-weight: 400;
         }
 
-        /* Card Image Positions */
+        /* User Provided Links with CSS Auto-Cropping */
         .card-1 .flip-card-front { 
-            background-image: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.4)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwsvPKnXY4WssAowlio8WqShSDuMbYZ7xsYurv4MgpyuJykVW0sWdYzb02&s=10'); 
-            background-size: cover;
-            background-position: center 12%; /* Shifted up slightly to perfectly frame the portrait */
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwsvPKnXY4WssAowlio8WqShSDuMbYZ7xsYurv4MgpyuJykVW0sWdYzb02&s=10'); 
+            background-position: center top; 
         }
         .card-2 .flip-card-front { 
-            background-image: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.4)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlPmSDboiYD8sPFmdmclDw5enOtPmtxhG6N2ieCry9CoYYG9NW8oDoyI1z&s=10'); 
-            background-size: cover;
-            background-position: center 20%; 
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlPmSDboiYD8sPFmdmclDw5enOtPmtxhG6N2ieCry9CoYYG9NW8oDoyI1z&s=10'); 
+            background-position: center top; 
         }
         .card-3 .flip-card-front { 
-            background-image: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.4)), url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJLomjapXNA25-ESirlt1cNJRg5dHh9tNSqT-UBGXy1g&s=10'); 
-            background-size: cover;
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJLomjapXNA25-ESirlt1cNJRg5dHh9tNSqT-UBGXy1g&s=10'); 
             background-position: center center; 
         }
         .card-4 .flip-card-front { 
-            background-image: linear-gradient(to top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.4)), url('https://media.newyorker.com/photos/65ab30c723be668ab6477c53/master/w_1600%2Cc_limit/240129_r43706.jpg'); 
-            background-size: cover;
+            background-image: url('https://media.newyorker.com/photos/65ab30c723be668ab6477c53/master/w_1600%2Cc_limit/240129_r43706.jpg'); 
             background-position: center center; 
         }
 
@@ -233,7 +227,7 @@
         }
 
         .quote-box {
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.4);
             border-left: 4px solid #fbbf24;
             padding: 1.2rem;
             border-radius: 0 8px 8px 0;
